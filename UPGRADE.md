@@ -435,6 +435,8 @@ public function setMax(int $max): static { /* ... */ }
 public function max(int $max): static { /* ... */ }
 ```
 
+- `OptionApplier::supports()` is removed: the class is internal, and it now applies only public, non-static,
+  non-accessor methods.
 - `DataTableColumn` is `final`: it no longer has subclasses to extend.
 
 ### One data provider contract
