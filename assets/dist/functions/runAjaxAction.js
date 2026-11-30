@@ -1,5 +1,5 @@
-import { createMutationHeaders } from './createMutationHeaders.js';
 import { isSameOriginUrl } from './htmlUtils.js';
+import { createMutationHeaders } from './rowRequests.js';
 export async function runAjaxAction({ button, method, url, token, dispatch, navigate, reload, }) {
     if (button.getAttribute('aria-busy') === 'true') {
         return;

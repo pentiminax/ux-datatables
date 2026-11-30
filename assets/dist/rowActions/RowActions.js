@@ -1,13 +1,7 @@
 import { confirmAction } from '../bulk/confirmModal.js';
-import { deleteEntity } from '../functions/deleteEntity.js';
-import { fetchDetailRow } from '../functions/fetchDetailRow.js';
-import { fetchEditForm } from '../functions/fetchEditForm.js';
-import { forwardedQuery } from '../functions/forwardedQuery.js';
 import { runRowAction } from '../functions/rowActionFeedback.js';
-import { rowActionUrl } from '../functions/rowActionUrl.js';
+import { deleteEntity, fetchRowHtml, forwardedQuery, rowActionUrl, submitEditForm, toggleBooleanValue, } from '../functions/rowRequests.js';
 import { runAjaxAction } from '../functions/runAjaxAction.js';
-import { submitEditForm } from '../functions/submitEditForm.js';
-import { toggleBooleanValue } from '../functions/toggleBooleanValue.js';
 import { resolveModalAdapter } from '../modal/resolveModalAdapter.js';
 export function installRowActions(payload, context) {
     new RowActions(payload, context).bind();
@@ -89,7 +83,7 @@ class RowActions {
                     return;
                 }
                 await this.runRowAction(actionButton, 'DETAIL', id, payload, async () => {
-                    const result = await fetchDetailRow({
+                    const result = await fetchRowHtml({
                         url: rowActionUrl(payload, 'detail'),
                         dataTable,
                         id,
@@ -125,7 +119,7 @@ class RowActions {
                 if (!modal)
                     return;
                 const loaded = await this.runRowAction(actionButton, 'EDIT', id, payload, async () => {
-                    const result = await fetchEditForm({
+                    const result = await fetchRowHtml({
                         url: rowActionUrl(payload, 'editForm'),
                         dataTable,
                         id,
