@@ -64,7 +64,7 @@ Button::csv(serverSide: true)->text('Export CSV')->filename('users');
 Button::excel(serverSide: true)->text('Export XLSX')->filename('users');
 ```
 
-Requires `openspout/openspout`. Each server-side button carries an `exportKey` (default: its
+Requires `openspout/openspout` 5. Each server-side button carries an `exportKey` (default: its
 format); two buttons cannot share one, `ButtonsExtension` throws on a duplicate. Values starting
 with `=`, `@`, tab, CR — and `+`/`-` on non-numeric values — are apostrophe-prefixed to defuse
 spreadsheet formula injection. XLSX is not streamed row by row: OpenSpout zips the workbook from a

@@ -1023,13 +1023,24 @@ $table->editModalTemplate('modal/edit.html.twig');
 the bundle keys live on the prepared payload. No notice can be raised for a read, so check code that
 reads a bundle key from the option bag and read the table configuration instead.
 
-### Doctrine ORM 3.3 and OpenSpout 4.13 are the tested floors
+### Server-side export needs OpenSpout 5
+
+`CsvExporter` and `XlsxExporter` are written for OpenSpout 5, and the bundle now conflicts with
+`openspout/openspout` older than 5.0. Run this once if you use server-side export:
+
+```bash
+composer require openspout/openspout:^5.0
+```
+
+A custom exporter built on OpenSpout must use the 5.x API: styles and sheet views are immutable
+(`(new Style())->withFontBold(true)`), and a styled row is `Row::fromValuesWithStyle($values, $style)`.
+
+### Doctrine ORM 3.3 is the tested floors
 
 CI now runs the suite on the lowest dependencies. It showed that Doctrine-backed tables need
 Doctrine ORM 3.3 or later: earlier 3.x releases reject the array parameter types the bundle binds.
-Server-side XLSX export needs OpenSpout 4.13 or later, which provides `setColumnWidthForRange()`.
-ORM and OpenSpout stay optional packages, so Composer does not enforce either floor. Upgrade them
-before upgrading the bundle.
+ORM stays an optional package, so Composer does not enforce the floor. Upgrade it before upgrading
+the bundle.
 
 ## Upgrading to 1.5.1
 
