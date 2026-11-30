@@ -120,14 +120,15 @@ export class BulkActionBar {
         this.trigger.type = 'button'
         this.trigger.className = this.buttonClass('dt-bulk-trigger')
         this.trigger.disabled = true
-        this.trigger.setAttribute('aria-haspopup', 'menu')
         this.trigger.setAttribute('aria-expanded', 'false')
         this.trigger.innerHTML = KEBAB_ICON
-        this.trigger.appendChild(document.createTextNode(this.labels.trigger ?? 'Bulk actions'))
+        const triggerLabel = this.labels.trigger ?? 'Bulk actions'
+        this.trigger.appendChild(document.createTextNode(triggerLabel))
 
         this.menu = document.createElement('div')
         this.menu.className = 'dt-bulk-menu'
-        this.menu.setAttribute('role', 'menu')
+        this.menu.setAttribute('role', 'group')
+        this.menu.setAttribute('aria-label', triggerLabel)
         this.menu.hidden = true
 
         this.wrapper.append(this.trigger, this.menu)
@@ -270,7 +271,6 @@ export class BulkActionBar {
             action
         )
         item.dataset.bulkAction = action.name
-        item.setAttribute('role', 'menuitem')
 
         if (!this.canRun()) {
             item.disabled = true
