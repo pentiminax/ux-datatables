@@ -1,5 +1,5 @@
 import type { DataTableView } from '../types/dataTableView.js';
-import type { StyleFramework } from '../types/styleFramework.js';
+import { type StyleFramework } from '../types/styleFramework.js';
 export type FilterType = 'text' | 'select' | 'ternary' | 'dateRange' | 'numberRange' | 'checkbox';
 export interface FilterDefinition {
     name: string;

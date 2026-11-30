@@ -1,4 +1,5 @@
 import { buttonActions } from './buttonActionRegistry.js';
+import { isRecord } from './htmlUtils.js';
 export const SERVER_EXPORT_ACTION = 'ux:export';
 export function flattenFormValues(data, prefix = '', acc = []) {
     if (data === null || data === undefined) {
@@ -30,10 +31,9 @@ export function applyServerExportUrls(payload, protocolParams) {
         return;
     }
     const layout = payload.layout;
-    if (typeof layout === 'object' && layout !== null && !Array.isArray(layout)) {
-        const record = layout;
-        for (const position of Object.keys(record)) {
-            stampExportUrl(record[position], url, protocolParams);
+    if (isRecord(layout)) {
+        for (const position of Object.keys(layout)) {
+            stampExportUrl(layout[position], url, protocolParams);
         }
     }
     delete payload.exportUrl;

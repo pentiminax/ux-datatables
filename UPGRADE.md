@@ -131,8 +131,7 @@ hooks.
 
 - **Hooks stay `protected`.** `mapRow()`, `projectPage()`, `customizeQueryBuilder()`,
   `createDataProvider()`, `createSearchStrategyRegistry()` and `createSearchPredicateBuilder()` keep
-  their 1.x signatures and visibility, and `AbstractDataTable` does not implement
-  `DataTableHooksInterface`: the runtime reaches them through an internal bound object.
+  their 1.x signatures and visibility: the runtime reaches them through an internal bound object.
   `getHttpRequest()`, `getCurrentRequest()`, `getResolvedColumns()` and `createRowMapper()` keep
   working inside these hooks. Outside a call the bundle makes, the first two return `null` and the
   other two throw a `LogicException`.
@@ -685,6 +684,18 @@ Everything below was deprecated in 1.x and is removed. Each line names its repla
   // After (2.0)
   import { confirmAction } from '@pentiminax/ux-datatables/dist/bulk/confirmModal.js'
   ```
+
+### Unused public methods are removed
+
+These methods were never deprecated in 1.x. Nothing in the bundle calls them, so they are removed
+without a deprecation cycle.
+
+- `ApiResourceCollectionUrlResolver::resolveCollectionOperation()`: use
+  `resolveCollection()?->operation`.
+- `SearchConditionBuilder::numeric()`: use `equality()`, which it forwarded to.
+- `AjaxActionResult::notFound()` and `forbidden()`: build the response yourself.
+- `DataTableOptions::remove()`: there is no replacement. Options are only ever assigned, so do not
+  call `set()` for an option you do not want, because `set($name, null)` still serializes the key.
 
 ### `ArrayDataProvider` loses its `$filters` argument
 

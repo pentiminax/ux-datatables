@@ -112,7 +112,7 @@ class ApiResourceMercureMetadataResolver
             }
 
             $routePrefix = $operation->getRoutePrefix() ?? $resourceRoutePrefix;
-            $path        = $this->normalizePath($this->buildPath($routePrefix, $uriTemplate));
+            $path        = ApiResourcePath::withoutFormatSuffix(ApiResourcePath::build($routePrefix, $uriTemplate));
 
             if ('' === $path) {
                 continue;
@@ -200,25 +200,5 @@ class ApiResourceMercureMetadataResolver
     private function absoluteUrl(string $path): string
     {
         return $this->topicUrlResolver?->absoluteUrl($path) ?? $path;
-    }
-
-    private function buildPath(?string $routePrefix, string $uriTemplate): string
-    {
-        if (null === $routePrefix || '' === $routePrefix) {
-            return $uriTemplate;
-        }
-
-        return rtrim($routePrefix, '/').'/'.ltrim($uriTemplate, '/');
-    }
-
-    private function normalizePath(string $path): string
-    {
-        foreach (['{._format}', '.{_format}'] as $suffix) {
-            if (str_ends_with($path, $suffix)) {
-                return substr($path, 0, -\strlen($suffix));
-            }
-        }
-
-        return $path;
     }
 }

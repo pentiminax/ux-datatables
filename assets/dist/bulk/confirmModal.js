@@ -1,6 +1,6 @@
 import { escapeHtml } from '../functions/htmlUtils.js';
 import { resolveModalAdapter } from '../modal/resolveModalAdapter.js';
-const BOOTSTRAP_FRAMEWORKS = ['bs5'];
+import { BOOTSTRAP_FRAMEWORKS } from '../types/styleFramework.js';
 export async function confirmAction(request) {
     const modal = await resolveModalAdapter(request.adapterKey ?? null, request.framework);
     if (!modal) {

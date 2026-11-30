@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Pentiminax\UX\DataTables\ApiPlatform;
 
 use ApiPlatform\Metadata\CollectionOperationInterface;
-use ApiPlatform\Metadata\Operation;
 use ApiPlatform\Metadata\Resource\Factory\ResourceMetadataCollectionFactoryInterface;
 
 class ApiResourceCollectionUrlResolver
@@ -18,11 +17,6 @@ class ApiResourceCollectionUrlResolver
     public function resolveCollectionUrl(string $entityClass): ?string
     {
         return $this->resolveCollection($entityClass)?->url;
-    }
-
-    public function resolveCollectionOperation(string $entityClass): ?Operation
-    {
-        return $this->resolveCollection($entityClass)?->operation;
     }
 
     /**
@@ -50,14 +44,7 @@ class ApiResourceCollectionUrlResolver
 
                 $uriTemplate = $operation->getUriTemplate();
                 $routePrefix = $operation->getRoutePrefix() ?? $resourceRoutePrefix;
-                $path        = $this->buildPath($routePrefix, $uriTemplate);
-
-                foreach (['{._format}', '.{_format}'] as $suffix) {
-                    if (str_ends_with($path, $suffix)) {
-                        $path = substr($path, 0, -\strlen($suffix));
-                        break;
-                    }
-                }
+                $path        = ApiResourcePath::withoutFormatSuffix(ApiResourcePath::build($routePrefix, $uriTemplate));
 
                 if (preg_match('/\{[^}]+}/', $path)) {
                     continue;
@@ -72,14 +59,5 @@ class ApiResourceCollectionUrlResolver
         }
 
         return null;
-    }
-
-    private function buildPath(?string $routePrefix, string $uriTemplate): string
-    {
-        if (null === $routePrefix || '' === $routePrefix) {
-            return $uriTemplate;
-        }
-
-        return rtrim($routePrefix, '/').'/'.ltrim($uriTemplate, '/');
     }
 }

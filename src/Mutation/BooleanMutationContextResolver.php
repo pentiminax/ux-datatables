@@ -28,7 +28,7 @@ final readonly class BooleanMutationContextResolver
                 continue;
             }
 
-            $effectiveField = $this->resolveEffectiveField($column);
+            $effectiveField = $column->getEffectiveField();
             if ('' === $effectiveField || $field !== $effectiveField) {
                 continue;
             }
@@ -43,28 +43,10 @@ final readonly class BooleanMutationContextResolver
                 dataTableClass: $resolved->dataTableClass,
                 field: $field,
                 table: $resolved,
-                toggleIdField: $this->resolveToggleIdField($column),
+                toggleIdField: $column->getToggleIdField(),
             );
         }
 
         throw InvalidBooleanMutationContextException::fieldNotSwitchable($field, $resolved->dataTableClass);
-    }
-
-    private function resolveToggleIdField(BooleanColumn $column): string
-    {
-        $idField = $column->getCustomOption(BooleanColumn::OPTION_TOGGLE_ID_FIELD);
-
-        return \is_string($idField) && '' !== $idField ? $idField : 'id';
-    }
-
-    private function resolveEffectiveField(BooleanColumn $column): string
-    {
-        foreach ([$column->getToggleField(), $column->getField(), $column->getData(), $column->getName()] as $field) {
-            if (\is_string($field) && '' !== $field) {
-                return $field;
-            }
-        }
-
-        return '';
     }
 }

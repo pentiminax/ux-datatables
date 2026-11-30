@@ -1,4 +1,4 @@
-import type { StyleFramework } from '../types/styleFramework.js';
+import { type StyleFramework } from '../types/styleFramework.js';
 export interface ConfirmRequest {
     message: string;
     confirmLabel: string;

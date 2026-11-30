@@ -37,4 +37,12 @@ final class LikeValueEscaper
             $value,
         );
     }
+
+    /**
+     * Escapes $value and wraps it in the `%` wildcards of a contains, starts-with or ends-with pattern.
+     */
+    public static function pattern(string $value, bool $anyBefore = true, bool $anyAfter = true): string
+    {
+        return ($anyBefore ? '%' : '').self::escape($value).($anyAfter ? '%' : '');
+    }
 }

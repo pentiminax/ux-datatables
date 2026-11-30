@@ -382,7 +382,7 @@ call to a removed method.
     `DetailRowService::handleView()` and `EditFormService::handleView()` / `handleSubmit()`: the
     bundle's Ajax controllers are the supported entry points, and the services now take an
     `AuthorizedRow` through `deleteRow()`, `toggleRow()`, `render()`, `renderForm()` and
-    `submitForm()`.
+    `submitForm()`. Also see item 31 for removed unused methods.
 17. Remove the fourth positional argument (`Filters`) of `new ArrayDataProvider(...)`, and the second
     argument of `FilterTypeMapper::mapType()`. If an intent factory was passed fifth, pass it fourth
     or as `intentFactory:`.
@@ -517,5 +517,13 @@ call to a removed method.
     final class TenantProvider extends DoctrineDataProvider {}                   // before
     final class TenantProvider implements DataProviderInterface { /* delegate */ } // after
     ```
+
+31. These public methods were never deprecated and are removed. Replace
+    `ApiResourceCollectionUrlResolver::resolveCollectionOperation($class)` with
+    `resolveCollection($class)?->operation`, and `SearchConditionBuilder::numeric(...)` with
+    `SearchConditionBuilder::equality(...)` (same arguments). Delete calls to
+    `AjaxActionResult::notFound()` and `forbidden()` (build the response yourself) and to
+    `DataTableOptions::remove()` (no replacement: do not `set()` an option you do not want, since
+    `set($name, null)` still serializes the key).
 
 </upgrade-prompt>

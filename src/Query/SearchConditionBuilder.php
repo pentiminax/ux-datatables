@@ -30,7 +30,7 @@ final class SearchConditionBuilder
         $field  = RelationFieldResolver::resolve($qb, $alias, $fieldPath);
         $needle = $normalize ? mb_strtolower($value) : $value;
 
-        $qb->setParameter($paramName, \sprintf('%%%s%%', LikeValueEscaper::escape($needle)));
+        $qb->setParameter($paramName, LikeValueEscaper::pattern($needle));
 
         $expr = $normalize ? \sprintf('LOWER(%s)', $field) : $field;
 
@@ -50,15 +50,5 @@ final class SearchConditionBuilder
         $qb->setParameter($paramName, $value, $doctrineType);
 
         return \sprintf('%s = :%s', $field, $paramName);
-    }
-
-    /**
-     * Build an exact = condition for a numeric column.
-     *
-     * @see self::equality()
-     */
-    public static function numeric(QueryBuilder $qb, string $alias, string $fieldPath, string $value, string $paramName): string
-    {
-        return self::equality($qb, $alias, $fieldPath, $value, $paramName);
     }
 }

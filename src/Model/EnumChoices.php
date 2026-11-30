@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pentiminax\UX\DataTables\Model;
 
 use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @internal
@@ -63,8 +64,12 @@ final class EnumChoices
         return $translatable;
     }
 
-    private static function label(\BackedEnum $case): string
+    public static function label(\BackedEnum $case, ?TranslatorInterface $translator = null): string
     {
+        if (null !== $translator && $case instanceof TranslatableInterface) {
+            return $case->trans($translator);
+        }
+
         if (method_exists($case, 'getLabel')) {
             return (string) $case->getLabel();
         }

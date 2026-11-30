@@ -1,5 +1,5 @@
 import type { DataTableView } from '../types/dataTableView.js'
-import type { StyleFramework } from '../types/styleFramework.js'
+import { BOOTSTRAP_FRAMEWORKS, type StyleFramework } from '../types/styleFramework.js'
 import { applyFeatureLayout } from './featureLayout.js'
 import { isRecord } from './htmlUtils.js'
 import { createPopover, type Popover } from './popover.js'
@@ -41,8 +41,6 @@ interface FilterControl {
     setValue: (value: FilterValue | null) => void
     reset: () => void
 }
-
-const BOOTSTRAP_FRAMEWORKS: StyleFramework[] = ['bs5']
 
 function isBootstrap(framework: StyleFramework): boolean {
     return BOOTSTRAP_FRAMEWORKS.includes(framework)
