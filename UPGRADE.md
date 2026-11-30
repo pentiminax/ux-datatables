@@ -1026,10 +1026,10 @@ reads a bundle key from the option bag and read the table configuration instead.
 ### Server-side export needs OpenSpout 5
 
 `CsvExporter` and `XlsxExporter` are written for OpenSpout 5, and the bundle now conflicts with
-`openspout/openspout` older than 5.0. Run this once if you use server-side export:
+`openspout/openspout` older than 5.1. Run this once if you use server-side export:
 
 ```bash
-composer require openspout/openspout:^5.0
+composer require openspout/openspout:^5.1
 ```
 
 A custom exporter built on OpenSpout must use the 5.x API: styles and sheet views are immutable

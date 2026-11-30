@@ -501,7 +501,7 @@ call to a removed method.
     ```
 
 29. Server-side export needs OpenSpout 5. If the application uses it (`openspout/openspout` in
-    `composer.json`), run `composer require openspout/openspout:^5.0`. In custom exporters built on
+    `composer.json`), run `composer require openspout/openspout:^5.1`. In custom exporters built on
     OpenSpout, replace `(new Style())->setFontBold()` with `(new Style())->withFontBold(true)` (styles
     are immutable: use the `with*()` methods), `Row::fromValues($values, $style)` with
     `Row::fromValuesWithStyle($values, $style)`, and `SheetView::setFreezeRow()` with `withFreezeRow()`.
