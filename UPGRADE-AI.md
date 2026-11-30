@@ -382,8 +382,7 @@ call to a removed method.
     `DetailRowService::handleView()` and `EditFormService::handleView()` / `handleSubmit()`: the
     bundle's Ajax controllers are the supported entry points, and the services now take an
     `AuthorizedRow` through `deleteRow()`, `toggleRow()`, `render()`, `renderForm()` and
-    `submitForm()`. Also delete calls to `AjaxActionResult::notFound()`, `AjaxActionResult::forbidden()`
-    and `DataTableOptions::remove()`: build the response yourself, or `set()` the option.
+    `submitForm()`. Also see item 31 for removed unused methods.
 17. Remove the fourth positional argument (`Filters`) of `new ArrayDataProvider(...)`, and the second
     argument of `FilterTypeMapper::mapType()`. If an intent factory was passed fifth, pass it fourth
     or as `intentFactory:`.
@@ -507,8 +506,12 @@ call to a removed method.
     are immutable: use the `with*()` methods), `Row::fromValues($values, $style)` with
     `Row::fromValuesWithStyle($values, $style)`, and `SheetView::setFreezeRow()` with `withFreezeRow()`.
 
-30. Replace `ApiResourceCollectionUrlResolver::resolveCollectionOperation($class)` with
+31. These public methods were never deprecated and are removed. Replace
+    `ApiResourceCollectionUrlResolver::resolveCollectionOperation($class)` with
     `resolveCollection($class)?->operation`, and `SearchConditionBuilder::numeric(...)` with
-    `SearchConditionBuilder::equality(...)` (same arguments).
+    `SearchConditionBuilder::equality(...)` (same arguments). Delete calls to
+    `AjaxActionResult::notFound()` and `forbidden()` (build the response yourself) and to
+    `DataTableOptions::remove()` (no replacement: do not `set()` an option you do not want, since
+    `set($name, null)` still serializes the key).
 
 </upgrade-prompt>
