@@ -57,7 +57,8 @@ class BootstrapModalAdapter {
         const originalLabel = this.submitButton.innerHTML
         this.submitButton.disabled = true
         this.submitButton.innerHTML =
-            '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...'
+            '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>'
+        this.submitButton.append(' ', this.submitButton.dataset.uxDatatablesSaving || 'Saving...')
 
         try {
             await this.handlers.onSubmit(extractFormData(form))

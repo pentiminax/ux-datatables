@@ -28,8 +28,7 @@ export class DialogModalAdapter {
         }
         const originalLabel = this.submitButton.innerHTML;
         this.submitButton.disabled = true;
-        this.submitButton.textContent =
-            this.submitButton.dataset.uxDatatablesSaving ?? 'Saving...';
+        this.submitButton.textContent = this.submitButton.dataset.uxDatatablesSaving || 'Saving...';
         try {
             await this.handlers.onSubmit(extractFormData(form));
         }
