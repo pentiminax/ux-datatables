@@ -9,6 +9,7 @@ use Pentiminax\UX\DataTables\Column\AbstractColumn;
 use Pentiminax\UX\DataTables\Contracts\ColumnInterface;
 use Pentiminax\UX\DataTables\Contracts\QueryFilterInterface;
 use Pentiminax\UX\DataTables\Query\DateSearchTerm;
+use Pentiminax\UX\DataTables\Query\DayRange;
 use Pentiminax\UX\DataTables\Query\LikeValueEscaper;
 use Pentiminax\UX\DataTables\Query\NumericSearchTerm;
 use Pentiminax\UX\DataTables\Query\QueryFilterContext;
@@ -187,13 +188,7 @@ final class SearchBuilderFilter implements QueryFilterInterface
         $start = $days[0];
         $end   = ($days[1] ?? $days[0])->modify('+1 day');
 
-        return match ($base) {
-            '<'     => \sprintf('%s < %s', $field, $this->bind($qb, $context, $start, $type)),
-            '>'     => \sprintf('%s >= %s', $field, $this->bind($qb, $context, $end, $type)),
-            '<='    => \sprintf('%s < %s', $field, $this->bind($qb, $context, $end, $type)),
-            '>='    => \sprintf('%s >= %s', $field, $this->bind($qb, $context, $start, $type)),
-            default => \sprintf('(%s >= %s AND %s < %s)', $field, $this->bind($qb, $context, $start, $type), $field, $this->bind($qb, $context, $end, $type)),
-        };
+        return DayRange::predicate($field, $base, $start, $end, fn (\DateTimeImmutable $day): string => $this->bind($qb, $context, $day, $type));
     }
 
     /**
