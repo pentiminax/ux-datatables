@@ -670,6 +670,7 @@ Everything below was deprecated in 1.x and is removed. Each line names its repla
   `FilterTypeMapper::mapType()`.
 - `ApiResourceCollectionUrlResolver::resolveCollectionOperation()`: use
   `resolveCollection()?->operation`.
+- `SearchConditionBuilder::numeric()`: use `equality()`, which it forwarded to.
 - `FeatureAwareDataProviderInterface`: implement `supports()` on `DataProviderInterface`.
 - `StreamingDataProviderInterface`: implement `iterateRows()` on `DataProviderInterface`.
 - `ScopedIdentifierProviderInterface` and `IdentifierCollectingDataProviderInterface`: implement

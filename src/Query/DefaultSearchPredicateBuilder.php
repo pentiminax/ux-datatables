@@ -133,6 +133,6 @@ final class DefaultSearchPredicateBuilder implements SearchPredicateBuilderInter
             return null;
         }
 
-        return SearchConditionBuilder::numeric($qb, $alias, $field, $value, $paramName);
+        return SearchConditionBuilder::equality($qb, $alias, $field, $value, $paramName);
     }
 }

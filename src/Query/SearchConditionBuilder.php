@@ -51,14 +51,4 @@ final class SearchConditionBuilder
 
         return \sprintf('%s = :%s', $field, $paramName);
     }
-
-    /**
-     * Build an exact = condition for a numeric column.
-     *
-     * @see self::equality()
-     */
-    public static function numeric(QueryBuilder $qb, string $alias, string $fieldPath, string $value, string $paramName): string
-    {
-        return self::equality($qb, $alias, $fieldPath, $value, $paramName);
-    }
 }

@@ -507,6 +507,7 @@ call to a removed method.
     `Row::fromValuesWithStyle($values, $style)`, and `SheetView::setFreezeRow()` with `withFreezeRow()`.
 
 30. Replace `ApiResourceCollectionUrlResolver::resolveCollectionOperation($class)` with
-    `resolveCollection($class)?->operation`.
+    `resolveCollection($class)?->operation`, and `SearchConditionBuilder::numeric(...)` with
+    `SearchConditionBuilder::equality(...)` (same arguments).
 
 </upgrade-prompt>

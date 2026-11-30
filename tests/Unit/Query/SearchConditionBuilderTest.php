@@ -52,8 +52,8 @@ final class SearchConditionBuilderTest extends TestCase
             null,
         ];
 
-        yield 'numeric on a simple field' => [
-            'numeric',
+        yield 'equality on a simple field' => [
+            'equality',
             'id',
             '42',
             'e.id = :param_0',
@@ -61,8 +61,8 @@ final class SearchConditionBuilderTest extends TestCase
             null,
         ];
 
-        yield 'numeric on a relation path' => [
-            'numeric',
+        yield 'equality on a relation path' => [
+            'equality',
             'order.total',
             '99',
             'order.total = :param_0',
