@@ -238,7 +238,7 @@ final class EditFormServiceTest extends TestCase
         $templateResolver = $this->createMock(EditModalTemplateResolver::class);
         $templateResolver->expects($this->once())
             ->method('resolveColumns')
-            ->with($dataTableClass)
+            ->with($this->isInstanceOf($dataTableClass))
             ->willReturn([TextColumn::new('name', 'Name')]);
         $templateResolver->expects($this->never())->method('resolveChromeTemplate');
         $templateResolver->expects($this->never())->method('resolveBodyTemplate');
@@ -291,11 +291,11 @@ final class EditFormServiceTest extends TestCase
         $templateResolver = $this->createMock(EditModalTemplateResolver::class);
         $templateResolver->expects($this->once())
             ->method('resolveColumns')
-            ->with($dataTableClass)
+            ->with($this->isInstanceOf($dataTableClass))
             ->willReturn([TextColumn::new('name', 'Name')]);
         $templateResolver->expects($this->once())
             ->method('resolveChromeTemplate')
-            ->with($dataTableClass)
+            ->with($this->isInstanceOf($dataTableClass))
             ->willReturn('table.html.twig');
         $templateResolver->expects($this->once())
             ->method('resolveBodyTemplate')

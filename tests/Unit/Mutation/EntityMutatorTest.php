@@ -65,7 +65,7 @@ final class EntityMutatorTest extends TestCase
         $topicResolver = $this->createMock(MercureTopicResolver::class);
         $topicResolver->expects($this->once())
             ->method('resolveConfig')
-            ->with(EntityMutatorFixture::class, self::DATA_TABLE_CLASS)
+            ->with(EntityMutatorFixture::class, $this->isInstanceOf(\Pentiminax\UX\DataTables\Model\AbstractDataTable::class))
             ->willReturn(new MercureConfig(self::RESOLVED_TOPICS));
 
         $publisher = $this->createMock(MercurePublisherInterface::class);

@@ -21,7 +21,7 @@ use Pentiminax\UX\DataTables\Tests\Support\BuildsRuntime;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * @internal
@@ -38,115 +38,63 @@ final class MercureTopicResolverTest extends TestCase
 
     private const HUB_URL = 'https://hub.example/.well-known/mercure';
 
-    /**
-     * A table class the locator never knows about, so topic resolution falls
-     * back to the bare entity-class resolver.
-     */
-    private const UNREGISTERED_TABLE_CLASS = 'App\\DataTable\\UnregisteredDataTable';
-
     #[Test]
     public function it_falls_back_to_the_bare_entity_class_resolver_without_a_data_table(): void
     {
-        $resolver = new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make(), $this->resolverReturning(self::BARE_RESOLVER_TOPICS));
+        $resolver = new MercureTopicResolver(self::buildRuntime(), $this->resolverReturning(self::BARE_RESOLVER_TOPICS));
 
-        $this->assertSame(
-            self::BARE_RESOLVER_TOPICS,
-            $resolver->resolve(TopicResolverFixture::class, self::UNREGISTERED_TABLE_CLASS),
-        );
+        $this->assertSame(self::BARE_RESOLVER_TOPICS, $resolver->resolveConfig(TopicResolverFixture::class)?->topics);
     }
 
     #[Test]
-    public function it_resolves_no_topics_when_no_mercure_config_resolver_is_available(): void
+    public function it_resolves_no_config_when_no_mercure_config_resolver_is_available(): void
     {
-        $this->assertSame([], (new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make()))->resolve(TopicResolverFixture::class, self::UNREGISTERED_TABLE_CLASS));
+        $this->assertNull((new MercureTopicResolver(self::buildRuntime()))->resolveConfig(TopicResolverFixture::class));
     }
 
     #[Test]
-    public function it_prefers_the_datatables_own_mercure_topics_over_the_bare_resolver_ones(): void
+    public function it_uses_the_datatables_own_mercure_topics_whatever_its_service_id(): void
     {
-        // The bare entity-class resolver would produce a *different* topic;
-        // it must never be consulted once the DataTable instance resolves.
         $configResolver = $this->createMock(MercureConfigResolver::class);
         $configResolver->expects($this->never())->method('resolveMercureConfig');
 
         $dataProviderSpy = $this->createMock(DataProviderInterface::class);
         $dataProviderSpy->expects($this->never())->method('fetchData');
 
-        $dataTable = new TopicResolverServerSideFixtureDataTable($dataProviderSpy);
-
-        $resolver = new MercureTopicResolver($this->runtime(self::HUB_URL), $configResolver, $this->dataTablesContaining($dataTable));
+        $resolver = new MercureTopicResolver($this->runtime(self::HUB_URL), $configResolver);
 
         $this->assertSame(
             ['/datatable-instance/topic'],
-            $resolver->resolve(TopicResolverFixture::class, $dataTable::class),
+            $resolver->resolveConfig(TopicResolverFixture::class, new TopicResolverServerSideFixtureDataTable($dataProviderSpy))?->topics,
         );
     }
 
     #[Test]
     public function it_resolves_client_side_datatable_topics_without_hydrating_data(): void
     {
-        $configResolver = $this->createMock(MercureConfigResolver::class);
-        $configResolver->expects($this->never())->method('resolveMercureConfig');
-
-        // A client-side table would hydrate its rows through this provider at
-        // render time. Resolving topics for the mutation must not touch it.
         $dataProviderSpy = $this->createMock(DataProviderInterface::class);
         $dataProviderSpy->expects($this->never())->method('fetchData');
 
-        $dataTable = new TopicResolverClientSideFixtureDataTable($dataProviderSpy);
-
-        $resolver = new MercureTopicResolver($this->runtime(self::HUB_URL), $configResolver, $this->dataTablesContaining($dataTable));
+        $resolver = new MercureTopicResolver($this->runtime(self::HUB_URL));
 
         $this->assertSame(
             ['/client-side/topic'],
-            $resolver->resolve(TopicResolverFixture::class, $dataTable::class),
+            $resolver->resolveConfig(TopicResolverFixture::class, new TopicResolverClientSideFixtureDataTable($dataProviderSpy))?->topics,
         );
     }
 
     #[Test]
-    public function it_falls_back_to_the_bare_resolver_when_the_datatable_class_entity_does_not_match(): void
+    public function it_does_not_fall_back_to_the_bare_resolver_when_the_table_config_is_unresolvable(): void
     {
-        // Registered, but configured for a different entity class than the
-        // one being mutated: the guard must reject it and fall through.
-        $dataTable = new TopicResolverMismatchedFixtureDataTable();
+        $configResolver = $this->createMock(MercureConfigResolver::class);
+        $configResolver->expects($this->never())->method('resolveMercureConfig');
 
-        $resolver = new MercureTopicResolver($this->runtime(self::HUB_URL), $this->resolverReturning(self::BARE_RESOLVER_TOPICS), $this->dataTablesContaining($dataTable));
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('warning');
 
-        $this->assertSame(
-            self::BARE_RESOLVER_TOPICS,
-            $resolver->resolve(TopicResolverFixture::class, $dataTable::class),
-        );
-    }
+        $resolver = new MercureTopicResolver($this->runtime(null), $configResolver, $logger);
 
-    #[Test]
-    public function it_falls_back_to_the_bare_resolver_when_the_datatable_class_is_not_registered(): void
-    {
-        $dataTables = $this->createMock(ContainerInterface::class);
-        $dataTables->method('has')->with(TopicResolverServerSideFixtureDataTable::class)->willReturn(false);
-        $dataTables->expects($this->never())->method('get');
-
-        $resolver = new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make(), $this->resolverReturning(self::BARE_RESOLVER_TOPICS), $dataTables);
-
-        $this->assertSame(
-            self::BARE_RESOLVER_TOPICS,
-            $resolver->resolve(TopicResolverFixture::class, TopicResolverServerSideFixtureDataTable::class),
-        );
-    }
-
-    #[Test]
-    public function it_falls_back_to_the_bare_resolver_when_the_datatable_mercure_hub_url_is_unresolvable(): void
-    {
-        // The DataTable's own resolution throws (unresolvable hub URL). Because
-        // this runs AFTER the mutation flushed, it must never bubble up and turn
-        // an already-committed mutation into a 500.
-        $dataTable = new TopicResolverServerSideFixtureDataTable();
-
-        $resolver = new MercureTopicResolver($this->runtime(null), $this->resolverReturning(self::BARE_RESOLVER_TOPICS), $this->dataTablesContaining($dataTable));
-
-        $this->assertSame(
-            self::BARE_RESOLVER_TOPICS,
-            $resolver->resolve(TopicResolverFixture::class, $dataTable::class),
-        );
+        $this->assertNull($resolver->resolveConfig(TopicResolverFixture::class, new TopicResolverServerSideFixtureDataTable()));
     }
 
     /**
@@ -178,15 +126,6 @@ final class MercureTopicResolverTest extends TestCase
         $hubUrlResolver->method('resolveHubUrl')->willReturn($hubUrl);
 
         return $hubUrlResolver;
-    }
-
-    private function dataTablesContaining(AbstractDataTable $dataTable): ContainerInterface
-    {
-        $dataTables = $this->createMock(ContainerInterface::class);
-        $dataTables->method('has')->with($dataTable::class)->willReturn(true);
-        $dataTables->method('get')->with($dataTable::class)->willReturn($dataTable);
-
-        return $dataTables;
     }
 }
 
@@ -227,26 +166,6 @@ final class TopicResolverServerSideFixtureDataTable extends AbstractDataTable
     protected function createDataProvider(): ?DataProviderInterface
     {
         return $this->dataProviderSpy;
-    }
-}
-
-/**
- * Registered under a class name that does not correspond to the entity being
- * mutated: the entity-class guard must reject it.
- */
-#[AsDataTable(entityClass: \stdClass::class, mercure: true)]
-final class TopicResolverMismatchedFixtureDataTable extends AbstractDataTable
-{
-    public function configureDataTable(DataTable $table): DataTable
-    {
-        return $table
-            ->serverSide()
-            ->mercure(topics: ['/mismatched/topic']);
-    }
-
-    public function configureColumns(): iterable
-    {
-        yield TextColumn::new('id');
     }
 }
 
