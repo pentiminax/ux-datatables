@@ -241,6 +241,9 @@ export class FilterBar {
         this.popoverController?.close();
         this.reload();
     }
+    closePopover() {
+        this.popoverController?.close();
+    }
     resetFilters() {
         for (const control of this.controls) {
             control.reset();

@@ -1,3 +1,4 @@
+import { isRecord } from './htmlUtils.js'
 import { packageLoaders } from './packageLoaders.js'
 
 type IconNode = unknown
@@ -86,8 +87,4 @@ function pascalToKebab(name: string): string {
         .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
         .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
         .toLowerCase()
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null
 }

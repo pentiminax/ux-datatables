@@ -17,6 +17,7 @@ import { applyCustomButtonActions } from './functions/applyCustomButtonActions.j
 import { normalizeDisabledColumnControls } from './functions/columnControl.js';
 import { ensureSummaryFooter, hasSummaries, installColumnSummaries, } from './functions/columnSummaries.js';
 import { detectTheme } from './functions/detectTheme.js';
+import { hasButtonsInLayout } from './functions/layoutButtons.js';
 import { installFilterBar } from './functions/filters.js';
 import { isHighlightEnabled } from './functions/highlightUpdates.js';
 import { isRecord } from './functions/htmlUtils.js';
@@ -71,7 +72,12 @@ class default_1 extends Controller {
         this.highlighter = null;
         this.framework = 'dt';
         this.popstateHandler = null;
+        this.preparedPayload = null;
+        this.closeFilterPopover = null;
         this.onTurboBeforeCache = () => {
+            if (this.element.closest('[data-turbo-permanent]')) {
+                return;
+            }
             this.table?.destroy();
             this.table = null;
         };
@@ -87,13 +93,15 @@ class default_1 extends Controller {
         if (this.isDataTableInitialized) {
             if (this.table) {
                 this.dispatchEvent('reconnect', { table: this.table });
-                this.bindPopstate(isUrlStateEnabled(this.viewValue));
-                this.initPolling(this.viewValue);
-                await this.startMercure(this.viewValue);
+                const prepared = this.currentPayload();
+                this.bindPopstate(isUrlStateEnabled(prepared));
+                this.initPolling(prepared);
+                await this.startMercure(prepared);
             }
             return;
         }
         const payload = this.viewValue;
+        this.preparedPayload = payload;
         this.dispatchEvent('pre-connect', {
             config: payload,
         });
@@ -126,6 +134,10 @@ class default_1 extends Controller {
         let requestParams = null;
         const filterBar = installFilterBar(payload, DataTable, framework);
         const bulkBar = installBulkActionBar(payload, DataTable, framework, (name, detail) => this.dispatchEvent(name, detail), () => requestParams?.current() ?? {});
+        this.closeFilterPopover = () => {
+            filterBar?.closePopover();
+            bulkBar?.closePopover();
+        };
         if (filterBar || bulkBar || apiPlatformAdapter) {
             requestParams = installRequestParams(payload, {
                 filters: filterBar ? () => filterBar.collectValues() : undefined,
@@ -174,6 +186,7 @@ class default_1 extends Controller {
         this.stopPolling = null;
         this.highlighter?.destroy();
         this.highlighter = null;
+        this.closeFilterPopover?.();
         if (this.popstateHandler) {
             window.removeEventListener('popstate', this.popstateHandler);
             this.popstateHandler = null;
@@ -186,8 +199,9 @@ class default_1 extends Controller {
         this.isDataTableInitialized = true;
         this.table = new DataTable.Api(this.element);
         this.dispatchEvent('reconnect', { table: this.table });
-        this.bindPopstate(isUrlStateEnabled(this.viewValue));
-        this.initPolling(this.viewValue);
+        const prepared = this.currentPayload();
+        this.bindPopstate(isUrlStateEnabled(prepared));
+        this.initPolling(prepared);
         return true;
     }
     bindPopstate(cfg) {
@@ -246,7 +260,7 @@ class default_1 extends Controller {
             Array.from(node.querySelectorAll('[id]')).some((el) => el.id.startsWith(prefix)));
     }
     async loadExtensions(payload, framework, DataTable) {
-        if (this.hasButtonsInLayout(payload)) {
+        if (hasButtonsInLayout(payload.layout)) {
             const { loadButtonsLibrary } = await import('./functions/loadButtonsLibrary.js');
             await loadButtonsLibrary(DataTable, framework, payload.layout);
         }
@@ -307,6 +321,9 @@ class default_1 extends Controller {
             }));
         }
     }
+    currentPayload() {
+        return this.preparedPayload ?? this.viewValue;
+    }
     async startMercure(payload) {
         try {
             await this.initMercure(payload);
@@ -347,24 +364,6 @@ class default_1 extends Controller {
             return;
         }
         this.highlighter = new UpdateHighlighter(this.table, payload.highlight, payload.columns, (cells) => this.dispatchEvent('highlight', { cells }));
-    }
-    hasButtonsInLayout(payload) {
-        const layout = payload?.layout;
-        if (!layout)
-            return false;
-        return Object.values(layout).some((value) => {
-            if (value === 'buttons')
-                return true;
-            if (typeof value === 'object' && value !== null) {
-                if (Array.isArray(value)) {
-                    return value.some((v) => v === 'buttons' ||
-                        (typeof v === 'object' && v !== null && 'buttons' in v));
-                }
-                if ('buttons' in value)
-                    return true;
-            }
-            return false;
-        });
     }
     dispatchEvent(name, payload) {
         return this.dispatch(name, {

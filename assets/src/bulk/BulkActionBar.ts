@@ -160,6 +160,10 @@ export class BulkActionBar {
         this.summary.append(this.summaryCount, summaryActions)
     }
 
+    closePopover(): void {
+        this.popover?.close()
+    }
+
     render(api: any): HTMLElement {
         this.api = api
         this.store = new SelectionStore(api)
