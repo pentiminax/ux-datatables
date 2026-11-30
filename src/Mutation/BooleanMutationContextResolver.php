@@ -8,6 +8,7 @@ use Pentiminax\UX\DataTables\Ajax\AjaxDataTableRegistry;
 use Pentiminax\UX\DataTables\Column\BooleanColumn;
 use Pentiminax\UX\DataTables\Exception\EntityNotFoundException;
 use Pentiminax\UX\DataTables\Exception\InvalidBooleanMutationContextException;
+use Pentiminax\UX\DataTables\Exception\MutationNotAllowedException;
 use Pentiminax\UX\DataTables\Security\AuthorizationChecker;
 
 final readonly class BooleanMutationContextResolver
@@ -27,14 +28,14 @@ final readonly class BooleanMutationContextResolver
                 continue;
             }
 
-            $permission = $column->getPermission();
-            if (null !== $permission && !$this->permissionChecker->isGranted($permission)) {
-                continue;
-            }
-
             $effectiveField = $this->resolveEffectiveField($column);
             if ('' === $effectiveField || $field !== $effectiveField) {
                 continue;
+            }
+
+            $permission = $column->getPermission();
+            if (null !== $permission && !$this->permissionChecker->isGranted($permission)) {
+                throw new MutationNotAllowedException();
             }
 
             return new BooleanMutationContext(
