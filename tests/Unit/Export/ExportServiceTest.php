@@ -24,6 +24,8 @@ use Pentiminax\UX\DataTables\Model\DataTable;
 use Pentiminax\UX\DataTables\Model\DataTableResult;
 use Pentiminax\UX\DataTables\Model\Extensions\Button;
 use Pentiminax\UX\DataTables\Security\AuthorizationChecker;
+use Pentiminax\UX\DataTables\Tests\Fixtures\Count\CountCustomer;
+use Pentiminax\UX\DataTables\Tests\Support\BuildsEntityManager;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsRuntime;
 use Pentiminax\UX\DataTables\Tests\Support\CollectsDeprecations;
 use Pentiminax\UX\DataTables\Tests\Support\ConfigurableDataTable;
@@ -44,6 +46,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[CoversClass(ExportService::class)]
 final class ExportServiceTest extends TestCase
 {
+    use BuildsEntityManager;
     use BuildsRuntime;
     use CollectsDeprecations;
 
@@ -220,7 +223,7 @@ final class ExportServiceTest extends TestCase
         $table = new ConfigurableDataTable(
             [TextColumn::new('email')],
             configureTable: static fn (DataTable $table): DataTable => $table->buttons([Button::csv(serverSide: true)]),
-            dataProvider: $this->createStub(DoctrineDataProvider::class),
+            dataProvider: $this->doctrineProvider(),
         );
         $request = $this->exportRequest();
         $request->request->set('searchBuilder', ['criteria' => [
@@ -238,8 +241,7 @@ final class ExportServiceTest extends TestCase
         $inner = $this->createStub(AuthorizationCheckerInterface::class);
         $inner->method('isGranted')->willReturnCallback(static fn (string $attribute): bool => 'ROLE_HR' !== $attribute);
         $checker  = new AuthorizationChecker($inner);
-        $provider = $this->createStub(DoctrineDataProvider::class);
-        $provider->method('supports')->willReturn(true);
+        $provider = $this->doctrineProvider();
 
         $table = new ConfigurableDataTable(
             [TextColumn::new('email'), TextColumn::new('salary')->permission('ROLE_HR')],
@@ -469,6 +471,20 @@ final class ExportServiceTest extends TestCase
                     }
 
                     return \is_object($row) ? (array) $row : [];
+                }
+            },
+        );
+    }
+
+    private function doctrineProvider(): DoctrineDataProvider
+    {
+        return new DoctrineDataProvider(
+            em: $this->createEntityManager(CountCustomer::class),
+            entityClass: CountCustomer::class,
+            rowMapper: new class implements RowMapperInterface {
+                public function map(mixed $row): array
+                {
+                    return [];
                 }
             },
         );
