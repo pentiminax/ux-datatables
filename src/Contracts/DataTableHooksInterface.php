@@ -10,8 +10,11 @@ use Pentiminax\UX\DataTables\Query\Strategy\SearchStrategyRegistry;
 
 /**
  * The behavior a table class contributes at request time, as opposed to the configuration its
- * configure*() methods declare. {@see \Pentiminax\UX\DataTables\Model\AbstractDataTable} implements it,
- * so a table keeps overriding the same methods; the bundle runtime is the only caller.
+ * configure*() methods declare.
+ * The table keeps overriding the same methods on {@see \Pentiminax\UX\DataTables\Model\AbstractDataTable};
+ * only the bundle's BoundTableHooks implements this interface and calls them.
+ *
+ * @internal
  */
 interface DataTableHooksInterface
 {

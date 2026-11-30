@@ -6,6 +6,7 @@ namespace Pentiminax\UX\DataTables\Tests\Unit\Attribute;
 
 use Pentiminax\UX\DataTables\Attribute\OptionApplier;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -48,10 +49,52 @@ final class OptionApplierTest extends TestCase
 
         (new OptionApplier())->apply(new ApplierTarget(), ['unknown' => true]);
     }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideUnsafeOptions(): iterable
+    {
+        yield 'constructor-like name' => ['new'];
+        yield 'getter' => ['getSecret'];
+        yield 'predicate' => ['isSecret'];
+        yield 'protected method' => ['hidden'];
+        yield 'static method' => ['make'];
+    }
+
+    #[Test]
+    #[DataProvider('provideUnsafeOptions')]
+    public function it_only_calls_public_instance_methods_that_are_not_accessors(string $option): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('is not supported by');
+
+        (new OptionApplier())->apply(new ApplierTarget(), [$option => true]);
+    }
 }
 
 final class ApplierTarget
 {
+    public function new(mixed $value): void
+    {
+    }
+
+    public function getSecret(mixed $value): void
+    {
+    }
+
+    public function isSecret(mixed $value): void
+    {
+    }
+
+    private function hidden(mixed $value): void
+    {
+    }
+
+    public static function make(mixed $value): void
+    {
+    }
+
     public ?string $title = null;
 
     public ?string $label = null;

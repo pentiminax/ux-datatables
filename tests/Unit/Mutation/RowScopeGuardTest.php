@@ -63,6 +63,7 @@ use Pentiminax\UX\DataTables\Tests\Support\BuildsRowActionGate;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsRuntime;
 use Pentiminax\UX\DataTables\Tests\Support\CollectsDeprecations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -186,11 +187,21 @@ final class RowScopeGuardTest extends TestCase
         $this->assertSame([3, 999], $this->guard()->keepInScope($table, fn () => $this->callOf($table), 'id', [3, 999]));
     }
 
+    /**
+     * @return iterable<string, array{list<string>}>
+     */
+    public static function provideUnusableIdentifiers(): iterable
+    {
+        yield 'none' => [[]];
+        yield 'composite' => [['a', 'b']];
+    }
+
     #[Test]
-    public function it_refuses_an_entity_without_an_identifier_field(): void
+    #[DataProvider('provideUnusableIdentifiers')]
+    public function it_refuses_an_entity_without_a_single_identifier_field(array $identifier): void
     {
         $metadata = $this->createStub(ClassMetadata::class);
-        $metadata->method('getIdentifier')->willReturn([]);
+        $metadata->method('getIdentifier')->willReturn($identifier);
 
         $manager = $this->createStub(ObjectManager::class);
         $manager->method('getClassMetadata')->willReturn($metadata);

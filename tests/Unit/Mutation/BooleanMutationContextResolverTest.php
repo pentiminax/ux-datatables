@@ -13,6 +13,7 @@ use Pentiminax\UX\DataTables\Column\TextColumn;
 use Pentiminax\UX\DataTables\Exception\EntityNotFoundException;
 use Pentiminax\UX\DataTables\Exception\InvalidBooleanMutationContextException;
 use Pentiminax\UX\DataTables\Exception\InvalidDataTableTokenException;
+use Pentiminax\UX\DataTables\Exception\MutationNotAllowedException;
 use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use Pentiminax\UX\DataTables\Mutation\BooleanMutationContext;
 use Pentiminax\UX\DataTables\Mutation\BooleanMutationContextResolver;
@@ -118,10 +119,9 @@ final class BooleanMutationContextResolverTest extends TestCase
     }
 
     #[Test]
-    public function it_rejects_a_switchable_column_whose_static_permission_is_denied(): void
+    public function it_answers_forbidden_for_a_switchable_column_whose_static_permission_is_denied(): void
     {
-        $this->expectException(InvalidBooleanMutationContextException::class);
-        $this->expectExceptionMessage('is not a switchable boolean column');
+        $this->expectException(MutationNotAllowedException::class);
 
         $checker = $this->createMock(AuthorizationCheckerInterface::class);
         $checker->expects($this->once())->method('isGranted')->with('ROLE_ADMIN', null)->willReturn(false);
