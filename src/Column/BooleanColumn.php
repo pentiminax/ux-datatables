@@ -71,6 +71,8 @@ class BooleanColumn extends AbstractColumn
 
     /**
      * The field a switch toggle writes: the explicit toggle field, else the column's own field, data or name.
+     *
+     * @internal
      */
     public function getEffectiveField(): string
     {
@@ -83,6 +85,9 @@ class BooleanColumn extends AbstractColumn
         return '';
     }
 
+    /**
+     * @internal
+     */
     public function getToggleIdField(): string
     {
         $idField = $this->getCustomOption(self::OPTION_TOGGLE_ID_FIELD);
