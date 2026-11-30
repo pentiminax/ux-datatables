@@ -468,7 +468,7 @@ final class InstallCommandTest extends TestCase
         $this->assertContains('datatables.net-select-dt@4.1.1', $packages);
         $this->assertContains('datatables.net-select-dt/css/select.dataTables.min.css@4.1.1', $packages);
         $this->assertContains('datatables.net-datetime@2.1.3', $packages);
-        $this->assertContains('lucide@1.52.0', $packages);
+        $this->assertContains('lucide@1.84.0', $packages);
         $this->assertContains('datatables.net-dt/css/dataTables.dataTables.min.css@3.1.3', $packages);
         $this->assertContains('datatables.net-dt@3.1.3', $packages, 'A mapped package below the declared range is pinned again with its stylesheet.');
     }
@@ -509,7 +509,7 @@ final class InstallCommandTest extends TestCase
         });
 
         $this->assertSame([], $this->calls);
-        $this->assertStringContainsString('npm install datatables.net-bs5@3.1.3 datatables.net-select-bs5@4.1.1 lucide@1.52.0 bootstrap@5.3.8', $tester->getDisplay());
+        $this->assertStringContainsString('npm install datatables.net-bs5@3.1.3 datatables.net-select-bs5@4.1.1 lucide@1.84.0 bootstrap@5.3.8', $tester->getDisplay());
     }
 
     #[Test]

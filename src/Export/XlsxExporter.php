@@ -41,7 +41,7 @@ final class XlsxExporter extends AbstractExporter
 
     protected function createHeader(array $columns): Row
     {
-        return Row::fromValues($this->headings($columns), (new Style())->setFontBold());
+        return Row::fromValuesWithStyle($this->headings($columns), (new Style())->withFontBold(true));
     }
 
     protected function configureSheet(WriterInterface $writer, array $columns): void
@@ -54,7 +54,7 @@ final class XlsxExporter extends AbstractExporter
         $sheet       = $writer->getCurrentSheet();
 
         $sheet->setAutoFilter(new AutoFilter(0, 1, max($columnCount - 1, 0), $writer->getWrittenRowCount()));
-        $sheet->setSheetView((new SheetView())->setFreezeRow(2));
+        $sheet->setSheetView((new SheetView())->withFreezeRow(2));
         $sheet->setColumnWidthForRange(self::COLUMN_WIDTH, 1, max($columnCount, 1));
     }
 }
