@@ -47,7 +47,7 @@ optional API Platform column discovery, and optional Mercure updates.
 Twig render_datatable()
   -> DataTablesExtension
   -> AbstractDataTable + RenderingPreparer
-  -> Stimulus controller (assets/src/controller.ts)
+  -> Stimulus controller (assets/src/coreController.ts)
   -> DataTables.net and optional extensions
 
 Server-side Ajax
