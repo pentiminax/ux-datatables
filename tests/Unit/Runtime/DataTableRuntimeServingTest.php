@@ -158,6 +158,18 @@ final class DataTableRuntimeServingTest extends TestCase
     }
 
     #[Test]
+    public function it_leaves_nothing_for_the_cycle_collector_once_a_request_is_answered(): void
+    {
+        $runtime = self::buildRuntime();
+        $request = new Request(query: ['draw' => 1]);
+
+        gc_collect_cycles();
+        $runtime->respond(new ServingContextTable(), $request);
+
+        $this->assertSame(0, gc_collect_cycles());
+    }
+
+    #[Test]
     public function it_retries_a_render_after_a_failed_hydration(): void
     {
         $runtime = self::buildRuntime();
@@ -294,6 +306,19 @@ final class ServingSearchListTable extends AbstractDataTable
     public function createDataProvider(): ?DataProviderInterface
     {
         return $this->provider;
+    }
+}
+
+final class ServingContextTable extends AbstractDataTable
+{
+    public function configureColumns(): iterable
+    {
+        yield TextColumn::new('name');
+    }
+
+    public function createDataProvider(): ?DataProviderInterface
+    {
+        return new ArrayDataProvider([['name' => 'Alien']], $this->createRowMapper(), $this->getResolvedColumns());
     }
 }
 

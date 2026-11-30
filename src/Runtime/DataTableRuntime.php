@@ -221,13 +221,12 @@ final class DataTableRuntime
     /**
      * @internal
      */
-    public function createRowMapper(DataTableCall $call, bool $visibleColumns = false): RowMapperInterface
+    public function createRowMapper(TableDefinition $definition, \Closure $mapRow, ?\Closure $visibleColumns = null): RowMapperInterface
     {
-        $definition = $call->definition;
-        $table      = $definition->table;
+        $table = $definition->table;
 
         return $this->assembleRowMapper(
-            baseMapper: $call->hooks->mapRow(...),
+            baseMapper: $mapRow,
             columns: $definition->columns,
             dataTableClass: $definition->class,
             highlight: $table->getHighlightConfig(),
@@ -235,7 +234,7 @@ final class DataTableRuntime
             entityClass: $definition->entityClass(),
             rowClass: $table->getRowClassResolver(),
             recordUrl: $table->getRecordUrlResolver(),
-            visibleColumns: $visibleColumns ? $call->visibleColumns(...) : null,
+            visibleColumns: $visibleColumns,
         );
     }
 
@@ -359,7 +358,7 @@ final class DataTableRuntime
      */
     private function mapRows(DataTableCall $call, iterable $data): array
     {
-        $rowMapper = $this->createRowMapper($call);
+        $rowMapper = $this->createRowMapper($call->definition, $call->hooks->mapRow(...));
         $rows      = [];
 
         foreach ($data as $item) {

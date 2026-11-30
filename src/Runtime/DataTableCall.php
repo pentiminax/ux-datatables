@@ -30,13 +30,11 @@ final class DataTableCall
      */
     public readonly BoundTableHooks $hooks;
 
-    private ?VisibleColumns $visibleColumns = null;
+    private readonly LazyVisibleColumns $visibleColumns;
 
     private ?RowMapperInterface $rowMapper = null;
 
     private ?RowMapperInterface $exportRowMapper = null;
-
-    private ?DefaultRowMapper $defaultRowMapper = null;
 
     private ?DataProviderInterface $dataProvider = null;
 
@@ -49,12 +47,18 @@ final class DataTableCall
         public readonly ?Request $httpRequest = null,
         public readonly ?DataTableRequest $request = null,
     ) {
-        $this->hooks = $table->bindContext(new TableContext(
+        // The context closures must capture these values, never $this: a closure over the call
+        // would make a cycle the garbage collector has to free.
+        $visibleColumns   = new LazyVisibleColumns(static fn (): VisibleColumns => $runtime->visibleColumns($definition));
+        $defaultRowMapper = new DefaultRowMapper($definition->columns);
+
+        $this->visibleColumns = $visibleColumns;
+        $this->hooks          = $table->bindContext(new TableContext(
             request: $request,
             httpRequest: $httpRequest,
-            columns: fn (): array => $this->visibleColumns()->columns,
-            rowMapper: fn (): RowMapperInterface => $this->runtime->createRowMapper($this),
-            defaultRowMapper: fn (mixed $row): array => $this->defaultRowMapper()->map($row),
+            columns: static fn (): array => $visibleColumns->get()->columns,
+            rowMapper: static fn (\Closure $mapRow): RowMapperInterface => $runtime->createRowMapper($definition, $mapRow),
+            defaultRowMapper: static fn (mixed $row): array => $defaultRowMapper->map($row),
         ));
     }
 
@@ -68,7 +72,7 @@ final class DataTableCall
      */
     public function visibleColumns(): VisibleColumns
     {
-        return $this->visibleColumns ??= $this->runtime->visibleColumns($this->definition);
+        return $this->visibleColumns->get();
     }
 
     /**
@@ -76,7 +80,11 @@ final class DataTableCall
      */
     public function rowMapper(): RowMapperInterface
     {
-        return $this->rowMapper ??= $this->runtime->createRowMapper($this, visibleColumns: true);
+        return $this->rowMapper ??= $this->runtime->createRowMapper(
+            $this->definition,
+            mapRow: $this->hooks->mapRow(...),
+            visibleColumns: $this->visibleColumns->get(...),
+        );
     }
 
     /**
@@ -149,11 +157,6 @@ final class DataTableCall
         }
 
         return new JsonResponse($payload);
-    }
-
-    private function defaultRowMapper(): DefaultRowMapper
-    {
-        return $this->defaultRowMapper ??= new DefaultRowMapper($this->definition->columns);
     }
 
     private static function emptyResult(): DataTableResult
