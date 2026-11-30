@@ -36,10 +36,13 @@ final class AjaxDataTableTokenManagerTest extends TestCase
     }
 
     #[Test]
-    public function it_rejects_empty_secrets(): void
+    public function it_rejects_an_empty_secret_when_generating_a_token(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $manager = new AjaxDataTableTokenManager('');
 
-        new AjaxDataTableTokenManager('');
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('A non-empty secret is required to generate DataTable Ajax tokens.');
+
+        $manager->generateHmacSignature('App\\DataTable\\UserDataTable');
     }
 }
