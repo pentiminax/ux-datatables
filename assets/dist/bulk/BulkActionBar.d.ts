@@ -1,5 +1,5 @@
 import type { DataTableView } from '../types/dataTableView.js';
-import type { StyleFramework } from '../types/styleFramework.js';
+import { type StyleFramework } from '../types/styleFramework.js';
 export interface BulkActionDefinition {
     name: string;
     label: string;
