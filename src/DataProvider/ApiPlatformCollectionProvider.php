@@ -19,7 +19,6 @@ use Pentiminax\UX\DataTables\DataTableRequest\DataTableRequest;
 use Pentiminax\UX\DataTables\Enum\DataSourceFeature;
 use Pentiminax\UX\DataTables\Model\DataTableResult;
 use Pentiminax\UX\DataTables\Query\Intent\DefaultDataTableQueryIntentFactory;
-use Pentiminax\UX\DataTables\RowMapper\RowContext;
 use Pentiminax\UX\DataTables\Runtime\DataSourceCapability;
 use Pentiminax\UX\DataTables\Runtime\DataSourceFeatureGuard;
 use Symfony\Component\HttpFoundation\Request;
@@ -372,19 +371,8 @@ class ApiPlatformCollectionProvider implements DataProviderInterface
      */
     private function mapRows(iterable $items, RowMapperInterface $mapper): \Generator
     {
-        $items         = $this->toList($items);
-        $pageProjector = $this->pageProjector;
-        $projectedRaw  = null !== $pageProjector ? ($pageProjector)($items) : null;
-        $projected     = null === $projectedRaw ? null : array_values($projectedRaw);
-
-        if (null !== $projected && \count($projected) !== \count($items)) {
-            throw new \LogicException(\sprintf('Page projector returned %d items for a source page containing %d items. Projectors must preserve page size and order.', \count($projected), \count($items)));
-        }
-
-        foreach ($items as $index => $item) {
-            yield $mapper->map(
-                null === $projected ? $item : new RowContext($item, $projected[$index]),
-            );
+        foreach (PageProjection::contexts($this->toList($items), $this->pageProjector) as $context) {
+            yield $mapper->map($context);
         }
     }
 

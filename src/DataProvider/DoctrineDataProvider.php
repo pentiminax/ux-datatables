@@ -28,7 +28,6 @@ use Pentiminax\UX\DataTables\Model\DataTableResult;
 use Pentiminax\UX\DataTables\Query\CollectionJoinDetector;
 use Pentiminax\UX\DataTables\Query\DoctrineSortDirection;
 use Pentiminax\UX\DataTables\Query\RelationFieldResolver;
-use Pentiminax\UX\DataTables\RowMapper\RowContext;
 
 class DoctrineDataProvider implements DataProviderInterface, IdentifierDataProviderInterface
 {
@@ -122,20 +121,11 @@ class DoctrineDataProvider implements DataProviderInterface, IdentifierDataProvi
             $qb->setMaxResults($request->length);
         }
 
-        $items         = $this->fetchPage($qb, $alias);
-        $pageProjector = $this->pageProjector;
-        $projectedRaw  = null !== $pageProjector ? ($pageProjector)($items) : null;
-        $projected     = null === $projectedRaw ? null : array_values($projectedRaw);
+        $contexts = PageProjection::contexts($this->fetchPage($qb, $alias), $this->pageProjector);
 
-        if (null !== $projected && \count($projected) !== \count($items)) {
-            throw new \LogicException(\sprintf('Page projector returned %d items for a source page containing %d items. Projectors must preserve page size and order.', \count($projected), \count($items)));
-        }
-
-        $rows = (function () use ($items, $projected) {
-            foreach ($items as $index => $item) {
-                yield $this->rowMapper->map(
-                    null === $projected ? $item : new RowContext($item, $projected[$index]),
-                );
+        $rows = (function () use ($contexts) {
+            foreach ($contexts as $context) {
+                yield $this->rowMapper->map($context);
             }
         })();
 
@@ -807,21 +797,11 @@ class DoctrineDataProvider implements DataProviderInterface, IdentifierDataProvi
      */
     private function mapChunk(array $items): \Generator
     {
-        $items         = array_values($items);
-        $pageProjector = $this->pageProjector;
-        $projectedRaw  = null !== $pageProjector ? ($pageProjector)($items) : null;
-        $projected     = null === $projectedRaw ? null : array_values($projectedRaw);
-
-        if (null !== $projected && \count($projected) !== \count($items)) {
-            throw new \LogicException(\sprintf('Page projector returned %d items for a source page containing %d items. Projectors must preserve page size and order.', \count($projected), \count($items)));
-        }
-
+        $contexts  = PageProjection::contexts(array_values($items), $this->pageProjector);
         $rowMapper = $this->exportRowMapper ?? $this->rowMapper;
 
-        foreach ($items as $index => $item) {
-            yield $rowMapper->map(
-                null === $projected ? $item : new RowContext($item, $projected[$index]),
-            );
+        foreach ($contexts as $context) {
+            yield $rowMapper->map($context);
         }
     }
 
