@@ -1,5 +1,5 @@
-import type { DataTableView } from '../types/dataTableView.js'
 import type { ColumnConfig } from './apiPlatformAdapter.js'
+import { isHighlightEnabled } from './featurePredicates.js'
 
 export const HIGHLIGHT_CLASS = 'dt-cell-updated'
 
@@ -160,12 +160,6 @@ export class UpdateHighlighter {
     }
 }
 
-export function isHighlightEnabled(
-    payload: DataTableView
-): payload is DataTableView & { highlight: HighlightConfig } {
-    return typeof payload?.highlight === 'object' && payload.highlight !== null
-}
-
 function readRowId(data: Record<string, unknown>): string | null {
     const rowId = data?.[ROW_ID_KEY]
 
@@ -195,3 +189,5 @@ function valuesDiffer(before: unknown, after: unknown): boolean {
 
     return JSON.stringify(before) !== JSON.stringify(after)
 }
+
+export { isHighlightEnabled }

@@ -1,6 +1,8 @@
 import type { DataTableView } from '../types/dataTableView.js'
 import { BOOTSTRAP_FRAMEWORKS, type StyleFramework } from '../types/styleFramework.js'
 import { applyFeatureLayout } from './featureLayout.js'
+import { hasFilters } from './featurePredicates.js'
+import { registerFilterFeature } from './featureRegistration.js'
 import { isRecord } from './htmlUtils.js'
 import { createPopover, type Popover } from './popover.js'
 
@@ -67,10 +69,6 @@ function optionEntries(options: FilterDefinition['options']): Array<[string, str
     }
 
     return Object.entries(options ?? {})
-}
-
-export function hasFilters(payload: DataTableView): boolean {
-    return Array.isArray(payload?.filters) && payload.filters.length > 0
 }
 
 const RANGE_KEYS = ['from', 'to', 'min', 'max'] as const
@@ -621,37 +619,6 @@ export class FilterBar {
     }
 }
 
-const registeredOn = new WeakSet<object>()
-
-function hasAjaxSource(settings: any): boolean {
-    return Boolean(settings?.ajax || settings?.oFeatures?.bServerSide)
-}
-
-export function registerFilterFeature(DataTable: any): void {
-    if (registeredOn.has(DataTable)) {
-        return
-    }
-    registeredOn.add(DataTable)
-
-    DataTable.feature.register('filters', (settings: any, opts: any): HTMLElement => {
-        const instance = opts?.instance as FilterBar | undefined
-        if (!instance) {
-            return document.createElement('div')
-        }
-
-        if (!hasAjaxSource(settings)) {
-            console.warn(
-                '[ux-datatables] Filters require an Ajax source; enable serverSide() to use them.'
-            )
-            return document.createElement('div')
-        }
-
-        const api = new DataTable.Api(settings)
-
-        return instance.render(() => api.ajax.reload(null, true))
-    })
-}
-
 /**
  * Persist the applied filter values with the rest of the saved table state, after the user's
  * own callbacks have run.
@@ -707,3 +674,5 @@ export function installFilterBar(
 
     return filterBar
 }
+
+export { hasFilters, registerFilterFeature }

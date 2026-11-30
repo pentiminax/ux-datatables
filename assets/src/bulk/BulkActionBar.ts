@@ -1,4 +1,6 @@
 import { applyFeatureLayout } from '../functions/featureLayout.js'
+import { hasBulkActions } from '../functions/featurePredicates.js'
+import { registerBulkActionsFeature } from '../functions/featureRegistration.js'
 import { renderLucideIcon } from '../functions/lucideIcons.js'
 import { createPopover, type Popover } from '../functions/popover.js'
 import { runBulkAction } from '../functions/runBulkAction.js'
@@ -51,17 +53,6 @@ const KEBAB_ICON =
     '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="dt-bulk-trigger__icon">' +
     '<circle cx="10" cy="4" r="1.6" /><circle cx="10" cy="10" r="1.6" />' +
     '<circle cx="10" cy="16" r="1.6" /></svg>'
-
-export function hasBulkActions(payload: DataTableView): boolean {
-    const config = payload?.bulkActions
-
-    return (
-        config !== null &&
-        typeof config === 'object' &&
-        Array.isArray(config.actions) &&
-        config.actions.length > 0
-    )
-}
 
 export function getBulkActionsConfig(payload: DataTableView): BulkActionsConfig {
     return payload.bulkActions as BulkActionsConfig
@@ -432,25 +423,6 @@ export class BulkActionBar {
     }
 }
 
-const registeredOn = new WeakSet<object>()
-
-export function registerBulkActionsFeature(DataTable: any): void {
-    if (registeredOn.has(DataTable)) {
-        return
-    }
-    registeredOn.add(DataTable)
-
-    DataTable.feature.register('bulkActions', (settings: any, opts: any): HTMLElement => {
-        const instance = opts?.instance as BulkActionBar | undefined
-
-        if (!instance) {
-            return document.createElement('div')
-        }
-
-        return instance.render(new DataTable.Api(settings))
-    })
-}
-
 /**
  * Wire the bulk action bar into a table payload: its layout cell and the `bulkActions` DataTables
  * feature. The feature is registered even for a table without bulk actions, because the server
@@ -480,3 +452,5 @@ export function installBulkActionBar(
 
     return bulkBar
 }
+
+export { hasBulkActions, registerBulkActionsFeature }

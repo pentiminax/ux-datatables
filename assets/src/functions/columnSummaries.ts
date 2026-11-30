@@ -2,6 +2,8 @@ import type { DataTableView } from '../types/dataTableView.js'
 
 export type SummaryType = 'sum' | 'avg' | 'min' | 'max' | 'count'
 
+import { hasSummaries } from './featurePredicates.js'
+
 interface SummaryDefinition {
     type: SummaryType
     label?: string
@@ -20,13 +22,6 @@ const DEFAULT_LABELS: Record<SummaryType, string> = {
     min: 'Minimum',
     max: 'Maximum',
     count: 'Count',
-}
-
-export function hasSummaries(payload: DataTableView): boolean {
-    return (
-        Array.isArray(payload?.columns) &&
-        payload.columns.some((column: SummaryColumn) => (column?.summaries?.length ?? 0) > 0)
-    )
 }
 
 /** Mirrors SummaryType::aggregate() in PHP: null is ignored, Count counts every non-null value. */
@@ -195,3 +190,5 @@ export function installColumnSummaries(table: any, payload: DataTableView): void
     table.on('draw.dt', update)
     update()
 }
+
+export { hasSummaries }

@@ -1,4 +1,5 @@
 import type { DataTableView } from '../types/dataTableView.js'
+import { isPollingEnabled } from './featurePredicates.js'
 
 export interface PollingTable {
     ajax?: { reload: (callback?: (() => void) | null, resetPaging?: boolean) => void }
@@ -9,12 +10,6 @@ export interface PollingTable {
 const MODAL_SELECTOR = '[data-ux-datatables-modal]'
 const OPEN_CHILD_ROW_SELECTOR = 'tr.dt-hasChild'
 const SEARCH_INPUT_SELECTOR = 'input[type="search"], .dt-search input'
-
-export function isPollingEnabled(
-    payload: DataTableView
-): payload is DataTableView & { pollInterval: number } {
-    return typeof payload?.pollInterval === 'number' && payload.pollInterval > 0
-}
 
 /**
  * Reloads the Ajax source every `intervalSeconds` without resetting paging, search or order.
@@ -114,3 +109,5 @@ export function ensurePolling(
         element.closest<HTMLElement>('.dt-container') ?? element
     )
 }
+
+export { isPollingEnabled }

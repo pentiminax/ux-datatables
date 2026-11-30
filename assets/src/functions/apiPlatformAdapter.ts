@@ -1,4 +1,5 @@
 import type { DataTableView, DataTableViewColumn } from '../types/dataTableView.js'
+import { isApiPlatformAdapterEnabled, resolveColumnDataKey } from './featurePredicates.js'
 import { isRecord } from './htmlUtils.js'
 
 interface DataTableServerSideOrder {
@@ -32,29 +33,6 @@ export interface ColumnConfig {
     defaultContent?: string
     field?: string | null
     name: string | null
-}
-
-/**
- * Template columns are rendered server-side under their own `data ?? name` key, so the `field`
- * override must stay reserved for nested relation columns.
- */
-export function resolveColumnDataKey(column: ColumnConfig): string | null | undefined {
-    if (column.customOptions?.templatePath) {
-        return column.data ?? column.name
-    }
-
-    return column.field ?? column.data
-}
-
-/**
- * Whether the browser queries the API Platform collection itself.
- *
- * A table whose collection is read server-side is an ordinary server-side table by the time it
- * reaches the browser: rows already carry rendered templates, actions and URLs, keyed by column
- * name. Rewriting its ajax transport or its column accessors here would break both.
- */
-export function isApiPlatformAdapterEnabled(payload: DataTableView): boolean {
-    return true === payload?.apiPlatform && true !== payload?.apiPlatformServerSide
 }
 
 interface HydraCollectionResponse {
@@ -507,3 +485,5 @@ export class ApiPlatformAdapter {
         return 0
     }
 }
+
+export { isApiPlatformAdapterEnabled, resolveColumnDataKey }
