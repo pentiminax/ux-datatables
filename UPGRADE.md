@@ -1035,7 +1035,7 @@ composer require openspout/openspout:^5.0
 A custom exporter built on OpenSpout must use the 5.x API: styles and sheet views are immutable
 (`(new Style())->withFontBold(true)`), and a styled row is `Row::fromValuesWithStyle($values, $style)`.
 
-### Doctrine ORM 3.3 is the tested floors
+### Doctrine ORM 3.3 is the tested floor
 
 CI now runs the suite on the lowest dependencies. It showed that Doctrine-backed tables need
 Doctrine ORM 3.3 or later: earlier 3.x releases reject the array parameter types the bundle binds.
