@@ -19,10 +19,10 @@ use Symfony\Component\HttpFoundation\Request;
 final readonly class TableContext
 {
     /**
-     * @param (\Closure():list<AbstractColumn>)|null      $columns          the columns left after static permission filtering
-     * @param (\Closure():RowMapperInterface)|null        $rowMapper        the row pipeline of the displayed table
-     * @param (\Closure(mixed):array<string, mixed>)|null $defaultRowMapper maps a row from the table's own columns
-     * @param (\Closure():iterable<AbstractColumn>)|null  $defaultColumns   the columns the bundle derives when configureColumns() declares none
+     * @param (\Closure():list<AbstractColumn>)|null       $columns          the columns left after static permission filtering
+     * @param (\Closure(\Closure):RowMapperInterface)|null $rowMapper        the row pipeline of the displayed table, built over the table's own mapRow()
+     * @param (\Closure(mixed):array<string, mixed>)|null  $defaultRowMapper maps a row from the table's own columns
+     * @param (\Closure():iterable<AbstractColumn>)|null   $defaultColumns   the columns the bundle derives when configureColumns() declares none
      */
     public function __construct(
         public ?DataTableRequest $request = null,

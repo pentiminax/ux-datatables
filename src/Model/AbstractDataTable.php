@@ -228,6 +228,6 @@ abstract class AbstractDataTable
         $rowMapper = $this->context?->rowMapper
             ?? throw new \LogicException('createRowMapper() is available while the bundle runtime calls a hook of the table.');
 
-        return $rowMapper();
+        return $rowMapper($this->mapRow(...));
     }
 }
