@@ -382,7 +382,7 @@ final class ComparisonSearchStrategyTest extends TestCase
         yield 'notContains' => [
             ColumnControlLogic::NotContains,
             'ALI',
-            "LOWER(e.name) NOT LIKE :column_control_param_3 ESCAPE '!'",
+            "(e.name IS NULL OR LOWER(e.name) NOT LIKE :column_control_param_3 ESCAPE '!')",
             '%ali%',
         ];
 
@@ -413,7 +413,7 @@ final class ComparisonSearchStrategyTest extends TestCase
 
         yield 'notContains' => [
             ColumnControlLogic::NotContains,
-            "e.name NOT LIKE :column_control_param_3 ESCAPE '!'",
+            "(e.name IS NULL OR e.name NOT LIKE :column_control_param_3 ESCAPE '!')",
             '%Ali%',
         ];
     }
