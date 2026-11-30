@@ -72,4 +72,25 @@ describe('confirmAction', () => {
         await expect(confirmAction(request)).resolves.toBe(true)
         expect(nativeConfirm).toHaveBeenCalledWith(request.message)
     })
+
+    it.each(['dt', 'bs5'] as const)('names the %s dialog from its message', async (framework) => {
+        const modal = {
+            show: vi.fn(async () => {}),
+            hide: vi.fn(async () => {}),
+            replaceBody: vi.fn(),
+            isOpen: vi.fn(() => true),
+        }
+        vi.mocked(resolveModalAdapter).mockResolvedValue(modal as never)
+
+        void confirmAction({ ...request, framework })
+        await Promise.resolve()
+        await Promise.resolve()
+
+        const root = new DOMParser().parseFromString(modal.show.mock.calls[0][0], 'text/html')
+            .querySelector('[data-ux-datatables-modal]')
+        const labelId = root?.getAttribute('aria-labelledby')
+
+        expect(labelId).toBeTruthy()
+        expect(root?.querySelector(`[id="${labelId}"]`)?.textContent).toBe(request.message)
+    })
 })

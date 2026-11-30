@@ -126,6 +126,22 @@
                 <source>edit_modal.default_title</source>
                 <target>Edit</target>
             </trans-unit>
+            <trans-unit id="edit_modal.close">
+                <source>edit_modal.close</source>
+                <target>Close</target>
+            </trans-unit>
+            <trans-unit id="edit_modal.cancel">
+                <source>edit_modal.cancel</source>
+                <target>Cancel</target>
+            </trans-unit>
+            <trans-unit id="edit_modal.save">
+                <source>edit_modal.save</source>
+                <target>Save</target>
+            </trans-unit>
+            <trans-unit id="edit_modal.saving">
+                <source>edit_modal.saving</source>
+                <target>Saving...</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

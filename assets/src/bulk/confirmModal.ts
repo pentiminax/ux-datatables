@@ -3,6 +3,8 @@ import type { ModalAdapter } from '../modal/ModalAdapter.js'
 import { resolveModalAdapter } from '../modal/resolveModalAdapter.js'
 import { BOOTSTRAP_FRAMEWORKS, type StyleFramework } from '../types/styleFramework.js'
 
+let confirmCount = 0
+
 export interface ConfirmRequest {
     message: string
     confirmLabel: string
@@ -66,10 +68,11 @@ function buildHtml(request: ConfirmRequest): string {
     const message = escapeHtml(request.message)
     const confirmLabel = escapeHtml(request.confirmLabel)
     const cancelLabel = escapeHtml(request.cancelLabel)
-    const body = `<form id="ux-datatables-edit-form"><p class="dt-bulk-confirm__message">${message}</p></form>`
+    const messageId = `ux-datatables-confirm-message-${++confirmCount}`
+    const body = `<form id="ux-datatables-edit-form"><p class="dt-bulk-confirm__message" id="${messageId}">${message}</p></form>`
 
     if (BOOTSTRAP_FRAMEWORKS.includes(request.framework)) {
-        return `<div class="modal fade" tabindex="-1" aria-hidden="true" data-ux-datatables-modal>
+        return `<div class="modal fade" tabindex="-1" aria-hidden="true" aria-labelledby="${messageId}" data-ux-datatables-modal>
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-body" data-ux-datatables-modal-body>${body}</div>
@@ -82,7 +85,7 @@ function buildHtml(request: ConfirmRequest): string {
 </div>`
     }
 
-    return `<dialog class="dt-modal" data-ux-datatables-modal>
+    return `<dialog class="dt-modal" aria-labelledby="${messageId}" data-ux-datatables-modal>
     <div class="dt-modal-body" data-ux-datatables-modal-body>${body}</div>
     <div class="dt-modal-footer">
         <button type="button" class="dt-button" data-ux-datatables-cancel>${cancelLabel}</button>
