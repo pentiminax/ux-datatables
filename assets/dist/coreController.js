@@ -62,26 +62,26 @@ const GENERATED_MARKUP_SELECTOR = [
     '.dt-buttons',
     'table.dataTable',
 ].join(',');
-class default_1 extends Controller {
-    constructor() {
-        super(...arguments);
+export default class extends Controller {
+    static values = {
+        view: Object,
+    };
+    table = null;
+    isDataTableInitialized = false;
+    eventSource = null;
+    stopPolling = null;
+    highlighter = null;
+    framework = 'dt';
+    popstateHandler = null;
+    preparedPayload = null;
+    closeFilterPopover = null;
+    onTurboBeforeCache = () => {
+        if (this.element.closest('[data-turbo-permanent]')) {
+            return;
+        }
+        this.table?.destroy();
         this.table = null;
-        this.isDataTableInitialized = false;
-        this.eventSource = null;
-        this.stopPolling = null;
-        this.highlighter = null;
-        this.framework = 'dt';
-        this.popstateHandler = null;
-        this.preparedPayload = null;
-        this.closeFilterPopover = null;
-        this.onTurboBeforeCache = () => {
-            if (this.element.closest('[data-turbo-permanent]')) {
-                return;
-            }
-            this.table?.destroy();
-            this.table = null;
-        };
-    }
+    };
     async connect() {
         if (!(this.element instanceof HTMLTableElement)) {
             throw new Error('Invalid element');
@@ -388,7 +388,3 @@ class default_1 extends Controller {
         return [];
     }
 }
-default_1.values = {
-    view: Object,
-};
-export default default_1;

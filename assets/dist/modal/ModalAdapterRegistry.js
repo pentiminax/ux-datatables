@@ -1,8 +1,6 @@
 import { DialogModalAdapter } from './DialogModalAdapter.js';
 export class ModalAdapterRegistry {
-    constructor() {
-        this.factories = new Map();
-    }
+    factories = new Map();
     register(key, factory) {
         this.factories.set(key, factory);
         return this;

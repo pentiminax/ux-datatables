@@ -19,15 +19,31 @@ export function getBulkActionsConfig(payload) {
     return payload.bulkActions;
 }
 export class BulkActionBar {
+    framework;
+    dispatch;
+    currentParams;
+    config;
+    labels;
+    wrapper;
+    trigger;
+    menu;
+    summary;
+    summaryCount;
+    selectAllButton;
+    clearButton;
+    dataTable;
+    csrfToken;
+    mutationsEnabled;
+    modalAdapterKey;
+    popover = null;
+    store = null;
+    api = null;
+    running = false;
+    resultMessage = null;
     constructor(payload, framework, dispatch = () => { }, currentParams = () => ({})) {
         this.framework = framework;
         this.dispatch = dispatch;
         this.currentParams = currentParams;
-        this.popover = null;
-        this.store = null;
-        this.api = null;
-        this.running = false;
-        this.resultMessage = null;
         this.config = getBulkActionsConfig(payload);
         this.labels = this.config.labels ?? {};
         this.dataTable = typeof payload.dataTable === 'string' ? payload.dataTable : '';
@@ -44,13 +60,14 @@ export class BulkActionBar {
         this.trigger.type = 'button';
         this.trigger.className = this.buttonClass('dt-bulk-trigger');
         this.trigger.disabled = true;
-        this.trigger.setAttribute('aria-haspopup', 'menu');
         this.trigger.setAttribute('aria-expanded', 'false');
         this.trigger.innerHTML = KEBAB_ICON;
-        this.trigger.appendChild(document.createTextNode(this.labels.trigger ?? 'Bulk actions'));
+        const triggerLabel = this.labels.trigger ?? 'Bulk actions';
+        this.trigger.appendChild(document.createTextNode(triggerLabel));
         this.menu = document.createElement('div');
         this.menu.className = 'dt-bulk-menu';
-        this.menu.setAttribute('role', 'menu');
+        this.menu.setAttribute('role', 'group');
+        this.menu.setAttribute('aria-label', triggerLabel);
         this.menu.hidden = true;
         this.wrapper.append(this.trigger, this.menu);
         this.summary = document.createElement('div');
@@ -131,7 +148,6 @@ export class BulkActionBar {
     createMenuItem(action) {
         const item = this.createButton(action.label, `dt-bulk-menu__item ${action.className ?? ''}`.trim(), action);
         item.dataset.bulkAction = action.name;
-        item.setAttribute('role', 'menuitem');
         if (!this.canRun()) {
             item.disabled = true;
             return item;

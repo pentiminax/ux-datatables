@@ -2,9 +2,7 @@ import { BootstrapColumnStyleAdapter } from './BootstrapColumnStyleAdapter.js';
 import { TailwindColumnStyleAdapter } from './TailwindColumnStyleAdapter.js';
 import { TailwindThemeColumnStyleAdapter } from './TailwindThemeColumnStyleAdapter.js';
 export class ColumnStyleAdapterRegistry {
-    constructor() {
-        this.factories = new Map();
-    }
+    factories = new Map();
     register(key, factory) {
         this.factories.set(key, factory);
         return this;
