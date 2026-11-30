@@ -43,6 +43,10 @@ are ignored on columns mapped to a native identifier type (`guid`, `uuid`, `ulid
 `IS NULL` / `IS NOT NULL`. See
 [Searching UUID and ULID columns](/guide/server-side-processing/#searching-uuid-and-ulid-columns).
 
+`notEqual` and `notContains` keep rows whose value is empty, and the date logics compare whole days
+on datetime columns. Negated searches across a to-many join keep their current limit: they exclude
+a row only when the joined row matches, so a parent with any other matching child can still appear.
+
 API Platform tables cannot apply ColumnControl searches: rendering throws a `LogicException` when the
 table or one of its columns offers a search control. Order and visibility controls still work.
 `ArrayDataProvider` rejects ColumnControl searches with HTTP 400.

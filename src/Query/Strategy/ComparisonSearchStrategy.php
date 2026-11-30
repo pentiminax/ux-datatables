@@ -12,6 +12,7 @@ use Pentiminax\UX\DataTables\DataTableRequest\ColumnControlSearch;
 use Pentiminax\UX\DataTables\Enum\ColumnControlLogic;
 use Pentiminax\UX\DataTables\Query\BooleanSearchTerm;
 use Pentiminax\UX\DataTables\Query\DateSearchTerm;
+use Pentiminax\UX\DataTables\Query\DayRange;
 use Pentiminax\UX\DataTables\Query\LikeValueEscaper;
 use Pentiminax\UX\DataTables\Query\NumericSearchTerm;
 use Pentiminax\UX\DataTables\Query\RelationFieldResolver;
@@ -77,11 +78,20 @@ final class ComparisonSearchStrategy implements SearchStrategyInterface
         $field     = RelationFieldResolver::resolve($qb, $alias, $fieldPath);
         $paramName = \sprintf('column_control_param_%d', $paramIndex);
 
-        $normalize = !$column instanceof AbstractColumn || $column->isSearchNormalized();
+        $nullCheckField = $field;
+        $normalize      = !$column instanceof AbstractColumn || $column->isSearchNormalized();
 
         if ($usesLike && $normalize && \is_string($bindValue)) {
             $field     = \sprintf('LOWER(%s)', $field);
             $bindValue = mb_strtolower($bindValue);
+        }
+
+        $dateType = RelationFieldResolver::resolveDateFieldType($qb, $fieldPath);
+
+        if ($bindValue instanceof \DateTimeImmutable && null !== $dateType && DayRange::appliesTo($dateType)) {
+            $this->applyDay($qb, $field, $bindValue, $dateType, $paramName);
+
+            return;
         }
 
         $condition = \sprintf('%s %s :%s', $field, $this->logic->operator(), $paramName);
@@ -89,7 +99,7 @@ final class ComparisonSearchStrategy implements SearchStrategyInterface
             $condition .= \sprintf(" ESCAPE '%s'", LikeValueEscaper::ESCAPE_CHARACTER);
         }
 
-        $qb->andWhere($condition);
+        $qb->andWhere($this->keepNulls($condition, $nullCheckField));
         $qb->setParameter(
             $paramName,
             match (true) {
@@ -105,6 +115,30 @@ final class ComparisonSearchStrategy implements SearchStrategyInterface
     public function getLogic(): string
     {
         return $this->logic->value;
+    }
+
+    private function applyDay(QueryBuilder $qb, string $field, \DateTimeImmutable $value, string $type, string $paramName): void
+    {
+        [$start, $end] = DayRange::bounds($value);
+
+        $negated  = ColumnControlLogic::NotEqual === $this->logic;
+        $operator = $negated ? '=' : $this->logic->operator();
+
+        $condition = DayRange::predicate($field, $operator, $start, $end, DayRange::binder($qb, $type, $paramName, $start));
+
+        $qb->andWhere($negated ? $this->keepNulls(\sprintf('NOT %s', $condition), $field) : $condition);
+    }
+
+    /**
+     * A negated search keeps rows without a value, as SearchBuilder does.
+     */
+    private function keepNulls(string $condition, string $field): string
+    {
+        return match ($this->logic) {
+            ColumnControlLogic::NotEqual,
+            ColumnControlLogic::NotContains => \sprintf('(%s IS NULL OR %s)', $field, $condition),
+            default                         => $condition,
+        };
     }
 
     /**
