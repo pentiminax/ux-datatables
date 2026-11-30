@@ -109,9 +109,10 @@ A table that subscribes with `withCredentials: true` also publishes its mutation
 updates as private, so a hub never delivers them to anonymous subscribers. Subscribers need the
 JWT cookie described below, which `withCredentials` already requires.
 
-A custom `MercurePublisherInterface` implementation keeps receiving `publish()` calls. Implement
-`PrivateUpdatePublisherInterface::publishPrivate()` as well to publish private updates; without it
-the bundle logs a warning and publishes publicly.
+A custom `MercurePublisherInterface` implementation must implement `publishPrivate()` as well.
+
+A mutation publishes only through its table's own Mercure configuration: a table without a Mercure
+opt-in, or with `mercure: false`, publishes nothing.
 
 ### What The Application Still Has To Do
 

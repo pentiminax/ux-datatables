@@ -691,6 +691,49 @@ new ArrayDataProvider($rows, $mapper, $this->getResolvedColumns());
 
 If you pass an intent factory positionally, pass it by name: `intentFactory: $factory`.
 
+### Mutations publish only what the table subscribes to
+
+Delete, toggle, edit-form and bulk mutations used to fall back to the entity-level Mercure config
+(for example API Platform's item topic) when the table had no Mercure config. That broadcast row ids
+of tables that never subscribed, or that set `mercure: false`. The table's own configuration is now
+final: a table without a Mercure opt-in, or with `mercure: false`, publishes nothing. A table that
+subscribes with `withCredentials` publishes private updates only.
+
+If subscribers relied on the fallback, opt in on the table:
+
+```php
+// Before (1.x): published through the entity fallback
+#[AsDataTable(entityClass: Book::class)]
+
+// After (2.0)
+#[AsDataTable(entityClass: Book::class, mercure: true)]
+```
+
+Topics are resolved from the resolved table, so a table registered under a custom service id now
+publishes to its own topics.
+
+### Custom Mercure publishers implement `publishPrivate()`
+
+`MercurePublisherInterface` now declares `publishPrivate()`, and `PrivateUpdatePublisherInterface`
+is removed. A publisher that did not implement it no longer compiles, instead of publishing private
+updates publicly with a warning.
+
+```php
+// Before (1.x)
+final class MyPublisher implements MercurePublisherInterface, PrivateUpdatePublisherInterface
+{
+    public function publish(string|array $topics, array $data = []): string { /* ... */ }
+    public function publishPrivate(string|array $topics, array $data = []): string { /* ... */ }
+}
+
+// After (2.0)
+final class MyPublisher implements MercurePublisherInterface
+{
+    public function publish(string|array $topics, array $data = []): string { /* ... */ }
+    public function publishPrivate(string|array $topics, array $data = []): string { /* ... */ }
+}
+```
+
 ## Upgrading to 1.8.0
 
 Everything in this release is backward compatible. It adds a third argument to `render_datatable()`
