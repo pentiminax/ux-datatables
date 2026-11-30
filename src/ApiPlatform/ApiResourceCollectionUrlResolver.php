@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Pentiminax\UX\DataTables\ApiPlatform;
 
 use ApiPlatform\Metadata\CollectionOperationInterface;
-use ApiPlatform\Metadata\Operation;
 use ApiPlatform\Metadata\Resource\Factory\ResourceMetadataCollectionFactoryInterface;
 
 class ApiResourceCollectionUrlResolver
@@ -18,11 +17,6 @@ class ApiResourceCollectionUrlResolver
     public function resolveCollectionUrl(string $entityClass): ?string
     {
         return $this->resolveCollection($entityClass)?->url;
-    }
-
-    public function resolveCollectionOperation(string $entityClass): ?Operation
-    {
-        return $this->resolveCollection($entityClass)?->operation;
     }
 
     /**

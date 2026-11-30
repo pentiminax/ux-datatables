@@ -506,4 +506,7 @@ call to a removed method.
     are immutable: use the `with*()` methods), `Row::fromValues($values, $style)` with
     `Row::fromValuesWithStyle($values, $style)`, and `SheetView::setFreezeRow()` with `withFreezeRow()`.
 
+30. Replace `ApiResourceCollectionUrlResolver::resolveCollectionOperation($class)` with
+    `resolveCollection($class)?->operation`.
+
 </upgrade-prompt>
