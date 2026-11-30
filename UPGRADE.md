@@ -26,6 +26,9 @@ for every style: your application owns the package loaders for its kit and exten
 php bin/console ux-datatables:install --style=tailwind buttons responsive select
 ```
 
+With AssetMapper the command runs `importmap:require` itself; with a bundler it prints an
+`npm install` line to run.
+
 - **Migration.** An application on 1.6 with registered package loading keeps its setup: the
   command recognizes the files the 1.5 and 1.6 installer wrote and updates them in place. An
   application on built-in loading gets a working registered setup from the same command; pass the
@@ -37,8 +40,11 @@ php bin/console ux-datatables:install --style=tailwind buttons responsive select
   `assets/datatables_bootstrap_modal.js`.
 - **`datatable` is the core controller.** It imports only `@hotwired/stimulus`, and the base style,
   the `dt` CSS and the Tailwind theme are autoimported. `datatable_core` stays as a deprecated alias
-  until 3.0; the install command leaves its `controllers.json` entry as it is. The Stimulus identifier is `pentiminax--ux-datatables--datatable`; code that looks up
-  `pentiminax--ux-datatables--datatable-core` keeps working only while the alias is enabled. To
+  until 3.0; the install command leaves its `controllers.json` entry as it is. The Stimulus identifier is `pentiminax--ux-datatables--datatable`; anything that looks up
+  `pentiminax--ux-datatables--datatable-core` (code, test selectors, CSS or JS selectors such as
+  `[data-controller~="pentiminax--ux-datatables--datatable-core"]`) keeps working only while the alias is enabled.
+  Grep `datatable-core` and `CORE_VIEW_ATTRIBUTE` across `src/`, `templates/`, `assets/` and `tests/`; once
+  nothing refers to it, set `"datatable_core": { "enabled": false }` in `assets/controllers.json`. To
   drop the Tailwind theme, set its `autoimport` flag to `false`.
 - **`package_loading` is removed.** `registered` is accepted, ignored and deprecated, so remove it
   from `data_tables.yaml` (the install command does). `builtin` fails with a message pointing to
@@ -1249,7 +1255,7 @@ before the controller connects. Intervals outside 2 seconds to 24 hours throw an
 - YAML values the 1.3 config tree would reject now trigger a deprecation when the container
   compiles, and throw an `InvalidConfigurationException` in 2.0:
   - `data_tables.options.pageLength` that is not in `data_tables.options.lengthMenu`: add it to the
-    menu or pick one of its entries.
+    menu or pick one of its entries. A `pageLength` that is already a menu value stays as it is.
   - a `data_tables.extensions.buttons` entry that is not a `ButtonType` value, or a
     `data_tables.extensions.select.style` that is not a `SelectStyle` value. Such a value never
     worked: it fails with a `ValueError` when a table is built.

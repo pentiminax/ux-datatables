@@ -10,13 +10,14 @@ final class AjaxDataTableTokenManager
         #[\SensitiveParameter]
         private readonly string $secret,
     ) {
-        if ('' === $this->secret) {
-            throw new \InvalidArgumentException('A non-empty secret is required to generate DataTable Ajax tokens.');
-        }
     }
 
     public function generateHmacSignature(string $dataTableClass): string
     {
+        if ('' === $this->secret) {
+            throw new \InvalidArgumentException('A non-empty secret is required to generate DataTable Ajax tokens.');
+        }
+
         $signature = base64_encode(hash_hmac('sha256', $dataTableClass, $this->secret));
 
         return strtr($signature, [
