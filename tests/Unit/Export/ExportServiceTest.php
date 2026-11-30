@@ -237,7 +237,7 @@ final class ExportServiceTest extends TestCase
     {
         $inner = $this->createStub(AuthorizationCheckerInterface::class);
         $inner->method('isGranted')->willReturnCallback(static fn (string $attribute): bool => 'ROLE_HR' !== $attribute);
-        $checker = new AuthorizationChecker($inner);
+        $checker  = new AuthorizationChecker($inner);
         $provider = $this->createStub(DoctrineDataProvider::class);
         $provider->method('supports')->willReturn(true);
 

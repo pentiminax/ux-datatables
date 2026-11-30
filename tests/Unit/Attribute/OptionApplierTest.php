@@ -87,7 +87,7 @@ final class ApplierTarget
     {
     }
 
-    protected function hidden(mixed $value): void
+    private function hidden(mixed $value): void
     {
     }
 

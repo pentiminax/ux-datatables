@@ -11,7 +11,7 @@ use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 /**
- * Validates the CSRF token protecting the delete and boolean-toggle mutation endpoints.
+ * Validates the CSRF token protecting the delete, boolean-toggle, edit-form submit and bulk mutation endpoints.
  */
 final class MutationTokenValidator
 {
