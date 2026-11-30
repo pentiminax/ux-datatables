@@ -56,6 +56,7 @@ export declare class BulkActionBar {
     private running;
     private resultMessage;
     constructor(payload: DataTableView, framework: StyleFramework, dispatch?: (name: string, detail: Record<string, unknown>) => void, currentParams?: () => Record<string, unknown>);
+    closePopover(): void;
     render(api: any): HTMLElement;
     private mountSummary;
     private update;

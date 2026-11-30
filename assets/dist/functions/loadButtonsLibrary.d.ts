@@ -1,8 +1,6 @@
 import type { StyleFramework } from '../types/styleFramework.js';
-export declare function requiredExportPackages(layout: unknown): {
-    jszip: boolean;
-    pdfmake: boolean;
-};
+import { requiredExportPackages } from './layoutButtons.js';
+export { requiredExportPackages };
 export declare function loadButtonsLibrary(DataTable: {
     Buttons: {
         jszip: (jszip: unknown) => void;

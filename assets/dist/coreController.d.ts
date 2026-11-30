@@ -12,6 +12,8 @@ export default class extends Controller {
     private highlighter;
     private framework;
     private popstateHandler;
+    private preparedPayload;
+    private closeFilterPopover;
     private readonly onTurboBeforeCache;
     connect(): Promise<void>;
     disconnect(): void;
@@ -23,11 +25,11 @@ export default class extends Controller {
     private isGeneratedMarkup;
     private loadExtensions;
     private configureColumns;
+    private currentPayload;
     private startMercure;
     private initMercure;
     private initPolling;
     private initHighlighter;
-    private hasButtonsInLayout;
     private dispatchEvent;
     private isApiPlatformEnabled;
     private isMercureEnabled;

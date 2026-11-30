@@ -67,6 +67,9 @@ export class BulkActionBar {
         summaryActions.append(this.selectAllButton, this.clearButton);
         this.summary.append(this.summaryCount, summaryActions);
     }
+    closePopover() {
+        this.popover?.close();
+    }
     render(api) {
         this.api = api;
         this.store = new SelectionStore(api);
