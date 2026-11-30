@@ -1,3 +1,5 @@
+import { hasBulkActions } from '../functions/featurePredicates.js';
+import { registerBulkActionsFeature } from '../functions/featureRegistration.js';
 import type { DataTableView } from '../types/dataTableView.js';
 import { type StyleFramework } from '../types/styleFramework.js';
 export interface BulkActionDefinition {
@@ -31,7 +33,6 @@ export interface BulkActionsConfig {
     labels?: BulkActionLabels;
     position?: string;
 }
-export declare function hasBulkActions(payload: DataTableView): boolean;
 export declare function getBulkActionsConfig(payload: DataTableView): BulkActionsConfig;
 export declare class BulkActionBar {
     private readonly framework;
@@ -73,5 +74,5 @@ export declare class BulkActionBar {
     private createLink;
     private buttonClass;
 }
-export declare function registerBulkActionsFeature(DataTable: any): void;
 export declare function installBulkActionBar(payload: DataTableView, DataTable: any, framework: StyleFramework, dispatch: (name: string, detail: Record<string, unknown>) => void, currentParams: () => Record<string, unknown>): BulkActionBar | null;
+export { hasBulkActions, registerBulkActionsFeature };

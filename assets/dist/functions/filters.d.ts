@@ -1,5 +1,7 @@
 import type { DataTableView } from '../types/dataTableView.js';
 import { type StyleFramework } from '../types/styleFramework.js';
+import { hasFilters } from './featurePredicates.js';
+import { registerFilterFeature } from './featureRegistration.js';
 export type FilterType = 'text' | 'select' | 'ternary' | 'dateRange' | 'numberRange' | 'checkbox';
 export interface FilterDefinition {
     name: string;
@@ -26,7 +28,6 @@ export interface FilterBarLabels {
     apply?: string;
     all?: string;
 }
-export declare function hasFilters(payload: DataTableView): boolean;
 export declare class FilterBar {
     private readonly framework;
     private readonly definitions;
@@ -61,5 +62,5 @@ export declare class FilterBar {
     private buildNumberRange;
     private buildCheckbox;
 }
-export declare function registerFilterFeature(DataTable: any): void;
 export declare function installFilterBar(payload: DataTableView, DataTable: any, framework: StyleFramework): FilterBar | null;
+export { hasFilters, registerFilterFeature };

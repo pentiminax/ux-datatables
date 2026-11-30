@@ -1,9 +1,7 @@
+import { isPollingEnabled } from './featurePredicates.js';
 const MODAL_SELECTOR = '[data-ux-datatables-modal]';
 const OPEN_CHILD_ROW_SELECTOR = 'tr.dt-hasChild';
 const SEARCH_INPUT_SELECTOR = 'input[type="search"], .dt-search input';
-export function isPollingEnabled(payload) {
-    return typeof payload?.pollInterval === 'number' && payload.pollInterval > 0;
-}
 export function startPolling(table, intervalSeconds, container) {
     const intervalMs = intervalSeconds * 1000;
     let inFlight = false;
@@ -58,3 +56,4 @@ export function ensurePolling(current, { table, payload, element, mercureEnabled
     }
     return startPolling(table, payload.pollInterval, element.closest('.dt-container') ?? element);
 }
+export { isPollingEnabled };

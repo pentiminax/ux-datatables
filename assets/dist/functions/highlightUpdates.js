@@ -1,3 +1,4 @@
+import { isHighlightEnabled } from './featurePredicates.js';
 export const HIGHLIGHT_CLASS = 'dt-cell-updated';
 const ROW_ID_KEY = 'DT_RowId';
 const DEFAULT_DURATION_MS = 1200;
@@ -89,9 +90,6 @@ export class UpdateHighlighter {
         }, this.durationMs));
     }
 }
-export function isHighlightEnabled(payload) {
-    return typeof payload?.highlight === 'object' && payload.highlight !== null;
-}
 function readRowId(data) {
     const rowId = data?.[ROW_ID_KEY];
     if (typeof rowId === 'string' && rowId !== '') {
@@ -111,3 +109,4 @@ function valuesDiffer(before, after) {
     }
     return JSON.stringify(before) !== JSON.stringify(after);
 }
+export { isHighlightEnabled };

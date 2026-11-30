@@ -1,13 +1,5 @@
+import { isApiPlatformAdapterEnabled, resolveColumnDataKey } from './featurePredicates.js';
 import { isRecord } from './htmlUtils.js';
-export function resolveColumnDataKey(column) {
-    if (column.customOptions?.templatePath) {
-        return column.data ?? column.name;
-    }
-    return column.field ?? column.data;
-}
-export function isApiPlatformAdapterEnabled(payload) {
-    return true === payload?.apiPlatform && true !== payload?.apiPlatformServerSide;
-}
 function toPositiveLength(length) {
     return typeof length === 'number' && Number.isFinite(length) && length > 0
         ? Math.floor(length)
@@ -293,3 +285,4 @@ export class ApiPlatformAdapter {
         return 0;
     }
 }
+export { isApiPlatformAdapterEnabled, resolveColumnDataKey };

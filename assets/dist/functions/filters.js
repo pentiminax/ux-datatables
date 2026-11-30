@@ -1,5 +1,7 @@
 import { BOOTSTRAP_FRAMEWORKS } from '../types/styleFramework.js';
 import { applyFeatureLayout } from './featureLayout.js';
+import { hasFilters } from './featurePredicates.js';
+import { registerFilterFeature } from './featureRegistration.js';
 import { isRecord } from './htmlUtils.js';
 import { createPopover } from './popover.js';
 function isBootstrap(framework) {
@@ -16,9 +18,6 @@ function optionEntries(options) {
         return options.filter((pair) => Array.isArray(pair) && typeof pair[0] === 'string' && typeof pair[1] === 'string');
     }
     return Object.entries(options ?? {});
-}
-export function hasFilters(payload) {
-    return Array.isArray(payload?.filters) && payload.filters.length > 0;
 }
 const RANGE_KEYS = ['from', 'to', 'min', 'max'];
 const DECIMAL_NUMBER = /^[+-]?(\d+(\.\d*)?|\.\d+)$/;
@@ -476,28 +475,6 @@ export class FilterBar {
         };
     }
 }
-const registeredOn = new WeakSet();
-function hasAjaxSource(settings) {
-    return Boolean(settings?.ajax || settings?.oFeatures?.bServerSide);
-}
-export function registerFilterFeature(DataTable) {
-    if (registeredOn.has(DataTable)) {
-        return;
-    }
-    registeredOn.add(DataTable);
-    DataTable.feature.register('filters', (settings, opts) => {
-        const instance = opts?.instance;
-        if (!instance) {
-            return document.createElement('div');
-        }
-        if (!hasAjaxSource(settings)) {
-            console.warn('[ux-datatables] Filters require an Ajax source; enable serverSide() to use them.');
-            return document.createElement('div');
-        }
-        const api = new DataTable.Api(settings);
-        return instance.render(() => api.ajax.reload(null, true));
-    });
-}
 function chainFilterState(payload, filterBar) {
     const userStateSaveParams = payload.stateSaveParams;
     payload.stateSaveParams = (settings, data) => {
@@ -528,3 +505,4 @@ export function installFilterBar(payload, DataTable, framework) {
     }
     return filterBar;
 }
+export { hasFilters, registerFilterFeature };

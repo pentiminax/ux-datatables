@@ -1,5 +1,5 @@
-import type { DataTableView } from '../types/dataTableView.js';
 import type { ColumnConfig } from './apiPlatformAdapter.js';
+import { isHighlightEnabled } from './featurePredicates.js';
 export declare const HIGHLIGHT_CLASS = "dt-cell-updated";
 export interface HighlightConfig {
     durationMs?: number;
@@ -35,7 +35,4 @@ export declare class UpdateHighlighter {
     private rowIndexes;
     private flash;
 }
-export declare function isHighlightEnabled(payload: DataTableView): payload is DataTableView & {
-    highlight: HighlightConfig;
-};
-export {};
+export { isHighlightEnabled };
