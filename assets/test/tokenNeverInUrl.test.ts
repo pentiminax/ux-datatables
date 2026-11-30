@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchDetailRow } from '../src/functions/fetchDetailRow'
-import { fetchEditForm } from '../src/functions/fetchEditForm'
+import { fetchRowHtml } from '../src/functions/rowRequests'
 import { runBulkAction } from '../src/functions/runBulkAction'
 
 describe('action token transport', () => {
@@ -9,8 +8,8 @@ describe('action token transport', () => {
     })
 
     it.each([
-        ['fetchDetailRow', fetchDetailRow, '/datatables/ajax/detail'],
-        ['fetchEditForm', fetchEditForm, '/datatables/ajax/edit-form/view'],
+        ['fetchRowHtml (detail)', fetchRowHtml, '/datatables/ajax/detail'],
+        ['fetchRowHtml (edit form)', fetchRowHtml, '/datatables/ajax/edit-form/view'],
     ])('%s posts the token in the body, never in the URL', async (_name, fetcher, url) => {
         const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }))
         vi.stubGlobal('fetch', fetchMock)

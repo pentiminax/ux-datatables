@@ -11,17 +11,14 @@ vi.mock('../src/functions/mercureSubscription.js', () => ({
     createMercureSubscription: vi.fn(),
 }))
 
-vi.mock('../src/functions/deleteEntity.js', () => ({
+vi.mock('../src/functions/rowRequests.js', async (importActual) => ({
+    ...(await importActual<typeof import('../src/functions/rowRequests.js')>()),
     deleteEntity: vi.fn(async () => new Response(null, { status: 200 })),
-}))
-
-vi.mock('../src/functions/toggleBooleanValue.js', () => ({
     toggleBooleanValue: vi.fn(async () => new Response(null, { status: 200 })),
 }))
 
 import DatatableController from '../src/coreController.js'
-import { deleteEntity } from '../src/functions/deleteEntity.js'
-import { toggleBooleanValue } from '../src/functions/toggleBooleanValue.js'
+import { deleteEntity, toggleBooleanValue } from '../src/functions/rowRequests.js'
 
 type MockInstance = {
     destroy: ReturnType<typeof vi.fn>

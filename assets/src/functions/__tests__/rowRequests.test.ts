@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { deleteEntity } from '../deleteEntity.js'
-import { fetchDetailRow } from '../fetchDetailRow.js'
-import { fetchEditForm } from '../fetchEditForm.js'
-import { forwardedQuery } from '../forwardedQuery.js'
-import { submitEditForm } from '../submitEditForm.js'
-import { toggleBooleanValue } from '../toggleBooleanValue.js'
+import {
+    deleteEntity,
+    fetchRowHtml,
+    forwardedQuery,
+    submitEditForm,
+    toggleBooleanValue,
+} from '../rowRequests.js'
 
 function sentBody(): Record<string, unknown> {
     const init = (fetch as any).mock.calls[0][1] as RequestInit
@@ -58,19 +59,9 @@ describe('forwarded query on single-row calls', () => {
                 }),
         ],
         [
-            'fetchDetailRow',
+            'fetchRowHtml',
             () =>
-                fetchDetailRow({
-                    url: '/u',
-                    dataTable: 't',
-                    id: '1',
-                    query: forwardedQuery(payload),
-                }),
-        ],
-        [
-            'fetchEditForm',
-            () =>
-                fetchEditForm({
+                fetchRowHtml({
                     url: '/u',
                     dataTable: 't',
                     id: '1',
@@ -92,5 +83,38 @@ describe('forwarded query on single-row calls', () => {
         await call()
 
         expect(sentBody().query).toEqual({ project: '7' })
+    })
+
+    it('posts row HTML requests with the plain JSON headers and body', async () => {
+        await fetchRowHtml({ url: '/u', dataTable: 't', id: '1', query: { project: '7' } })
+
+        expect(vi.mocked(fetch).mock.calls[0]).toEqual([
+            '/u',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: '{"dataTable":"t","id":"1","query":{"project":"7"}}',
+            },
+        ])
+    })
+
+    it('posts the edit form with the CSRF header and without the token in the body', async () => {
+        await submitEditForm({ url: '/u', dataTable: 't', id: '1', formData: {}, csrfToken: 'tok' })
+
+        expect(vi.mocked(fetch).mock.calls[0]).toEqual([
+            '/u',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-Token': 'tok',
+                },
+                body: '{"dataTable":"t","id":"1","formData":{}}',
+            },
+        ])
     })
 })

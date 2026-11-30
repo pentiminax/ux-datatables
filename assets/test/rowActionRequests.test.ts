@@ -1,8 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { deleteEntity } from '../src/functions/deleteEntity.js'
-import { fetchDetailRow } from '../src/functions/fetchDetailRow.js'
-import { fetchEditForm } from '../src/functions/fetchEditForm.js'
-import { submitEditForm } from '../src/functions/submitEditForm.js'
+import { deleteEntity, fetchRowHtml, submitEditForm } from '../src/functions/rowRequests.js'
 
 describe('row action requests', () => {
     afterEach(() => {
@@ -20,8 +17,8 @@ describe('row action requests', () => {
         const fetchMock = stubFetch()
 
         await deleteEntity({ dataTable: 't', id: '1', url: '/admin/delete' })
-        await fetchDetailRow({ dataTable: 't', id: '1', url: '/admin/detail' })
-        await fetchEditForm({ dataTable: 't', id: '1', url: '/admin/form' })
+        await fetchRowHtml({ dataTable: 't', id: '1', url: '/admin/detail' })
+        await fetchRowHtml({ dataTable: 't', id: '1', url: '/admin/form' })
         await submitEditForm({ dataTable: 't', id: '1', formData: {}, url: '/admin/submit' })
 
         expect(fetchMock.mock.calls.map((call) => call[0])).toEqual([

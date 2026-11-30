@@ -1,5 +1,5 @@
-import { createMutationHeaders } from './createMutationHeaders.js'
 import { isSameOriginUrl } from './htmlUtils.js'
+import { createMutationHeaders } from './rowRequests.js'
 
 export interface AjaxActionOptions {
     button: HTMLElement

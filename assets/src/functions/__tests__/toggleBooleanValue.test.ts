@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createBooleanColumnRenderer } from '../../columnRenderers/booleanColumnRenderer.js'
 import type { ColumnStyleAdapter } from '../../columnStyles/ColumnStyleAdapter.js'
-import { toggleBooleanValue } from '../toggleBooleanValue.js'
+import { toggleBooleanValue } from '../rowRequests.js'
 
 describe('toggleBooleanValue row id', () => {
     beforeEach(() => {

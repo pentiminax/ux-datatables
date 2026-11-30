@@ -1,15 +1,15 @@
 import { Application } from '@hotwired/stimulus'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import DatatableController from '../src/coreController.js'
-import frFR from '../src/i18n/fr-FR.js'
+import fixture from '../../tests/Fixtures/rendered-payload.json'
 import type { ActionType } from '../src/columnRenderers/types.js'
+import DatatableController from '../src/coreController.js'
+import type { FilterDefinition } from '../src/functions/filters.js'
 import { loadDataTableLibrary } from '../src/functions/loadDataTableLibrary.js'
 import { packageLoaders } from '../src/functions/packageLoaders.js'
-import { type RowActionName, rowActionUrl } from '../src/functions/rowActionUrl.js'
-import type { FilterDefinition } from '../src/functions/filters.js'
+import { type RowActionName, rowActionUrl } from '../src/functions/rowRequests.js'
+import frFR from '../src/i18n/fr-FR.js'
 import type { DataTableView } from '../src/types/dataTableView.js'
 import type { StyleFramework } from '../src/types/styleFramework.js'
-import fixture from '../../tests/Fixtures/rendered-payload.json'
 
 /**
  * Feeds the controller the payload the PHP suite pins in

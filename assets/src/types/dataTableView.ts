@@ -6,7 +6,7 @@ import type { FilterBarLabels, FilterDefinition } from '../functions/filters.js'
 import type { HighlightConfig } from '../functions/highlightUpdates.js'
 import type { MercureConfig } from '../functions/mercureSubscription.js'
 import type { RowActionLabels } from '../functions/rowActionFeedback.js'
-import type { RowActionName } from '../functions/rowActionUrl.js'
+import type { RowActionName } from '../functions/rowRequests.js'
 import type { UrlStateConfig } from '../functions/urlState.js'
 import type { StyleFramework } from './styleFramework.js'
 
