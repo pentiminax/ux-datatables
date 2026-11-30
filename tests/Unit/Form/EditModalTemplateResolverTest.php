@@ -15,7 +15,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\DependencyInjection\ServiceLocator;
 
 /**
  * @internal
@@ -25,53 +24,19 @@ final class EditModalTemplateResolverTest extends TestCase
 {
     use BuildsRuntime;
 
-    /**
-     * @param class-string<AbstractDataTable> $dataTableClass
-     */
     #[Test]
     #[DataProvider('chromeTemplateProvider')]
-    public function it_resolves_the_chrome_template_of_a_registered_data_table(string $expected, string $dataTableClass, callable $factory): void
+    public function it_resolves_the_chrome_template_of_a_table_instance(string $expected, AbstractDataTable $table): void
     {
-        $resolver = $this->createResolver([$dataTableClass => $factory]);
-
-        $this->assertSame($expected, $resolver->resolveChromeTemplate($dataTableClass));
+        $this->assertSame($expected, $this->createResolver()->resolveChromeTemplate($table));
     }
 
     public static function chromeTemplateProvider(): \Generator
     {
-        yield 'fluent template wins over the attribute' => [
-            'fluent.html.twig',
-            FluentEditModalDataTable::class,
-            static fn (): FluentEditModalDataTable => new FluentEditModalDataTable(),
-        ];
-
-        yield 'blank fluent template falls back to the attribute' => [
-            'attribute.html.twig',
-            BlankFluentEditModalDataTable::class,
-            static fn (): BlankFluentEditModalDataTable => new BlankFluentEditModalDataTable(),
-        ];
-
-        yield 'attribute template without a fluent override' => [
-            'attribute.html.twig',
-            AttributeEditModalDataTable::class,
-            static fn (): AttributeEditModalDataTable => new AttributeEditModalDataTable(),
-        ];
-
-        yield 'bundle default without any override' => [
-            '@PentiminaxDataTables/modal/datatables/edit_modal.html.twig',
-            DefaultEditModalDataTable::class,
-            static fn (): DefaultEditModalDataTable => new DefaultEditModalDataTable(),
-        ];
-    }
-
-    #[Test]
-    public function it_returns_the_default_template_for_non_whitelisted_classes(): void
-    {
-        $resolver = $this->createResolver();
-
-        $template = $resolver->resolveChromeTemplate(AttributeEditModalDataTable::class);
-
-        $this->assertSame('@PentiminaxDataTables/modal/datatables/edit_modal.html.twig', $template);
+        yield 'fluent template wins over the attribute' => ['fluent.html.twig', new FluentEditModalDataTable()];
+        yield 'blank fluent template falls back to the attribute' => ['attribute.html.twig', new BlankFluentEditModalDataTable()];
+        yield 'attribute template without a fluent override' => ['attribute.html.twig', new AttributeEditModalDataTable()];
+        yield 'bundle default without any override' => ['@PentiminaxDataTables/modal/datatables/edit_modal.html.twig', new DefaultEditModalDataTable()];
     }
 
     #[Test]
@@ -85,35 +50,16 @@ final class EditModalTemplateResolverTest extends TestCase
     }
 
     #[Test]
-    public function it_resolves_columns_from_a_registered_data_table(): void
+    public function it_resolves_columns_from_a_table_instance(): void
     {
-        $resolver = $this->createResolver([
-            ColumnsEditModalDataTable::class => static fn (): ColumnsEditModalDataTable => new ColumnsEditModalDataTable(),
-        ]);
-
-        $columns = $resolver->resolveColumns(ColumnsEditModalDataTable::class);
+        $columns = $this->createResolver()->resolveColumns(new ColumnsEditModalDataTable());
 
         $this->assertSame(['name'], array_map(static fn (ColumnInterface $column): string => $column->getName(), $columns));
     }
 
-    #[Test]
-    public function it_throws_when_resolving_columns_for_an_unregistered_class(): void
-    {
-        $resolver = $this->createResolver();
-
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessageMatches('/not registered/');
-
-        $resolver->resolveColumns(DefaultEditModalDataTable::class);
-    }
-
-    /**
-     * @param array<class-string<AbstractDataTable>, callable(): AbstractDataTable> $factories
-     */
-    private function createResolver(array $factories = []): EditModalTemplateResolver
+    private function createResolver(): EditModalTemplateResolver
     {
         return new EditModalTemplateResolver(
-            new ServiceLocator($factories),
             '@PentiminaxDataTables/modal/datatables/edit_modal.html.twig',
             '@PentiminaxDataTables/modal/datatables/_form_body.html.twig',
             self::buildRuntime(),

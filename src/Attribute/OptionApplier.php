@@ -7,6 +7,8 @@ namespace Pentiminax\UX\DataTables\Attribute;
 /**
  * Applies an option map to a built object through the bare fluent method carrying each option
  * (`field()`). The alias table holds only what does not follow that convention.
+ *
+ * @internal
  */
 final class OptionApplier
 {
@@ -31,11 +33,22 @@ final class OptionApplier
                 continue;
             }
 
-            if (!method_exists($target, $option)) {
+            if (!$this->isApplicable($target, $option)) {
                 throw new \InvalidArgumentException(\sprintf('Option "%s" is not supported by "%s".', $option, $target::class));
             }
 
             $target->{$option}($value);
         }
+    }
+
+    private function isApplicable(object $target, string $option): bool
+    {
+        if (!method_exists($target, $option) || 'new' === $option || 1 === preg_match('/^(get|is)[A-Z_]/', $option)) {
+            return false;
+        }
+
+        $method = new \ReflectionMethod($target, $option);
+
+        return $method->isPublic() && !$method->isStatic();
     }
 }

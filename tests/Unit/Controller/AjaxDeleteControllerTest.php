@@ -111,14 +111,10 @@ final class AjaxDeleteControllerTest extends TestCase
 
         $runtime = self::buildRuntime(mercure: new MercureTableConfigResolver(hubUrlResolver: $hubUrlResolver));
 
-        $dataTables = $this->createMock(ContainerInterface::class);
-        $dataTables->method('has')->with(DeletableEntityFixtureDataTable::class)->willReturn(true);
-        $dataTables->method('get')->with(DeletableEntityFixtureDataTable::class)->willReturn($dataTable);
-
         $mutator = new EntityMutator(
             $this->createStub(PropertyAccessorInterface::class),
             $publisher,
-            new MercureTopicResolver($runtime, $resolver, $dataTables),
+            new MercureTopicResolver($runtime, $resolver),
             new MutationFlusher(),
         );
 

@@ -11,6 +11,7 @@ use Pentiminax\UX\DataTables\Contracts\QueryFilterInterface;
 use Pentiminax\UX\DataTables\DataTableRequest\ColumnControlSearch;
 use Pentiminax\UX\DataTables\Query\BooleanSearchTerm;
 use Pentiminax\UX\DataTables\Query\DateSearchTerm;
+use Pentiminax\UX\DataTables\Query\DayRange;
 use Pentiminax\UX\DataTables\Query\Intent\ColumnControlIntent;
 use Pentiminax\UX\DataTables\Query\NumericSearchTerm;
 use Pentiminax\UX\DataTables\Query\QueryFilterContext;
@@ -52,6 +53,8 @@ use Pentiminax\UX\DataTables\Query\UuidSearchTerm;
  */
 final class ColumnControlSearchFilter implements QueryFilterInterface
 {
+    private const NO_MATCH = '1 = 0';
+
     public function __construct(
         private readonly SearchStrategyRegistry $registry,
     ) {
@@ -215,11 +218,7 @@ final class ColumnControlSearchFilter implements QueryFilterInterface
             $conditions[] = SearchConditionBuilder::equality($qb, $context->alias, $field, $identifier, $paramName, $uuidType);
         }
 
-        if ([] === $conditions) {
-            return;
-        }
-
-        $qb->andWhere($qb->expr()->orX(...$conditions));
+        $qb->andWhere([] === $conditions ? self::NO_MATCH : $qb->expr()->orX(...$conditions));
     }
 
     /**
@@ -266,17 +265,22 @@ final class ColumnControlSearchFilter implements QueryFilterInterface
                 continue;
             }
 
-            $paramName    = $this->nextListParamName($context);
+            $paramName = $this->nextListParamName($context);
+
+            if ($normalized instanceof \DateTimeImmutable && DayRange::appliesTo($doctrineType)) {
+                [$start, $end] = DayRange::bounds($normalized);
+
+                $conditions[] = DayRange::predicate($expr, '=', $start, $end, DayRange::binder($qb, $doctrineType, $paramName, $start));
+
+                continue;
+            }
+
             $conditions[] = \sprintf('%s = :%s', $expr, $paramName);
             $qb->setParameter($paramName, $normalized, $doctrineType);
         }
 
-        if ([] === $conditions && !$includeNull) {
-            return;
-        }
-
         if ([] === $conditions) {
-            $qb->andWhere($qb->expr()->isNull($expr));
+            $qb->andWhere($includeNull ? $qb->expr()->isNull($expr) : self::NO_MATCH);
 
             return;
         }

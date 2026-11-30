@@ -367,6 +367,18 @@ describe('datatable controller Turbo snapshot cleanup', () => {
         expect(table.parentElement).toBe(document.body)
     })
 
+    it('keeps a table inside a permanent element mounted on turbo:before-cache', async () => {
+        const permanent = document.createElement('div')
+        permanent.setAttribute('data-turbo-permanent', '')
+        document.body.appendChild(permanent)
+        permanent.appendChild(mountTable())
+        await settle()
+
+        document.dispatchEvent(new Event('turbo:before-cache'))
+
+        expect(document.querySelectorAll('.dt-container')).toHaveLength(1)
+    })
+
     it('does not rebuild the table before Turbo clones the snapshot', async () => {
         mountTable()
         await settle()

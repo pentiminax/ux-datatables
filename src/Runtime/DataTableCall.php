@@ -102,7 +102,7 @@ final class DataTableCall
 
         if (null !== $dataProvider && $this->isHandled()) {
             $this->runtime->guard()->assertSatisfied($this->definition, $dataProvider);
-            $this->runtime->guard()->assertRequestSupported($this->request, $dataProvider, $this->definition->table, $this->definition->columns);
+            $this->runtime->guard()->assertRequestSupported($this->request, $dataProvider, $this->definition->table, $this->visibleColumns()->columns);
         }
 
         $this->dataProviderResolved = true;
@@ -118,7 +118,7 @@ final class DataTableCall
         }
 
         if ($request !== $this->request) {
-            $this->runtime->guard()->assertRequestSupported($request, $provider, $this->definition->table, $this->definition->columns);
+            $this->runtime->guard()->assertRequestSupported($request, $provider, $this->definition->table, $this->visibleColumns()->columns);
         }
 
         return $provider->fetchData($request);

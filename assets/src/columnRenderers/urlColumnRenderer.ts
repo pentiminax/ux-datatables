@@ -70,7 +70,7 @@ export const urlColumnRenderer: ColumnRenderer = {
             }
 
             const escapedHref = escapeHtml(href)
-            const text = escapeHtml(displayValue ?? data ?? href)
+            const text = escapeHtml(String(displayValue ?? data ?? href))
 
             const attrs: string[] = [`href="${escapedHref}"`]
 

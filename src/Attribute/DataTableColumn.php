@@ -14,7 +14,7 @@ use Pentiminax\UX\DataTables\Column\AbstractColumn;
  * are.
  */
 #[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_METHOD | \Attribute::TARGET_CLASS | \Attribute::IS_REPEATABLE)]
-class DataTableColumn
+final class DataTableColumn
 {
     /**
      * @param class-string<AbstractColumn>|null $type     Column class to build, guessed from the declared type when null

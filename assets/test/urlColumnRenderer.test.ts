@@ -57,6 +57,18 @@ describe('urlColumnRenderer', () => {
             expect(html).toBe('<a href="/users/7">Jane</a>')
         })
 
+        it('renders a numeric cell linked through a resolved url', () => {
+            const column: Record<string, any> = {
+                data: 'id',
+                customOptions: { hasUrlResolver: true },
+            }
+            urlColumnRenderer.configure(column)
+            const html = column.render(42, 'display', {
+                __ux_datatables_urls: { id: '/users/42' },
+            })
+            expect(html).toBe('<a href="/users/42">42</a>')
+        })
+
         it('renders a custom display value', () => {
             const column: Record<string, any> = { customOptions: { displayValue: 'View Profile' } }
             urlColumnRenderer.configure(column)

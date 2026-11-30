@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { StyleFramework } from '../../types/styleFramework.js'
+import { hasButtonsInLayout } from '../layoutButtons.js'
 import { requiredExportPackages } from '../loadButtonsLibrary.js'
 
 const frameworks: Array<{ framework: StyleFramework; cssSuffix: string }> = [
@@ -211,5 +212,17 @@ describe('requiredExportPackages', () => {
         ['no layout', undefined, none],
     ])('%s', (_name, layout, expected) => {
         expect(requiredExportPackages(layout)).toEqual(expected)
+    })
+})
+
+describe('hasButtonsInLayout', () => {
+    it.each([
+        ['bare feature', { topStart: 'buttons' }, true],
+        ['top-level list', { topStart: { buttons: ['copy'] } }, true],
+        ['nested in features', { topStart: { features: [{ buttons: ['copy'] }] } }, true],
+        ['no buttons', { topStart: 'search', bottom: { features: ['info'] } }, false],
+        ['no layout', undefined, false],
+    ])('%s', (_name, layout, expected) => {
+        expect(hasButtonsInLayout(layout)).toBe(expected)
     })
 })

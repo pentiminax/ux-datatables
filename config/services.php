@@ -59,7 +59,6 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_se
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
-use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_locator;
 
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -163,8 +162,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set('datatables.mercure.topic_resolver', MercureTopicResolver::class)
         ->arg(0, service('datatables.runtime'))
         ->arg(1, service(MercureConfigResolver::class)->nullOnInvalid())
-        ->arg(2, tagged_locator('datatables.data_table'))
-        ->arg(3, service('logger')->nullOnInvalid())
+        ->arg(2, service('logger')->nullOnInvalid())
         ->private();
 
     $services->alias(MercureTopicResolver::class, 'datatables.mercure.topic_resolver')

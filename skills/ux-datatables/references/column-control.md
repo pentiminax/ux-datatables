@@ -158,6 +158,7 @@ before DataTables constructs the table. `datatables:pre-connect` is too early an
 - `disableColumnControl()` disables every target for that column.
 - Two different Ajax providers effective for the same column are a configuration error.
 - UUID and ULID columns support equality and nullness searches, not partial `LIKE` logics.
+- `notEqual` and `notContains` keep NULL rows; date logics compare whole days on datetime columns; a list of only unparsable values matches nothing. Negated searches across to-many joins keep their current limit.
 - State saving, scrolling, FixedHeader, and FixedColumns remain native ColumnControl behavior.
 
 See `docs/src/content/docs/extensions/column-control.mdx` for the complete user guide.

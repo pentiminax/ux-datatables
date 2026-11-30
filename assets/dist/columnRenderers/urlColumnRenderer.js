@@ -32,7 +32,7 @@ export const urlColumnRenderer = {
                 return escapeHtml(String(data ?? ''));
             }
             const escapedHref = escapeHtml(href);
-            const text = escapeHtml(displayValue ?? data ?? href);
+            const text = escapeHtml(String(displayValue ?? data ?? href));
             const attrs = [`href="${escapedHref}"`];
             if (target) {
                 attrs.push(`target="${escapeHtml(target)}"`);

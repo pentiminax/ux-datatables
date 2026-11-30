@@ -74,6 +74,10 @@ public function index(UserDataTable $table, DataTableResponder $responder, Reque
 
 Scaffold from an entity: `php bin/console make:datatable`.
 
+## Frontend setup
+
+Run `php bin/console ux-datatables:install --style=<tailwind|dt|bs5> [extensions]` once. It copies the package loaders (`assets/datatables.js`) for the kit, enables the `datatable` controller in `assets/controllers.json`, sets `data_tables.style_framework`, and runs `importmap:require` (AssetMapper) or prints the `npm install` line (bundlers). There are no built-in loaders, no `package_loading` and no style autodetection in 2.0; Bootstrap 3/4 are gone. Frontend imports come from `@pentiminax/ux-datatables/dist/core.js`.
+
 ## References (read on demand)
 
 - `references/defining-a-datatable.md` — `AbstractDataTable`, `#[AsDataTable]`, the `configure*()` hooks, data providers, `customizeQueryBuilder()`, page projection (`projectPage()`).

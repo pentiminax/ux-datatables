@@ -104,16 +104,18 @@ final class RowScopeGuard
      * @param \Closure():DataTableCall $call binds the table to the request; run only once the row scope can be checked
      *
      * @throws EntityNotFoundException     when the row is outside the table scope, whether or not it exists
-     * @throws MutationNotAllowedException when the entity has no identifier field or the scope cannot be checked
+     * @throws MutationNotAllowedException when the entity has no single identifier field or the scope cannot be checked
      */
     public function assertInScope(ResolvedDataTable $table, \Closure $call, int|string $id): void
     {
         $entityClass = $table->requireEntityClass();
-        $field       = $this->locator->manager($entityClass)->getClassMetadata($entityClass)->getIdentifier()[0] ?? null;
+        $identifier  = $this->locator->manager($entityClass)->getClassMetadata($entityClass)->getIdentifier();
 
-        if (null === $field) {
+        if (1 !== \count($identifier)) {
             throw new MutationNotAllowedException();
         }
+
+        $field = $identifier[0];
 
         if ($table->definition->table->allowsUnscopedMutations()) {
             return;

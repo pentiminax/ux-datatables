@@ -92,7 +92,7 @@ abstract class AbstractDataTable
         return $this->context?->request;
     }
 
-    protected function getHttpRequest(): ?Request
+    final protected function getHttpRequest(): ?Request
     {
         return $this->context?->httpRequest;
     }
