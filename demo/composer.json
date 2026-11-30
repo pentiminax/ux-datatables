@@ -10,7 +10,7 @@
         "doctrine/doctrine-bundle": "^3.4.2",
         "doctrine/orm": "^3.8",
         "fakerphp/faker": "^1.24",
-        "openspout/openspout": "^4.0",
+        "openspout/openspout": "^5.0",
         "pentiminax/ux-datatables": "*@dev",
         "symfony/asset-mapper": "8.2.*",
         "symfony/console": "8.2.*",
