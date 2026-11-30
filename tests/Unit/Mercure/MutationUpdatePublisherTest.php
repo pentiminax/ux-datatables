@@ -84,6 +84,21 @@ final class MutationUpdatePublisherTest extends TestCase
     }
 
     #[Test]
+    public function it_publishes_nothing_when_the_mutated_entity_is_not_the_tables_entity(): void
+    {
+        $publisher = new RecordingMercurePublisher();
+
+        $configResolver = $this->createStub(MercureConfigResolver::class);
+        $configResolver->method('resolveMercureConfig')->willReturn(new MercureConfig(['/entity/{id}']));
+
+        $resolver = new MercureTopicResolver($this->runtime('https://hub.example/.well-known/mercure'), $configResolver);
+
+        MutationUpdatePublisher::publish($publisher, $resolver, self::class, new MutationPublicTable(), self::DATA);
+
+        $this->assertSame([], $publisher->calls);
+    }
+
+    #[Test]
     public function it_falls_back_to_the_entity_resolver_only_without_a_table(): void
     {
         $publisher = new RecordingMercurePublisher();

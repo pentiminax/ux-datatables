@@ -34,6 +34,11 @@ class MercureTopicResolver
             return $this->configResolver?->resolveMercureConfig($entityClass);
         }
 
+        // A column may mutate a related entity: the table's topics would carry the wrong ids.
+        if ($this->runtime->definition($table)->entityClass() !== $entityClass) {
+            return null;
+        }
+
         try {
             // No data-provider query is triggered as a side effect of the mutation.
             return $this->runtime->mercureConfig($table);
