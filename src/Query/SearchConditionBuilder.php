@@ -30,7 +30,7 @@ final class SearchConditionBuilder
         $field  = RelationFieldResolver::resolve($qb, $alias, $fieldPath);
         $needle = $normalize ? mb_strtolower($value) : $value;
 
-        $qb->setParameter($paramName, \sprintf('%%%s%%', LikeValueEscaper::escape($needle)));
+        $qb->setParameter($paramName, LikeValueEscaper::pattern($needle));
 
         $expr = $normalize ? \sprintf('LOWER(%s)', $field) : $field;
 

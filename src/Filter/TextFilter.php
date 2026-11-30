@@ -39,6 +39,6 @@ final class TextFilter extends AbstractFilter
         $param = $this->parameterName();
 
         $qb->andWhere(\sprintf("LOWER(%s) LIKE :%s ESCAPE '%s'", $expr, $param, LikeValueEscaper::ESCAPE_CHARACTER));
-        $qb->setParameter($param, '%'.LikeValueEscaper::escape(mb_strtolower(trim($value))).'%');
+        $qb->setParameter($param, LikeValueEscaper::pattern(mb_strtolower(trim($value))));
     }
 }

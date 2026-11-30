@@ -155,12 +155,8 @@ final class SearchBuilderFilter implements QueryFilterInterface
         }
 
         $normalize = !$column instanceof AbstractColumn || $column->isSearchNormalized();
-        $needle    = LikeValueEscaper::escape($normalize ? mb_strtolower($values[0]) : $values[0]);
-        $pattern   = match ($base) {
-            'starts' => $needle.'%',
-            'ends'   => '%'.$needle,
-            default  => '%'.$needle.'%',
-        };
+        $needle    = $normalize ? mb_strtolower($values[0]) : $values[0];
+        $pattern   = LikeValueEscaper::pattern($needle, anyBefore: 'starts' !== $base, anyAfter: 'ends' !== $base);
 
         return \sprintf("%s LIKE %s ESCAPE '%s'", $normalize ? \sprintf('LOWER(%s)', $field) : $field, $this->bind($qb, $context, $pattern, null), LikeValueEscaper::ESCAPE_CHARACTER);
     }
