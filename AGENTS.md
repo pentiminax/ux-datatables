@@ -27,7 +27,7 @@ optional API Platform column discovery, and optional Mercure updates.
 - Add dependencies only when the task explicitly requires them.
 - Look for an existing helper before writing one, and share it instead of keeping private copies
   (for example `RowIdNormalizer`, `EnumChoices`, `ColumnTranslator`, `isRecord()` in
-  `assets/src/functions/htmlUtils.ts`, `postRowRequest.ts`).
+  `assets/src/functions/htmlUtils.ts`, `rowRequests.ts` (`createMutationHeaders()`)).
 
 ### Do Not Edit Directly
 

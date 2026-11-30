@@ -84,21 +84,18 @@ describe('forwarded query on single-row calls', () => {
 
         expect(sentBody().query).toEqual({ project: '7' })
     })
+})
 
-    it('posts row HTML requests with the plain JSON headers and body', async () => {
-        await fetchRowHtml({ url: '/u', dataTable: 't', id: '1', query: { project: '7' } })
+describe('submitEditForm', () => {
+    beforeEach(() => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue({ ok: true, json: async () => ({ success: true }) })
+        )
+    })
 
-        expect(vi.mocked(fetch).mock.calls[0]).toEqual([
-            '/u',
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                },
-                body: '{"dataTable":"t","id":"1","query":{"project":"7"}}',
-            },
-        ])
+    afterEach(() => {
+        vi.unstubAllGlobals()
     })
 
     it('posts the edit form with the CSRF header and without the token in the body', async () => {

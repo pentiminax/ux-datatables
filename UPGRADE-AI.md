@@ -451,6 +451,10 @@ call to a removed method.
     `functions/bulkActionsLayout.js` with `installFilterBar()` (`functions/filters.js`) or
     `installBulkActionBar()` (`bulk/BulkActionBar.js`), and `confirmBulkAction()` with
     `confirmAction()`.
+    Replace deep imports of `dist/functions/createMutationHeaders.js`, `deleteEntity.js`,
+    `fetchDetailRow.js`, `fetchEditForm.js`, `forwardedQuery.js`, `postRowRequest.js`,
+    `rowActionUrl.js`, `submitEditForm.js` and `toggleBooleanValue.js` with
+    `dist/functions/rowRequests.js`; `fetchDetailRow` and `fetchEditForm` are now `fetchRowHtml`.
 
 24. Hooks stay `protected`: do not change the visibility of `mapRow()`, `projectPage()`,
     `customizeQueryBuilder()`, `createDataProvider()`, `createSearchStrategyRegistry()` or

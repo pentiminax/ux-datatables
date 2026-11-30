@@ -1462,6 +1462,22 @@ instead of the native dialog, like bulk actions. `window.confirm()` remains the 
 adapter resolves, and link actions keep it. Tests that stub `window.confirm` for a delete button
 must answer through the adapter.
 
+### Row-request frontend modules are merged
+
+The nine modules `createMutationHeaders.js`, `deleteEntity.js`, `fetchDetailRow.js`,
+`fetchEditForm.js`, `forwardedQuery.js`, `postRowRequest.js`, `rowActionUrl.js`,
+`submitEditForm.js` and `toggleBooleanValue.js` under `dist/functions/` are merged into
+`dist/functions/rowRequests.js`. `fetchDetailRow()` and `fetchEditForm()` are now `fetchRowHtml()`.
+If your JavaScript deep-imports one of them, import it from `rowRequests.js`.
+
+```js
+// Before (1.x)
+import { fetchDetailRow } from '@pentiminax/ux-datatables/dist/functions/fetchDetailRow.js'
+
+// After (2.0)
+import { fetchRowHtml } from '@pentiminax/ux-datatables/dist/functions/rowRequests.js'
+```
+
 ### Deprecations
 
 - `ColumnResolver::removeDeniedColumnValues()`: use `deniedColumnPaths()` and `removePaths()`.
