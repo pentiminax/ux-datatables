@@ -29,7 +29,7 @@ use Pentiminax\UX\DataTables\Query\CollectionJoinDetector;
 use Pentiminax\UX\DataTables\Query\DoctrineSortDirection;
 use Pentiminax\UX\DataTables\Query\RelationFieldResolver;
 
-class DoctrineDataProvider implements DataProviderInterface, IdentifierDataProviderInterface
+final class DoctrineDataProvider implements DataProviderInterface, IdentifierDataProviderInterface
 {
     private const IN_SCOPE_CHUNK_SIZE = 500;
 

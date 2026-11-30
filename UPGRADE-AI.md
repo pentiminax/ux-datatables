@@ -506,6 +506,18 @@ call to a removed method.
     are immutable: use the `with*()` methods), `Row::fromValues($values, $style)` with
     `Row::fromValuesWithStyle($values, $style)`, and `SheetView::setFreezeRow()` with `withFreezeRow()`.
 
+30. A class that `extends DoctrineDataProvider` fails: the class is final. Keep `new DoctrineDataProvider(...)`
+    in `createDataProvider()`. Move overridden behavior into the table hooks
+    (`customizeQueryBuilder()`, `projectPage()`, `mapRow()`) or the constructor arguments. When a
+    custom class is still needed, make it implement `DataProviderInterface` (add
+    `IdentifierDataProviderInterface` when the table has bulk actions or row actions), hold a
+    `DoctrineDataProvider` and delegate `fetchData()`, `supports()` and `iterateRows()` to it.
+
+    ```php
+    final class TenantProvider extends DoctrineDataProvider {}                   // before
+    final class TenantProvider implements DataProviderInterface { /* delegate */ } // after
+    ```
+
 31. These public methods were never deprecated and are removed. Replace
     `ApiResourceCollectionUrlResolver::resolveCollectionOperation($class)` with
     `resolveCollection($class)?->operation`, and `SearchConditionBuilder::numeric(...)` with
