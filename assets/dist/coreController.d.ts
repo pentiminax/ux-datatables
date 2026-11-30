@@ -19,6 +19,7 @@ export default class extends Controller {
     connect(): Promise<void>;
     disconnect(): void;
     private adoptLiveTable;
+    private mergeFeatures;
     private bindPopstate;
     private applyUrlStateToTable;
     private resetRestoredMarkup;

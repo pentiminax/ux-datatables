@@ -14,7 +14,7 @@ import { resolveColumnStyleAdapter } from './columnStyles/resolveColumnStyleAdap
 import { normalizeDisabledColumnControls } from './functions/columnControl.js';
 import { detectTheme } from './functions/detectTheme.js';
 import { loadFeatures } from './functions/featureLoader.js';
-import { isApiPlatformAdapterEnabled, isHighlightEnabled, isUrlStateEnabled, resolveColumnDataKey, } from './functions/featurePredicates.js';
+import { hasSummaries, isApiPlatformAdapterEnabled, isHighlightEnabled, isUrlStateEnabled, resolveColumnDataKey, } from './functions/featurePredicates.js';
 import { registerBulkActionsFeature, registerFilterFeature, } from './functions/featureRegistration.js';
 import { isRecord } from './functions/htmlUtils.js';
 import { isDataTableClone } from './functions/isDataTableClone.js';
@@ -107,17 +107,17 @@ export default class extends Controller {
             loadDataTableLibrary(framework),
             loadFeatures(payload),
         ]);
-        this.features = features;
+        this.mergeFeatures(features);
         if (this.adoptLiveTable(DataTable)) {
             return;
         }
         this.resetRestoredMarkup();
         await this.loadExtensions(payload, framework, DataTable);
         this.dispatchEvent('pre-init', { config: payload, DataTable });
-        this.features = await loadFeatures(payload, this.features);
+        this.mergeFeatures(await loadFeatures(payload, this.features));
         const { apiPlatform, bulkActions, filters, requestParams: requestParamsModule, } = this.features;
         let apiPlatformAdapter = null;
-        if (apiPlatform) {
+        if (apiPlatform && isApiPlatformAdapterEnabled(payload)) {
             apiPlatformAdapter = new apiPlatform.ApiPlatformAdapter(payload.columns);
             apiPlatformAdapter.configure(payload);
         }
@@ -155,7 +155,9 @@ export default class extends Controller {
         if (this.adoptLiveTable(DataTable)) {
             return;
         }
-        const showSummaries = summaries?.ensureSummaryFooter(this.element, payload);
+        const showSummaries = summaries && hasSummaries(payload)
+            ? summaries.ensureSummaryFooter(this.element, payload)
+            : false;
         this.table = new DataTable(this.element, payload);
         const themedContainer = this.element.closest('.dt-container');
         if (themedContainer && detectTheme() !== null) {
@@ -206,6 +208,9 @@ export default class extends Controller {
         this.bindPopstate(isUrlStateEnabled(prepared));
         this.initPolling(prepared);
         return true;
+    }
+    mergeFeatures(loaded) {
+        this.features = { ...loaded, ...this.features };
     }
     bindPopstate(cfg) {
         if (!cfg || this.popstateHandler || !this.element.isConnected) {
