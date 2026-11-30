@@ -12,7 +12,14 @@
                 }
             },
             "datatable_core": {
-                "enabled": false
+                "enabled": false,
+                "fetch": "eager",
+                "autoimport": {
+                    "@pentiminax/ux-datatables/dist/styles/datatables-base-style.css": true,
+                    "@pentiminax/ux-datatables/dist/styles/datatables-tailwind-theme.css": true,
+                    "datatables.net-dt/css/dataTables.dataTables.min.css": true,
+                    "datatables.net-bs5/css/dataTables.bootstrap5.min.css": false
+                }
             }
         }
     },
