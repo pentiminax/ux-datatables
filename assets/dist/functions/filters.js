@@ -55,13 +55,20 @@ const ROTATE_CCW_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
     '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />' +
     '<path d="M3 3v5h5" /></svg>';
 export class FilterBar {
+    framework;
+    definitions;
+    labels;
+    controls = [];
+    wrapper;
+    popover;
+    toggle;
+    badge;
+    headerResetButton = null;
+    applied = {};
+    reload = () => { };
+    popoverController = null;
     constructor(payload, framework) {
         this.framework = framework;
-        this.controls = [];
-        this.headerResetButton = null;
-        this.applied = {};
-        this.reload = () => { };
-        this.popoverController = null;
         this.definitions = payload.filters ?? [];
         this.labels = payload.filterLabels ?? {};
         this.wrapper = document.createElement('div');

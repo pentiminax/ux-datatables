@@ -65,11 +65,12 @@ function nextDayDateOnly(value) {
     return `${nextYear}-${nextMonth}-${nextDay}`;
 }
 export class ApiPlatformAdapter {
+    columns;
+    rowIdField = null;
+    draw = 0;
+    lastStart = 0;
+    lastLength = 10;
     constructor(columns) {
-        this.rowIdField = null;
-        this.draw = 0;
-        this.lastStart = 0;
-        this.lastLength = 10;
         this.columns = columns;
     }
     buildRequestParams(params) {

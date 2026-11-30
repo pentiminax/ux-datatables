@@ -1,7 +1,5 @@
 export class ButtonActionRegistry {
-    constructor() {
-        this.actions = new Map();
-    }
+    actions = new Map();
     register(name, action) {
         this.actions.set(name, action);
         return this;

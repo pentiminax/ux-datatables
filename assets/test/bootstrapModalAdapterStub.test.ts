@@ -72,4 +72,34 @@ describe('copied Bootstrap modal adapter', () => {
         expect(adapter.isOpen()).toBe(false)
         expect(document.querySelector('[data-ux-datatables-modal]')).toBeNull()
     })
+
+    it('shows the translated saving label next to the spinner while submitting', async () => {
+        const adapter = await createAdapter()
+        let spinner = false
+        let text = ''
+
+        await adapter.show(
+            `
+                <div data-ux-datatables-modal>
+                    <div data-ux-datatables-modal-body>
+                        <form id="ux-datatables-edit-form"></form>
+                    </div>
+                    <button type="button" data-ux-datatables-submit data-ux-datatables-saving="Enregistrement...">Enregistrer</button>
+                </div>
+            `,
+            {
+                onSubmit: async () => {
+                    const button = document.querySelector('[data-ux-datatables-submit]')
+                    spinner = button?.querySelector('.spinner-border') !== null
+                    text = button?.textContent?.trim() ?? ''
+                },
+            }
+        )
+
+        document.querySelector<HTMLButtonElement>('[data-ux-datatables-submit]')?.click()
+        await Promise.resolve()
+
+        expect(spinner).toBe(true)
+        expect(text).toBe('Enregistrement...')
+    })
 })

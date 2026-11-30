@@ -134,7 +134,11 @@ describe('BulkActionBar', () => {
         })
         h.api.emitSelection('select', [0])
 
-        expect(menu(h).querySelectorAll('[role="menuitem"]')).toHaveLength(2)
+        expect(menu(h).querySelectorAll('button')).toHaveLength(2)
+        expect(menu(h).querySelector('[role="menuitem"]')).toBeNull()
+        expect(menu(h).getAttribute('role')).toBe('group')
+        expect(menu(h).getAttribute('aria-label')).toBe(trigger(h).textContent)
+        expect(trigger(h).hasAttribute('aria-haspopup')).toBe(false)
         expect(menu(h).hidden).toBe(true)
 
         trigger(h).click()

@@ -2,11 +2,16 @@ export const HIGHLIGHT_CLASS = 'dt-cell-updated';
 const ROW_ID_KEY = 'DT_RowId';
 const DEFAULT_DURATION_MS = 1200;
 export class UpdateHighlighter {
+    table;
+    onHighlight;
+    durationMs;
+    ignored;
+    columnKeys;
+    timers = new Map();
+    snapshot = null;
     constructor(table, config, columns, onHighlight) {
         this.table = table;
         this.onHighlight = onHighlight;
-        this.timers = new Map();
-        this.snapshot = null;
         this.durationMs = config.durationMs ?? DEFAULT_DURATION_MS;
         this.ignored = new Set(config.ignoreColumns ?? []);
         this.columnKeys = columns.map((column) => column.data ?? column.name ?? null);

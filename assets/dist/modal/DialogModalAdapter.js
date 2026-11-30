@@ -1,49 +1,47 @@
 import { createModalRoot, extractFormData } from './modalUtils.js';
 export class DialogModalAdapter {
-    constructor() {
-        this.dialog = null;
-        this.modalBody = null;
-        this.submitButton = null;
-        this.handlers = null;
-        this.notifyCancelOnClose = true;
+    dialog = null;
+    modalBody = null;
+    submitButton = null;
+    handlers = null;
+    notifyCancelOnClose = true;
+    hideResolver = null;
+    cancelButtons = [];
+    closeListener = () => {
+        const shouldCancel = this.notifyCancelOnClose;
+        const onCancel = this.handlers?.onCancel;
+        this.cleanup();
+        this.hideResolver?.();
         this.hideResolver = null;
-        this.cancelButtons = [];
-        this.closeListener = () => {
-            const shouldCancel = this.notifyCancelOnClose;
-            const onCancel = this.handlers?.onCancel;
-            this.cleanup();
-            this.hideResolver?.();
-            this.hideResolver = null;
-            if (shouldCancel) {
-                onCancel?.();
+        if (shouldCancel) {
+            onCancel?.();
+        }
+    };
+    submitListener = async () => {
+        if (!this.handlers || !this.submitButton || !this.modalBody) {
+            return;
+        }
+        const form = this.modalBody.querySelector('#ux-datatables-edit-form');
+        if (!form) {
+            console.error('[ux-datatables] Missing #ux-datatables-edit-form inside the modal body.');
+            return;
+        }
+        const originalLabel = this.submitButton.innerHTML;
+        this.submitButton.disabled = true;
+        this.submitButton.textContent = this.submitButton.dataset.uxDatatablesSaving || 'Saving...';
+        try {
+            await this.handlers.onSubmit(extractFormData(form));
+        }
+        finally {
+            if (this.submitButton) {
+                this.submitButton.disabled = false;
+                this.submitButton.innerHTML = originalLabel;
             }
-        };
-        this.submitListener = async () => {
-            if (!this.handlers || !this.submitButton || !this.modalBody) {
-                return;
-            }
-            const form = this.modalBody.querySelector('#ux-datatables-edit-form');
-            if (!form) {
-                console.error('[ux-datatables] Missing #ux-datatables-edit-form inside the modal body.');
-                return;
-            }
-            const originalLabel = this.submitButton.innerHTML;
-            this.submitButton.disabled = true;
-            this.submitButton.textContent = 'Saving...';
-            try {
-                await this.handlers.onSubmit(extractFormData(form));
-            }
-            finally {
-                if (this.submitButton) {
-                    this.submitButton.disabled = false;
-                    this.submitButton.innerHTML = originalLabel;
-                }
-            }
-        };
-        this.cancelListener = () => {
-            this.dialog?.close();
-        };
-    }
+        }
+    };
+    cancelListener = () => {
+        this.dialog?.close();
+    };
     async show(html, handlers) {
         this.cleanup();
         this.handlers = handlers;

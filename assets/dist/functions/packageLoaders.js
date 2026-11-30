@@ -20,9 +20,7 @@ const PACKAGE_NAMES = [
     ...EXTENSION_NAMES,
 ];
 export class PackageLoaderRegistry {
-    constructor() {
-        this.loaders = new Map();
-    }
+    loaders = new Map();
     register(name, loader, framework) {
         if (!PACKAGE_NAMES.includes(name)) {
             throw new Error(`Cannot register an unknown package "${name}". Valid names: ${PACKAGE_NAMES.join(', ')}.`);

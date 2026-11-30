@@ -7,9 +7,14 @@ export function installRowActions(payload, context) {
     new RowActions(payload, context).bind();
 }
 class RowActions {
+    payload;
+    confirmingActions = new WeakSet();
+    element;
+    framework;
+    getTable;
+    dispatch;
     constructor(payload, context) {
         this.payload = payload;
-        this.confirmingActions = new WeakSet();
         this.element = context.element;
         this.framework = context.framework;
         this.getTable = context.getTable;

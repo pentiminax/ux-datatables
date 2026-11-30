@@ -1,11 +1,12 @@
 export class SelectionStore {
+    api;
+    ids = new Set();
+    deselectedIds = new Set();
+    allMatching = false;
+    listener = () => { };
+    restoring = false;
     constructor(api) {
         this.api = api;
-        this.ids = new Set();
-        this.deselectedIds = new Set();
-        this.allMatching = false;
-        this.listener = () => { };
-        this.restoring = false;
     }
     attach(listener) {
         this.listener = listener;
