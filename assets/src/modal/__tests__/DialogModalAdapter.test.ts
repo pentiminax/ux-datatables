@@ -106,4 +106,31 @@ describe('DialogModalAdapter', () => {
 
         expect(onCancel).not.toHaveBeenCalled()
     })
+
+    it('shows the translated saving label from the template while submitting', async () => {
+        const adapter = new DialogModalAdapter()
+        let labelWhileSaving = ''
+
+        await adapter.show(
+            `
+                <dialog data-ux-datatables-modal>
+                    <div data-ux-datatables-modal-body>
+                        <form id="ux-datatables-edit-form"></form>
+                    </div>
+                    <button type="button" data-ux-datatables-submit data-ux-datatables-saving="Enregistrement...">Enregistrer</button>
+                </dialog>
+            `,
+            {
+                onSubmit: async () => {
+                    labelWhileSaving =
+                        document.querySelector('[data-ux-datatables-submit]')?.textContent ?? ''
+                },
+            }
+        )
+
+        document.querySelector<HTMLButtonElement>('[data-ux-datatables-submit]')?.click()
+        await Promise.resolve()
+
+        expect(labelWhileSaving).toBe('Enregistrement...')
+    })
 })

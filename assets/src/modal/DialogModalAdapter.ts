@@ -38,7 +38,8 @@ export class DialogModalAdapter implements ModalAdapter {
 
         const originalLabel = this.submitButton.innerHTML
         this.submitButton.disabled = true
-        this.submitButton.textContent = 'Saving...'
+        this.submitButton.textContent =
+            this.submitButton.dataset.uxDatatablesSaving ?? 'Saving...'
 
         try {
             await this.handlers.onSubmit(extractFormData(form))
