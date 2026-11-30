@@ -435,6 +435,8 @@ public function setMax(int $max): static { /* ... */ }
 public function max(int $max): static { /* ... */ }
 ```
 
+- `DataTableColumn` is `final`: it no longer has subclasses to extend.
+
 ### One data provider contract
 
 `DataProviderInterface` now declares `supports()` and `iterateRows()` next to `fetchData()`. A
