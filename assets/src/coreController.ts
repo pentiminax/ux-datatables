@@ -16,6 +16,7 @@ import { normalizeDisabledColumnControls } from './functions/columnControl.js'
 import { detectTheme } from './functions/detectTheme.js'
 import { type Features, loadFeatures } from './functions/featureLoader.js'
 import {
+    hasSummaries,
     isApiPlatformAdapterEnabled,
     isHighlightEnabled,
     isUrlStateEnabled,
@@ -179,7 +180,7 @@ export default class extends Controller {
             loadDataTableLibrary(framework),
             loadFeatures(payload),
         ])
-        this.features = features
+        this.mergeFeatures(features)
 
         if (this.adoptLiveTable(DataTable)) {
             return
@@ -191,7 +192,7 @@ export default class extends Controller {
 
         this.dispatchEvent('pre-init', { config: payload, DataTable })
         // A pre-init listener may have switched a feature on.
-        this.features = await loadFeatures(payload, this.features)
+        this.mergeFeatures(await loadFeatures(payload, this.features))
         const {
             apiPlatform,
             bulkActions,
@@ -200,7 +201,7 @@ export default class extends Controller {
         } = this.features
 
         let apiPlatformAdapter: ApiPlatformAdapter | null = null
-        if (apiPlatform) {
+        if (apiPlatform && isApiPlatformAdapterEnabled(payload)) {
             apiPlatformAdapter = new apiPlatform.ApiPlatformAdapter(payload.columns)
             apiPlatformAdapter.configure(payload)
         }
@@ -268,7 +269,10 @@ export default class extends Controller {
             return
         }
 
-        const showSummaries = summaries?.ensureSummaryFooter(this.element as HTMLElement, payload)
+        const showSummaries =
+            summaries && hasSummaries(payload)
+                ? summaries.ensureSummaryFooter(this.element as HTMLElement, payload)
+                : false
 
         this.table = new DataTable(this.element as HTMLElement, payload) as DataTableWithAjax
 
@@ -344,6 +348,11 @@ export default class extends Controller {
         this.initPolling(prepared)
 
         return true
+    }
+
+    // A concurrent connect finishing late must not drop modules another one already loaded.
+    private mergeFeatures(loaded: Features): void {
+        this.features = { ...loaded, ...this.features }
     }
 
     private bindPopstate(cfg: UrlStateConfig | null | false): void {

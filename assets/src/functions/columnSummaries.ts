@@ -1,8 +1,7 @@
 import type { DataTableView } from '../types/dataTableView.js'
+import { hasSummaries } from './featurePredicates.js'
 
 export type SummaryType = 'sum' | 'avg' | 'min' | 'max' | 'count'
-
-import { hasSummaries } from './featurePredicates.js'
 
 interface SummaryDefinition {
     type: SummaryType
