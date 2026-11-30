@@ -44,14 +44,7 @@ class ApiResourceCollectionUrlResolver
 
                 $uriTemplate = $operation->getUriTemplate();
                 $routePrefix = $operation->getRoutePrefix() ?? $resourceRoutePrefix;
-                $path        = $this->buildPath($routePrefix, $uriTemplate);
-
-                foreach (['{._format}', '.{_format}'] as $suffix) {
-                    if (str_ends_with($path, $suffix)) {
-                        $path = substr($path, 0, -\strlen($suffix));
-                        break;
-                    }
-                }
+                $path        = ApiResourcePath::withoutFormatSuffix(ApiResourcePath::build($routePrefix, $uriTemplate));
 
                 if (preg_match('/\{[^}]+}/', $path)) {
                     continue;
@@ -66,14 +59,5 @@ class ApiResourceCollectionUrlResolver
         }
 
         return null;
-    }
-
-    private function buildPath(?string $routePrefix, string $uriTemplate): string
-    {
-        if (null === $routePrefix || '' === $routePrefix) {
-            return $uriTemplate;
-        }
-
-        return rtrim($routePrefix, '/').'/'.ltrim($uriTemplate, '/');
     }
 }
