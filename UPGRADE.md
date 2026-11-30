@@ -131,8 +131,7 @@ hooks.
 
 - **Hooks stay `protected`.** `mapRow()`, `projectPage()`, `customizeQueryBuilder()`,
   `createDataProvider()`, `createSearchStrategyRegistry()` and `createSearchPredicateBuilder()` keep
-  their 1.x signatures and visibility, and `AbstractDataTable` does not implement
-  `DataTableHooksInterface`: the runtime reaches them through an internal bound object.
+  their 1.x signatures and visibility: the runtime reaches them through an internal bound object.
   `getHttpRequest()`, `getCurrentRequest()`, `getResolvedColumns()` and `createRowMapper()` keep
   working inside these hooks. Outside a call the bundle makes, the first two return `null` and the
   other two throw a `LogicException`.
