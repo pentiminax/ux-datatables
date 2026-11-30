@@ -3,7 +3,7 @@ import { renderLucideIcon } from '../functions/lucideIcons.js'
 import { createPopover, type Popover } from '../functions/popover.js'
 import { runBulkAction } from '../functions/runBulkAction.js'
 import type { DataTableView } from '../types/dataTableView.js'
-import type { StyleFramework } from '../types/styleFramework.js'
+import { BOOTSTRAP_FRAMEWORKS, type StyleFramework } from '../types/styleFramework.js'
 import { confirmAction } from './confirmModal.js'
 import { type SelectionSnapshot, SelectionStore } from './selectionStore.js'
 
@@ -46,8 +46,6 @@ interface IconSource {
     icon?: string
     lucideIcon?: string
 }
-
-const BOOTSTRAP_FRAMEWORKS: StyleFramework[] = ['bs5']
 
 const KEBAB_ICON =
     '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="dt-bulk-trigger__icon">' +

@@ -2,9 +2,9 @@ import { applyFeatureLayout } from '../functions/featureLayout.js';
 import { renderLucideIcon } from '../functions/lucideIcons.js';
 import { createPopover } from '../functions/popover.js';
 import { runBulkAction } from '../functions/runBulkAction.js';
+import { BOOTSTRAP_FRAMEWORKS } from '../types/styleFramework.js';
 import { confirmAction } from './confirmModal.js';
 import { SelectionStore } from './selectionStore.js';
-const BOOTSTRAP_FRAMEWORKS = ['bs5'];
 const KEBAB_ICON = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="dt-bulk-trigger__icon">' +
     '<circle cx="10" cy="4" r="1.6" /><circle cx="10" cy="10" r="1.6" />' +
     '<circle cx="10" cy="16" r="1.6" /></svg>';

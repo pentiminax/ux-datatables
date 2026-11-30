@@ -4,6 +4,8 @@ export type StyleFramework = 'dt' | 'bs5'
 
 export const STYLE_FRAMEWORKS: StyleFramework[] = ['dt', 'bs5']
 
+export const BOOTSTRAP_FRAMEWORKS: StyleFramework[] = ['bs5']
+
 /**
  * Whether a value is a framework key the app declared explicitly (e.g. via the PHP
  * `styleFramework()` option), as opposed to `undefined` or some other payload value.

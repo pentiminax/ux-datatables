@@ -1,5 +1,6 @@
 import { packageLoaders } from '../functions/packageLoaders.js';
 export const STYLE_FRAMEWORKS = ['dt', 'bs5'];
+export const BOOTSTRAP_FRAMEWORKS = ['bs5'];
 export function isStyleFramework(value) {
     return typeof value === 'string' && STYLE_FRAMEWORKS.includes(value);
 }
