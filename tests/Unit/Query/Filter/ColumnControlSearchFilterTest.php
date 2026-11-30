@@ -151,10 +151,10 @@ final class ColumnControlSearchFilterTest extends TestCase
      */
     #[Test]
     #[DataProvider('unbindable_uuid_lists')]
-    public function it_skips_an_unbindable_list_on_a_uuid_column(array $values): void
+    public function it_matches_nothing_for_an_unbindable_list_on_a_uuid_column(array $values): void
     {
         $qb = $this->queryBuilderWithFieldType('id', 'guid');
-        $qb->expects($this->never())->method('andWhere');
+        $qb->expects($this->once())->method('andWhere')->with('1 = 0');
         $qb->expects($this->never())->method('setParameter');
 
         $this->applyList($qb, TextColumn::new('id')->field('id'), $values);
@@ -173,10 +173,10 @@ final class ColumnControlSearchFilterTest extends TestCase
     }
 
     #[Test]
-    public function it_skips_a_uuid_list_on_an_ulid_column(): void
+    public function it_matches_nothing_for_a_uuid_list_on_an_ulid_column(): void
     {
         $qb = $this->queryBuilderWithFieldType('id', 'ulid');
-        $qb->expects($this->never())->method('andWhere');
+        $qb->expects($this->once())->method('andWhere')->with('1 = 0');
         $qb->expects($this->never())->method('setParameter');
 
         $this->applyList($qb, TextColumn::new('id')->field('id'), [self::UUID]);
@@ -266,10 +266,10 @@ final class ColumnControlSearchFilterTest extends TestCase
      */
     #[Test]
     #[DataProvider('unbindable_typed_lists')]
-    public function it_skips_an_unbindable_list_on_a_typed_column(string $field, string $doctrineType, array $values): void
+    public function it_matches_nothing_for_an_unbindable_list_on_a_typed_column(string $field, string $doctrineType, array $values): void
     {
         $qb = $this->queryBuilderWithFieldType($field, $doctrineType);
-        $qb->expects($this->never())->method('andWhere');
+        $qb->expects($this->once())->method('andWhere')->with('1 = 0');
         $qb->expects($this->never())->method('setParameter');
 
         $this->applyList($qb, TextColumn::new($field)->field($field), $values);

@@ -90,7 +90,6 @@ final class AjaxEditFormControllerTest extends TestCase
             $formFactory,
             $renderer,
             $templateResolver,
-            $this->registeredDataTables(),
         );
 
         $response = $this->respond($controller, $this->payload('42'));
@@ -136,7 +135,6 @@ final class AjaxEditFormControllerTest extends TestCase
         FormFactoryInterface $formFactory,
         EditModalRenderer $renderer,
         EditModalTemplateResolver $templateResolver,
-        ?ContainerInterface $dataTables = null,
     ): AjaxEditFormController {
         $authorizationChecker = $this->createStub(AuthorizationCheckerInterface::class);
         $authorizationChecker->method('isGranted')->willReturn(true);
@@ -147,7 +145,7 @@ final class AjaxEditFormControllerTest extends TestCase
                 $renderer,
                 $templateResolver,
                 new NullMercurePublisher(),
-                new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make(), dataTables: $dataTables),
+                new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make()),
                 new MutationFlusher(),
                 new ColumnResolver(new AuthorizationChecker($authorizationChecker)),
             ),
@@ -203,15 +201,6 @@ final class AjaxEditFormControllerTest extends TestCase
         $templateResolver->expects($this->never())->method('resolveColumns');
 
         return [$formFactory, $renderer, $templateResolver];
-    }
-
-    private function registeredDataTables(): ContainerInterface
-    {
-        $dataTables = $this->createMock(ContainerInterface::class);
-        $dataTables->method('has')->with(AjaxEditFormControllerDataTable::class)->willReturn(true);
-        $dataTables->method('get')->with(AjaxEditFormControllerDataTable::class)->willReturn(new AjaxEditFormControllerDataTable());
-
-        return $dataTables;
     }
 
     private function createRegistry(EntityManagerInterface $entityManager): ManagerRegistry

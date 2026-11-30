@@ -12,6 +12,7 @@ use Pentiminax\UX\DataTables\Exception\InvalidBulkSelectionException;
 use Pentiminax\UX\DataTables\Highlight\HighlightConfig;
 use Pentiminax\UX\DataTables\Mercure\MercureTopicResolver;
 use Pentiminax\UX\DataTables\Mercure\MutationUpdatePublisher;
+use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use Pentiminax\UX\DataTables\Model\BulkAction;
 use Pentiminax\UX\DataTables\RowMapper\RowIdField;
 use Pentiminax\UX\DataTables\Runtime\DataSourceCapability;
@@ -90,7 +91,7 @@ final class BulkActionRunner
 
         $this->publish(
             entityClass: $entityClass,
-            dataTableClass: $table->dataTableClass,
+            table: $table->table,
             action: $action,
             processed: $context->processedCount()
         );
@@ -119,7 +120,7 @@ final class BulkActionRunner
         foreach (array_chunk($ids, $action->getChunkSize()) as $chunk) {
             $entities = $repository->findBy([$identifier => $chunk]);
 
-            $context->recordSkipped(\count($chunk) - \count($entities));
+            $context->recordSkipped(max(0, \count($chunk) - \count($entities)));
 
             foreach ($entities as $entity) {
                 if (!$this->isGranted($action, $entity, $context->dataTableClass)) {
@@ -229,13 +230,13 @@ final class BulkActionRunner
         throw new \LogicException(\sprintf('Bulk actions look rows up by the "%s" field that idField() writes as DT_RowId, but it is not a mapped field of "%s". Point BulkActions::idField() at a mapped, unique field.', $field, $entityClass));
     }
 
-    private function publish(string $entityClass, string $dataTableClass, BulkAction $action, int $processed): void
+    private function publish(string $entityClass, AbstractDataTable $table, BulkAction $action, int $processed): void
     {
         if (0 === $processed) {
             return;
         }
 
-        MutationUpdatePublisher::publish($this->publisher, $this->topicResolver, $entityClass, $dataTableClass, [
+        MutationUpdatePublisher::publish($this->publisher, $this->topicResolver, $entityClass, $table, [
             'type'      => 'bulk',
             'action'    => $action->getName(),
             'processed' => $processed,

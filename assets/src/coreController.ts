@@ -25,6 +25,7 @@ import {
     installColumnSummaries,
 } from './functions/columnSummaries.js'
 import { detectTheme } from './functions/detectTheme.js'
+import { hasButtonsInLayout } from './functions/layoutButtons.js'
 import { installFilterBar } from './functions/filters.js'
 import { isHighlightEnabled, type UpdateHighlighter } from './functions/highlightUpdates.js'
 import { isRecord } from './functions/htmlUtils.js'
@@ -116,6 +117,8 @@ export default class extends Controller {
     private highlighter: UpdateHighlighter | null = null
     private framework: StyleFramework = 'dt'
     private popstateHandler: (() => void) | null = null
+    private preparedPayload: DataTableView | null = null
+    private closeFilterPopover: (() => void) | null = null
 
     /**
      * Turbo Drive caches a DOM snapshot before rendering the next page. A mounted DataTable makes
@@ -130,6 +133,10 @@ export default class extends Controller {
      * Turbo replaces the whole body a tick later, so the bare table is never rendered.
      */
     private readonly onTurboBeforeCache = (): void => {
+        if (this.element.closest('[data-turbo-permanent]')) {
+            return
+        }
+
         this.table?.destroy()
         this.table = null
     }
@@ -154,16 +161,18 @@ export default class extends Controller {
             // `connect` stays a build-only event, so downstream code needs this one to bind again.
             if (this.table) {
                 this.dispatchEvent('reconnect', { table: this.table })
-                this.bindPopstate(isUrlStateEnabled(this.viewValue))
-                this.initPolling(this.viewValue)
+                const prepared = this.currentPayload()
+                this.bindPopstate(isUrlStateEnabled(prepared))
+                this.initPolling(prepared)
                 // disconnect() closed the EventSource.
-                await this.startMercure(this.viewValue)
+                await this.startMercure(prepared)
             }
 
             return
         }
 
         const payload = this.viewValue
+        this.preparedPayload = payload
 
         this.dispatchEvent('pre-connect', {
             config: payload,
@@ -216,6 +225,11 @@ export default class extends Controller {
             (name, detail) => this.dispatchEvent(name, detail),
             () => requestParams?.current() ?? {}
         )
+
+        this.closeFilterPopover = () => {
+            filterBar?.closePopover()
+            bulkBar?.closePopover()
+        }
 
         // Tables with none of these keep DataTables' own `ajax.data` handling untouched.
         if (filterBar || bulkBar || apiPlatformAdapter) {
@@ -293,6 +307,9 @@ export default class extends Controller {
         this.highlighter?.destroy()
         this.highlighter = null
 
+        // Open popovers hold document listeners that would keep the old page alive.
+        this.closeFilterPopover?.()
+
         if (this.popstateHandler) {
             window.removeEventListener('popstate', this.popstateHandler)
             this.popstateHandler = null
@@ -311,8 +328,9 @@ export default class extends Controller {
         this.isDataTableInitialized = true
         this.table = new DataTable.Api(this.element) as DataTableWithAjax
         this.dispatchEvent('reconnect', { table: this.table })
-        this.bindPopstate(isUrlStateEnabled(this.viewValue))
-        this.initPolling(this.viewValue)
+        const prepared = this.currentPayload()
+        this.bindPopstate(isUrlStateEnabled(prepared))
+        this.initPolling(prepared)
 
         return true
     }
@@ -430,7 +448,7 @@ export default class extends Controller {
         framework: StyleFramework,
         DataTable: any
     ): Promise<void> {
-        if (this.hasButtonsInLayout(payload)) {
+        if (hasButtonsInLayout(payload.layout)) {
             const { loadButtonsLibrary } = await import('./functions/loadButtonsLibrary.js')
             await loadButtonsLibrary(DataTable, framework, payload.layout)
         }
@@ -506,6 +524,10 @@ export default class extends Controller {
         }
     }
 
+    private currentPayload(): DataTableView {
+        return this.preparedPayload ?? this.viewValue
+    }
+
     private async startMercure(payload: DataTableView): Promise<void> {
         try {
             await this.initMercure(payload)
@@ -563,26 +585,6 @@ export default class extends Controller {
             payload.columns,
             (cells) => this.dispatchEvent('highlight', { cells })
         )
-    }
-
-    private hasButtonsInLayout(payload: DataTableView): boolean {
-        const layout = payload?.layout
-        if (!layout) return false
-
-        return Object.values(layout).some((value) => {
-            if (value === 'buttons') return true
-            if (typeof value === 'object' && value !== null) {
-                if (Array.isArray(value)) {
-                    return value.some(
-                        (v) =>
-                            v === 'buttons' ||
-                            (typeof v === 'object' && v !== null && 'buttons' in v)
-                    )
-                }
-                if ('buttons' in value) return true
-            }
-            return false
-        })
     }
 
     private dispatchEvent(name: string, payload: any) {

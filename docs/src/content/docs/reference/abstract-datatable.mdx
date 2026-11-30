@@ -454,6 +454,11 @@ This avoids runtime errors, but in practice a server-side table should still exp
 interface DataProviderInterface
 {
     public function fetchData(DataTableRequest $request): DataTableResult;
+
+    public function supports(DataSourceFeature $feature): bool;
+
+    /** @return iterable<array<string, mixed>> */
+    public function iterateRows(DataTableRequest $request): iterable;
 }
 ```
 

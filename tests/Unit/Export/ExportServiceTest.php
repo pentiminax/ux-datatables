@@ -232,6 +232,31 @@ final class ExportServiceTest extends TestCase
         (new ExportService(new ExporterRegistry([new RecordingExporter()]), columnResolver: new ColumnResolver(new AuthorizationChecker()), runtime: self::buildRuntime()))->export($table, $request);
     }
 
+    #[Test]
+    public function it_refuses_a_search_builder_criterion_on_a_column_the_user_cannot_see(): void
+    {
+        $inner = $this->createStub(AuthorizationCheckerInterface::class);
+        $inner->method('isGranted')->willReturnCallback(static fn (string $attribute): bool => 'ROLE_HR' !== $attribute);
+        $checker  = new AuthorizationChecker($inner);
+        $provider = $this->createStub(DoctrineDataProvider::class);
+        $provider->method('supports')->willReturn(true);
+
+        $table = new ConfigurableDataTable(
+            [TextColumn::new('email'), TextColumn::new('salary')->permission('ROLE_HR')],
+            configureTable: static fn (DataTable $table): DataTable => $table->buttons([Button::csv(serverSide: true)]),
+            dataProvider: $provider,
+        );
+        $request = $this->exportRequest();
+        $request->request->set('searchBuilder', ['criteria' => [
+            ['origData' => 'salary', 'condition' => '=', 'type' => 'string', 'value' => ['1']],
+        ]]);
+
+        $this->expectException(BadRequestHttpException::class);
+        $this->expectExceptionMessage('SearchBuilder cannot search the column "salary".');
+
+        (new ExportService(new ExporterRegistry([new RecordingExporter()]), new ColumnResolver($checker), self::buildRuntime(checker: $checker)))->export($table, $request);
+    }
+
     /**
      * Select's checkbox column is unshifted with name/data null. flattenFormValues used to
      * omit those keys, and Column::fromArray() TypeError'd before the download started.

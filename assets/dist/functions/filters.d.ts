@@ -49,6 +49,7 @@ export declare class FilterBar {
     private buildHeader;
     private buildFooter;
     private applyFilters;
+    closePopover(): void;
     resetFilters(): void;
     private updateBadge;
     private buildControl;

@@ -1,3 +1,4 @@
+import { isRecord } from './htmlUtils.js';
 import { packageLoaders } from './packageLoaders.js';
 let lucide = null;
 let iconsByKebab = null;
@@ -53,8 +54,5 @@ function pascalToKebab(name) {
         .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
         .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
         .toLowerCase();
-}
-function isRecord(value) {
-    return typeof value === 'object' && value !== null;
 }
 //# sourceMappingURL=lucideIcons.js.map

@@ -76,6 +76,19 @@ final class MercureTableConfigResolverTest extends TestCase
     }
 
     #[Test]
+    public function it_keeps_an_explicit_attribute_config_with_credentials_on_an_inline_table(): void
+    {
+        $config = (new MercureTableConfigResolver(hubUrlResolver: $this->hub(self::HUB_URL)))
+            ->resolve($this->optIns((new DataTable('t'))->data([['id' => 1]]), new AsDataTable(entityClass: \stdClass::class, mercure: [
+                'topics'          => ['/books/{id}'],
+                'withCredentials' => true,
+            ])));
+
+        $this->assertSame(['/books/{id}'], $config?->topics);
+        $this->assertTrue($config->withCredentials);
+    }
+
+    #[Test]
     public function it_keeps_an_explicit_with_credentials_false_over_the_private_metadata(): void
     {
         $metadata = $this->createMock(ApiResourceMercureMetadataResolver::class);
