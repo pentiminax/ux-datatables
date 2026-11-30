@@ -744,6 +744,45 @@ final class MyPublisher implements MercurePublisherInterface
 }
 ```
 
+### `DoctrineDataProvider` is final
+
+`DoctrineDataProvider` can no longer be extended. Keep constructing it in `createDataProvider()`.
+Replace a subclass with the table hooks (`customizeQueryBuilder()`, `projectPage()`, `mapRow()`),
+the constructor arguments, or a wrapper that implements `DataProviderInterface` (and
+`IdentifierDataProviderInterface` for bulk actions and row actions) and delegates.
+
+```php
+// Before (1.x)
+final class TenantProvider extends DoctrineDataProvider
+{
+    public function fetchData(DataTableRequest $request): DataTableResult
+    {
+        return parent::fetchData($request);
+    }
+}
+
+// After (2.0)
+final class TenantProvider implements DataProviderInterface
+{
+    public function __construct(private readonly DoctrineDataProvider $inner) {}
+
+    public function fetchData(DataTableRequest $request): DataTableResult
+    {
+        return $this->inner->fetchData($request);
+    }
+
+    public function supports(DataSourceFeature $feature): bool
+    {
+        return $this->inner->supports($feature);
+    }
+
+    public function iterateRows(DataTableRequest $request): iterable
+    {
+        return $this->inner->iterateRows($request);
+    }
+}
+```
+
 ## Upgrading to 1.8.0
 
 Everything in this release is backward compatible. It adds a third argument to `render_datatable()`
