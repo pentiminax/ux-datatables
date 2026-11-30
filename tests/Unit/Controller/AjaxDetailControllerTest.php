@@ -7,7 +7,6 @@ namespace Pentiminax\UX\DataTables\Tests\Unit\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use Pentiminax\UX\DataTables\Ajax\AjaxActionResult;
 use Pentiminax\UX\DataTables\Ajax\AjaxDataTableRegistry;
 use Pentiminax\UX\DataTables\Ajax\AjaxDataTableTokenManager;
 use Pentiminax\UX\DataTables\Ajax\DetailRowService;
@@ -72,7 +71,7 @@ final class AjaxDetailControllerTest extends TestCase
         }
 
         $this->assertSame(403, $response->getStatusCode());
-        $this->assertSame(AjaxActionResult::forbidden()->toJsonResponse()->getContent(), $response->getContent());
+        $this->assertSame('{"success":false,"message":"You are not allowed to perform this action."}', $response->getContent());
     }
 
     private function controller(ManagerRegistry $registry, bool $granted): AjaxDetailController

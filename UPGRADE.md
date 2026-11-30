@@ -668,6 +668,8 @@ Everything below was deprecated in 1.x and is removed. Each line names its repla
   authorized the row. Do not call the services from application code.
 - The `$filters` argument of `ArrayDataProvider` and the `$name` argument of
   `FilterTypeMapper::mapType()`.
+- `AjaxActionResult::notFound()` and `forbidden()`, and `DataTableOptions::remove()`: nothing in the
+  bundle calls them. Build the response or `set()` the option yourself.
 - `FeatureAwareDataProviderInterface`: implement `supports()` on `DataProviderInterface`.
 - `StreamingDataProviderInterface`: implement `iterateRows()` on `DataProviderInterface`.
 - `ScopedIdentifierProviderInterface` and `IdentifierCollectingDataProviderInterface`: implement

@@ -382,7 +382,8 @@ call to a removed method.
     `DetailRowService::handleView()` and `EditFormService::handleView()` / `handleSubmit()`: the
     bundle's Ajax controllers are the supported entry points, and the services now take an
     `AuthorizedRow` through `deleteRow()`, `toggleRow()`, `render()`, `renderForm()` and
-    `submitForm()`.
+    `submitForm()`. Also delete calls to `AjaxActionResult::notFound()`, `AjaxActionResult::forbidden()`
+    and `DataTableOptions::remove()`: build the response yourself, or `set()` the option.
 17. Remove the fourth positional argument (`Filters`) of `new ArrayDataProvider(...)`, and the second
     argument of `FilterTypeMapper::mapType()`. If an intent factory was passed fifth, pass it fourth
     or as `intentFactory:`.

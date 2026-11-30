@@ -103,10 +103,5 @@ final class DataTableOptionsTest extends TestCase
         $this->assertTrue($options->has('foo'));
         $this->assertSame('bar', $options->get('foo'));
         $this->assertSame('bar', $options->getOptions()['foo']);
-
-        $options->remove('foo');
-
-        $this->assertFalse($options->has('foo'));
-        $this->assertNull($options->get('foo'));
     }
 }
