@@ -6,4 +6,3 @@ export async function deleteEntity({ dataTable, id, csrfToken, query, url, }) {
         body: JSON.stringify({ dataTable, id, query }),
     });
 }
-//# sourceMappingURL=deleteEntity.js.map

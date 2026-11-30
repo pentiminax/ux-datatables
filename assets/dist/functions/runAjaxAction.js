@@ -37,4 +37,3 @@ function unlockButton(button) {
         button.disabled = false;
     }
 }
-//# sourceMappingURL=runAjaxAction.js.map

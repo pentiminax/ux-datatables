@@ -12,4 +12,3 @@ export class ModalAdapterRegistry {
     }
 }
 export const modalAdapters = new ModalAdapterRegistry().register('dt', () => new DialogModalAdapter());
-//# sourceMappingURL=ModalAdapterRegistry.js.map

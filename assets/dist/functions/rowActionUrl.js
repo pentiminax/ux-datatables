@@ -5,4 +5,3 @@ export function rowActionUrl(payload, name) {
     }
     return url;
 }
-//# sourceMappingURL=rowActionUrl.js.map

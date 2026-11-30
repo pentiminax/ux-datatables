@@ -9,4 +9,3 @@ export { packageLoaders } from './functions/packageLoaders.js';
 export { DialogModalAdapter } from './modal/DialogModalAdapter.js';
 export { ModalAdapterRegistry, modalAdapters } from './modal/ModalAdapterRegistry.js';
 export { createModalRoot, extractFormData } from './modal/modalUtils.js';
-//# sourceMappingURL=core.js.map

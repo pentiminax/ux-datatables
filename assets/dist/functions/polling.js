@@ -58,4 +58,3 @@ export function ensurePolling(current, { table, payload, element, mercureEnabled
     }
     return startPolling(table, payload.pollInterval, element.closest('.dt-container') ?? element);
 }
-//# sourceMappingURL=polling.js.map

@@ -31,4 +31,3 @@ export const textColumnRenderer = {
         };
     },
 };
-//# sourceMappingURL=textColumnRenderer.js.map

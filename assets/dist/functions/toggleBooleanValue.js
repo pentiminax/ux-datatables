@@ -14,4 +14,3 @@ export async function toggleBooleanValue({ id, rowId, field, newValue, url, meth
         body: JSON.stringify(body),
     });
 }
-//# sourceMappingURL=toggleBooleanValue.js.map

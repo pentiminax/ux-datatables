@@ -50,4 +50,3 @@ export function applyCustomButtonActions(payload) {
         record[position] = resolveLayoutValue(record[position]);
     }
 }
-//# sourceMappingURL=applyCustomButtonActions.js.map

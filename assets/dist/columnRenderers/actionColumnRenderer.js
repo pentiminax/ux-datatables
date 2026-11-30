@@ -213,4 +213,3 @@ function serializeHtmlAttributes(htmlAttributes, reservedAttributes) {
         return [`${name}="${escapeHtml(String(value))}"`];
     });
 }
-//# sourceMappingURL=actionColumnRenderer.js.map

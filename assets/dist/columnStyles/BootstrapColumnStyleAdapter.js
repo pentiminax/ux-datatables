@@ -25,4 +25,3 @@ export class BootstrapColumnStyleAdapter {
             `</div>`);
     }
 }
-//# sourceMappingURL=BootstrapColumnStyleAdapter.js.map

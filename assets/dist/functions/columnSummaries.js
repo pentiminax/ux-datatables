@@ -119,4 +119,3 @@ export function installColumnSummaries(table, payload) {
     table.on('draw.dt', update);
     update();
 }
-//# sourceMappingURL=columnSummaries.js.map

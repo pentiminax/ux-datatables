@@ -32,4 +32,3 @@ export async function loadButtonsLibrary(DataTable, framework, layout) {
         DataTable.Buttons.pdfMake(defaultExport(pdfMake));
     }
 }
-//# sourceMappingURL=loadButtonsLibrary.js.map

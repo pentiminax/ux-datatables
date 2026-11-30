@@ -47,4 +47,3 @@ export const emailColumnRenderer = {
         };
     },
 };
-//# sourceMappingURL=emailColumnRenderer.js.map

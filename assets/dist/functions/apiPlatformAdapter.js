@@ -292,4 +292,3 @@ export class ApiPlatformAdapter {
         return 0;
     }
 }
-//# sourceMappingURL=apiPlatformAdapter.js.map

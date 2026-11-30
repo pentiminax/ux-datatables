@@ -17,4 +17,3 @@ function isIndexedEntry(entry) {
         typeof entry === 'object' &&
         typeof entry.idx === 'number');
 }
-//# sourceMappingURL=shiftOrderForSelectColumn.js.map

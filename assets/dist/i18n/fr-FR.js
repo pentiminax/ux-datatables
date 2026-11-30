@@ -312,4 +312,3 @@ export default {
     thousands: ' ',
     zeroRecords: 'Aucune entrée correspondante trouvée',
 };
-//# sourceMappingURL=fr-FR.js.map

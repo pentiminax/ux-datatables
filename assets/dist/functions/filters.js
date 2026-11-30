@@ -521,4 +521,3 @@ export function installFilterBar(payload, DataTable, framework) {
     }
     return filterBar;
 }
-//# sourceMappingURL=filters.js.map

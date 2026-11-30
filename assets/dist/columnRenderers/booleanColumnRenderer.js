@@ -43,4 +43,3 @@ export function createBooleanColumnRenderer(toggleUrl, mutationsEnabled = true, 
         },
     };
 }
-//# sourceMappingURL=booleanColumnRenderer.js.map

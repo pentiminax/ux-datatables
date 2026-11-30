@@ -6,4 +6,3 @@ export function submitEditForm(payload) {
         success: false,
     });
 }
-//# sourceMappingURL=submitEditForm.js.map

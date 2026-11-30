@@ -5,4 +5,3 @@ export function fetchEditForm({ url, ...payload }) {
         html: '',
     });
 }
-//# sourceMappingURL=fetchEditForm.js.map

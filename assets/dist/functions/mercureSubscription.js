@@ -61,4 +61,3 @@ export function createMercureSubscription(config, onMessage) {
     };
     return eventSource;
 }
-//# sourceMappingURL=mercureSubscription.js.map

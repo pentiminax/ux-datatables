@@ -4,4 +4,3 @@ export function detectTheme() {
         .trim();
     return value === 'tailwind' ? 'tailwind' : null;
 }
-//# sourceMappingURL=detectTheme.js.map

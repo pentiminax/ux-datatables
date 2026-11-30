@@ -55,4 +55,3 @@ function pascalToKebab(name) {
         .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
         .toLowerCase();
 }
-//# sourceMappingURL=lucideIcons.js.map

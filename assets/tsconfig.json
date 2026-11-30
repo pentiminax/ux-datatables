@@ -10,7 +10,7 @@
     "noUnusedLocals": true,
     "noEmit": false,
     "declaration": true,
-    "sourceMap": true,
+    "sourceMap": false,
     "removeComments": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,

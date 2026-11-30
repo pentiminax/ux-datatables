@@ -8,4 +8,3 @@ export function createMutationHeaders(csrfToken) {
     }
     return headers;
 }
-//# sourceMappingURL=createMutationHeaders.js.map

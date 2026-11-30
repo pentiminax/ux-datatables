@@ -392,4 +392,3 @@ default_1.values = {
     view: Object,
 };
 export default default_1;
-//# sourceMappingURL=coreController.js.map

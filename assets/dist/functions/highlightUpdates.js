@@ -106,4 +106,3 @@ function valuesDiffer(before, after) {
     }
     return JSON.stringify(before) !== JSON.stringify(after);
 }
-//# sourceMappingURL=highlightUpdates.js.map

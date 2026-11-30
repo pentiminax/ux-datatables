@@ -24,4 +24,3 @@ export function bindRecordClick(table) {
         window.location.assign(url);
     });
 }
-//# sourceMappingURL=recordUrl.js.map

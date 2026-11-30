@@ -37,4 +37,3 @@ async function readPayload(response) {
         return {};
     }
 }
-//# sourceMappingURL=runBulkAction.js.map

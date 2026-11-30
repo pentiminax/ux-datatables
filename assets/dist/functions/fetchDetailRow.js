@@ -5,4 +5,3 @@ export function fetchDetailRow({ url, ...payload }) {
         html: '',
     });
 }
-//# sourceMappingURL=fetchDetailRow.js.map

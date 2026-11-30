@@ -18,4 +18,3 @@ export function bindRowFeatures(payload, element, getTable, filterBar) {
         });
     }
 }
-//# sourceMappingURL=rowFeatures.js.map

@@ -44,4 +44,3 @@ function replaceMarker(layout, feature, entry) {
     }
     return replaced;
 }
-//# sourceMappingURL=featureLayout.js.map
