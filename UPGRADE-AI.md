@@ -286,13 +286,18 @@ call to a removed method.
    detect them. The command migrates the files the 1.5 and 1.6 installer wrote in place, never
    overwrites a file you edited when non-interactive (it prints a warning naming the files it kept
    and exits with a failure status: review them; for `bs5`, add `import './datatables_bootstrap_modal.js'` to a kept `datatables.js` and pass `'bs5'` as the third argument of its `dataTables` and extension `register()` calls, or pass `--style` when it reports an ambiguous kit),
-   runs `importmap:require` under AssetMapper, and prints an `npm install` line under a bundler:
-   run that line.
+   runs `importmap:require` itself under AssetMapper (nothing more to run), and with a bundler
+   prints an `npm install` line: run that line.
 2. Remove `package_loading` from `config/packages/*.yaml` (the command does it for the file it
    edits). `builtin` fails; `registered` is deprecated and ignored.
 3. In `assets/controllers.json`, `datatable` must be enabled (the command does it; it leaves
    `datatable_core`, now a deprecated alias, as it is). Replace `pentiminax--ux-datatables--datatable-core` with
-   `pentiminax--ux-datatables--datatable` in code that looks up the controller by identifier.
+   `pentiminax--ux-datatables--datatable` wherever something looks up the controller by identifier:
+   application code, test selectors and CSS or JS selectors such as
+   `[data-controller~="pentiminax--ux-datatables--datatable-core"]`. Grep `datatable-core` and
+   `CORE_VIEW_ATTRIBUTE` across `src/`, `templates/`, `assets/` and `tests/`. Once nothing refers
+   to that identifier, set `"datatable_core": { "enabled": false }` in `assets/controllers.json`
+   (the alias stays available until 3.0).
 4. Replace imports of `@pentiminax/ux-datatables/dist/controller.js`, `dist/index.js` or
    `BootstrapModalAdapter` with `@pentiminax/ux-datatables/dist/core.js`; the Bootstrap adapter is
    the copied `assets/datatables_bootstrap_modal.js`.
@@ -431,8 +436,9 @@ call to a removed method.
     new ColumnResolver(new AuthorizationChecker($security), $reader); // after
     ```
 
-21. Fix the configuration that logged a deprecation in 1.x, it now throws: put
-    `data_tables.options.pageLength` in `data_tables.options.lengthMenu`, use only `ButtonType`
+21. Fix the configuration that logged a deprecation in 1.x, it now throws: it
+    throws only when `data_tables.options.pageLength` is not one of the `data_tables.options.lengthMenu`
+    values (add it to the menu or pick a menu value; if it is already one, keep it unchanged), use only `ButtonType`
     cases for `data_tables.extensions.buttons` and only `SelectStyle` cases for
     `data_tables.extensions.select.style` (`InvalidConfigurationException`), and call
     `searchBuilder()` or `addExtension(new SearchBuilderExtension())` on every table whose layout
