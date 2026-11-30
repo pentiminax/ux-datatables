@@ -1,18 +1,5 @@
+import { isUrlStateEnabled } from './featurePredicates.js';
 import { isRecord } from './htmlUtils.js';
-export function isUrlStateEnabled(payload) {
-    const cfg = payload?.urlState;
-    if (!cfg || typeof cfg !== 'object')
-        return null;
-    if (!cfg.search && !cfg.order && !cfg.page && !cfg.pageLength)
-        return null;
-    return {
-        search: !!cfg.search,
-        order: !!cfg.order,
-        page: !!cfg.page,
-        pageLength: !!cfg.pageLength,
-        prefix: typeof cfg.prefix === 'string' ? cfg.prefix : '',
-    };
-}
 function paramName(cfg, key) {
     return cfg.prefix ? `${cfg.prefix}[${key}]` : key;
 }
@@ -150,3 +137,4 @@ export function writeUrlState(cfg, table) {
     const url = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     window.history.replaceState(null, '', url + window.location.hash);
 }
+export { isUrlStateEnabled };

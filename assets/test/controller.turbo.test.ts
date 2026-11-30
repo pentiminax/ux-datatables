@@ -21,6 +21,8 @@ import DatatableController from '../src/coreController.js'
 import { deleteEntity, toggleBooleanValue } from '../src/functions/rowRequests.js'
 
 type MockInstance = {
+    payload: Record<string, any>
+    draw: ReturnType<typeof vi.fn>
     destroy: ReturnType<typeof vi.fn>
     on: ReturnType<typeof vi.fn>
 }
@@ -107,7 +109,7 @@ describe('datatable controller Turbo lifecycle', () => {
         const controller = await getController(application, table)
 
         loadResolvers[0](MockDataTable)
-        await flushMicrotasks()
+        await flushTasks()
 
         controller.disconnect()
 
@@ -179,7 +181,7 @@ describe('datatable controller Turbo lifecycle', () => {
         addListener.mockRestore()
     })
 
-    it('rebinds popstate when a reattach adopts the table while Mercure is still loading', async () => {
+    it('rebinds popstate when a re-entered connect adopts the table after disconnect()', async () => {
         const addListener = vi.spyOn(window, 'addEventListener')
         const popstateBinds = () =>
             addListener.mock.calls.filter(([type]) => type === 'popstate').length
@@ -188,19 +190,73 @@ describe('datatable controller Turbo lifecycle', () => {
             urlState: { search: true },
             mercure: { hubUrl: 'https://hub.example/.well-known/mercure', topics: ['/users'] },
         })
-        await getController(application, table)
-
-        loadResolvers[0](MockDataTable)
-        await flushMicrotasks()
-        expect(popstateBinds()).toBe(1)
+        const controller = await getController(application, table)
 
         await detach(table)
         await attach(table)
-        loadResolvers[1]?.(MockDataTable)
+        expect(loadResolvers).toHaveLength(2)
+
+        loadResolvers[0](MockDataTable)
+        await settle()
+        expect(popstateBinds()).toBe(1)
+
+        controller.disconnect()
+        loadResolvers[1](MockDataTable)
         await settle()
 
         expect(popstateBinds()).toBe(2)
         addListener.mockRestore()
+    })
+
+    it('keeps pre-init feature modules when a losing connect finishes loading late', async () => {
+        const table = mountTable({ ajax: { url: '/datatables/ajax' } })
+        table.addEventListener('datatables:pre-init', (event) => {
+            ;(event as CustomEvent).detail.config.urlState = { search: true }
+        })
+        await getController(application, table)
+        await detach(table)
+        await attach(table)
+
+        loadResolvers[0](MockDataTable)
+        await settle()
+        loadResolvers[1](MockDataTable)
+        await settle()
+
+        window.dispatchEvent(new PopStateEvent('popstate'))
+
+        expect(instances).toHaveLength(1)
+        expect(instances[0].draw).toHaveBeenCalledTimes(1)
+    })
+
+    it('skips the API Platform transport when a pre-init listener switches it off', async () => {
+        const table = mountTable({ ajax: { url: '/api/users' }, apiPlatform: true })
+        table.addEventListener('datatables:pre-init', (event) => {
+            ;(event as CustomEvent).detail.config.apiPlatformServerSide = true
+        })
+        await getController(application, table)
+
+        loadResolvers[0](MockDataTable)
+        await settle()
+
+        expect(instances[0].payload.ajax.dataFilter).toBeUndefined()
+    })
+
+    it('skips the summary footer when a pre-init listener removes the summaries', async () => {
+        const table = mountTable({
+            ajax: { url: '/datatables/ajax' },
+            columns: [{ data: 'price', title: 'Price', summaries: [{ type: 'sum' }] }],
+        })
+        table.addEventListener('datatables:pre-init', (event) => {
+            for (const column of (event as CustomEvent).detail.config.columns) {
+                delete column.summaries
+            }
+        })
+        await getController(application, table)
+
+        loadResolvers[0](MockDataTable)
+        await settle()
+
+        expect(table.querySelector('tfoot')).toBeNull()
     })
 
     it('does not duplicate mutation handlers after a reconnect', async () => {
@@ -212,7 +268,7 @@ describe('datatable controller Turbo lifecycle', () => {
         await getController(application, table)
 
         loadResolvers[0](MockDataTable)
-        await flushMicrotasks()
+        await flushTasks()
 
         await detach(table)
         await attach(table)
@@ -226,7 +282,7 @@ describe('datatable controller Turbo lifecycle', () => {
         deleteButton.setAttribute('data-id', '42')
         table.appendChild(deleteButton)
         deleteButton.click()
-        await flushMicrotasks()
+        await flushTasks()
 
         expect(deleteEntity).toHaveBeenCalledTimes(1)
 
@@ -238,7 +294,7 @@ describe('datatable controller Turbo lifecycle', () => {
         toggle.checked = true
         table.appendChild(toggle)
         toggle.dispatchEvent(new Event('change', { bubbles: true }))
-        await flushMicrotasks()
+        await flushTasks()
 
         expect(toggleBooleanValue).toHaveBeenCalledTimes(1)
     })
@@ -248,7 +304,7 @@ describe('datatable controller Turbo lifecycle', () => {
         await getController(application, table)
 
         loadResolvers[0](MockDataTable)
-        await flushMicrotasks()
+        await flushTasks()
 
         document.dispatchEvent(new Event('turbo:before-cache'))
 
@@ -260,14 +316,14 @@ describe('datatable controller Turbo lifecycle', () => {
         await getController(application, table)
 
         loadResolvers[0](MockDataTable)
-        await flushMicrotasks()
+        await flushTasks()
 
         // A reparent is what DataTables' own DOM work does; Stimulus reports it as
         // disconnect + reconnect, which must not leave the listener unregistered.
         const host = document.createElement('div')
         document.body.appendChild(host)
         host.appendChild(table)
-        await flushMicrotasks()
+        await flushTasks()
 
         document.dispatchEvent(new Event('turbo:before-cache'))
 
@@ -279,7 +335,7 @@ describe('datatable controller Turbo lifecycle', () => {
         await getController(application, table)
 
         loadResolvers[0](MockDataTable)
-        await flushMicrotasks()
+        await flushTasks()
 
         await detach(table)
 
@@ -293,7 +349,7 @@ describe('datatable controller Turbo lifecycle', () => {
         await getController(application, table)
 
         loadResolvers[0](MockDataTable)
-        await flushMicrotasks()
+        await flushTasks()
 
         expect(instances[0].destroy).not.toHaveBeenCalled()
         expect(MockDataTable.isDataTable(table)).toBe(true)
@@ -309,7 +365,7 @@ describe('datatable controller Turbo snapshot cleanup', () => {
         const initialized = new WeakSet<Element>()
         const built = new WeakMap<Element, MockInstance>()
 
-        function MockDataTable(this: void, element: Element, _payload: unknown) {
+        function MockDataTable(this: void, element: Element, payload: Record<string, any>) {
             initCount++
             initialized.add(element)
 
@@ -319,6 +375,7 @@ describe('datatable controller Turbo snapshot cleanup', () => {
             container.appendChild(element)
 
             const instance: MockInstance = {
+                payload,
                 destroy: vi.fn(() => {
                     initialized.delete(element)
                     container.parentNode?.insertBefore(element, container)
@@ -396,13 +453,15 @@ describe('datatable controller Turbo snapshot cleanup', () => {
 function createMockDataTable(initialized: WeakSet<Element>, instances: MockInstance[]) {
     const built = new WeakMap<Element, MockInstance>()
 
-    function MockDataTable(this: void, element: Element, _payload: unknown) {
+    function MockDataTable(this: void, element: Element, payload: Record<string, any>) {
         initialized.add(element)
         const instance: MockInstance = {
+            payload,
             destroy: vi.fn(() => {
                 initialized.delete(element)
             }),
             on: vi.fn(),
+            draw: vi.fn(),
         }
         instances.push(instance)
         built.set(element, instance)
@@ -440,7 +499,7 @@ async function getController(
     application: Application,
     table: HTMLTableElement
 ): Promise<InstanceType<typeof DatatableController>> {
-    await flushMicrotasks()
+    await flushTasks()
 
     const controller = application.getControllerForElementAndIdentifier(table, 'datatable')
     if (!controller) {
@@ -458,18 +517,16 @@ function collectEvents(element: Element, type: string): CustomEvent[] {
 
 async function detach(table: HTMLTableElement): Promise<void> {
     table.remove()
-    await flushMicrotasks()
+    await flushTasks()
 }
 
 async function attach(table: HTMLTableElement): Promise<void> {
     document.body.appendChild(table)
-    await flushMicrotasks()
+    await flushTasks()
 }
 
-async function flushMicrotasks(): Promise<void> {
-    await Promise.resolve()
-    await Promise.resolve()
-    await Promise.resolve()
+async function flushTasks(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
 async function settle(): Promise<void> {

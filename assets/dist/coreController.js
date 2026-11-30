@@ -1,5 +1,4 @@
 import { Controller } from '@hotwired/stimulus';
-import { installBulkActionBar } from './bulk/BulkActionBar.js';
 import { createActionColumnRenderer } from './columnRenderers/actionColumnRenderer.js';
 import { createBooleanColumnRenderer } from './columnRenderers/booleanColumnRenderer.js';
 import { createChoiceColumnRenderer } from './columnRenderers/choiceColumnRenderer.js';
@@ -12,27 +11,21 @@ import { textColumnRenderer } from './columnRenderers/textColumnRenderer.js';
 import { isFormatted } from './columnRenderers/types.js';
 import { urlColumnRenderer } from './columnRenderers/urlColumnRenderer.js';
 import { resolveColumnStyleAdapter } from './columnStyles/resolveColumnStyleAdapter.js';
-import { ApiPlatformAdapter, isApiPlatformAdapterEnabled, resolveColumnDataKey, } from './functions/apiPlatformAdapter.js';
-import { applyCustomButtonActions } from './functions/applyCustomButtonActions.js';
 import { normalizeDisabledColumnControls } from './functions/columnControl.js';
-import { ensureSummaryFooter, hasSummaries, installColumnSummaries, } from './functions/columnSummaries.js';
 import { detectTheme } from './functions/detectTheme.js';
-import { hasButtonsInLayout } from './functions/layoutButtons.js';
-import { installFilterBar } from './functions/filters.js';
-import { isHighlightEnabled } from './functions/highlightUpdates.js';
+import { loadFeatures } from './functions/featureLoader.js';
+import { hasSummaries, isApiPlatformAdapterEnabled, isHighlightEnabled, isUrlStateEnabled, resolveColumnDataKey, } from './functions/featurePredicates.js';
+import { registerBulkActionsFeature, registerFilterFeature, } from './functions/featureRegistration.js';
 import { isRecord } from './functions/htmlUtils.js';
 import { isDataTableClone } from './functions/isDataTableClone.js';
+import { hasButtonsInLayout } from './functions/layoutButtons.js';
 import { loadDataTableLibrary } from './functions/loadDataTableLibrary.js';
 import { hasLucideIcons, hasLucideIconsInActions, loadLucideIcons, } from './functions/lucideIcons.js';
 import { packageLoaders } from './functions/packageLoaders.js';
-import { ensurePolling } from './functions/polling.js';
-import { installRequestParams } from './functions/requestParams.js';
 import { restrictSearchBuilder } from './functions/restrictSearchBuilder.js';
 import { applyTableLanguage, bindRowFeatures } from './functions/rowFeatures.js';
-import { applyServerExportUrls } from './functions/serverExport.js';
 import { shiftOrderForSelectColumn } from './functions/shiftOrderForSelectColumn.js';
 import { applyThemeSearchPlaceholder } from './functions/themeSearchField.js';
-import { applyUrlStateToPayload, isUrlStateEnabled, readUrlState, writeUrlState, } from './functions/urlState.js';
 import { installRowActions } from './rowActions/RowActions.js';
 import { isStyleFramework, registeredStyleFramework, } from './types/styleFramework.js';
 const EXTENSION_MAP = {
@@ -75,6 +68,7 @@ export default class extends Controller {
     popstateHandler = null;
     preparedPayload = null;
     closeFilterPopover = null;
+    features = {};
     onTurboBeforeCache = () => {
         if (this.element.closest('[data-turbo-permanent]')) {
             return;
@@ -109,16 +103,22 @@ export default class extends Controller {
             ? payload.styleFramework
             : registeredStyleFramework();
         this.framework = framework;
-        const DataTable = await loadDataTableLibrary(framework);
+        const [DataTable, features] = await Promise.all([
+            loadDataTableLibrary(framework),
+            loadFeatures(payload),
+        ]);
+        this.mergeFeatures(features);
         if (this.adoptLiveTable(DataTable)) {
             return;
         }
         this.resetRestoredMarkup();
         await this.loadExtensions(payload, framework, DataTable);
         this.dispatchEvent('pre-init', { config: payload, DataTable });
+        this.mergeFeatures(await loadFeatures(payload, this.features));
+        const { apiPlatform, bulkActions, filters, requestParams: requestParamsModule, } = this.features;
         let apiPlatformAdapter = null;
-        if (this.isApiPlatformEnabled(payload)) {
-            apiPlatformAdapter = new ApiPlatformAdapter(payload.columns);
+        if (apiPlatform && isApiPlatformAdapterEnabled(payload)) {
+            apiPlatformAdapter = new apiPlatform.ApiPlatformAdapter(payload.columns);
             apiPlatformAdapter.configure(payload);
         }
         this.configureColumns(payload);
@@ -127,19 +127,22 @@ export default class extends Controller {
             typeof payload.emptyState?.icon === 'string') {
             await loadLucideIcons();
         }
-        const urlStateCfg = isUrlStateEnabled(payload);
-        if (urlStateCfg) {
-            applyUrlStateToPayload(payload, readUrlState(urlStateCfg));
+        const { urlState, summaries } = this.features;
+        const urlStateCfg = urlState ? isUrlStateEnabled(payload) : null;
+        if (urlState && urlStateCfg) {
+            urlState.applyUrlStateToPayload(payload, urlState.readUrlState(urlStateCfg));
         }
+        registerFilterFeature(DataTable);
+        registerBulkActionsFeature(DataTable);
         let requestParams = null;
-        const filterBar = installFilterBar(payload, DataTable, framework);
-        const bulkBar = installBulkActionBar(payload, DataTable, framework, (name, detail) => this.dispatchEvent(name, detail), () => requestParams?.current() ?? {});
+        const filterBar = filters?.installFilterBar(payload, DataTable, framework) ?? null;
+        const bulkBar = bulkActions?.installBulkActionBar(payload, DataTable, framework, (name, detail) => this.dispatchEvent(name, detail), () => requestParams?.current() ?? {}) ?? null;
         this.closeFilterPopover = () => {
             filterBar?.closePopover();
             bulkBar?.closePopover();
         };
-        if (filterBar || bulkBar || apiPlatformAdapter) {
-            requestParams = installRequestParams(payload, {
+        if (requestParamsModule && (filterBar || bulkBar || apiPlatformAdapter)) {
+            requestParams = requestParamsModule.installRequestParams(payload, {
                 filters: filterBar ? () => filterBar.collectValues() : undefined,
                 transport: apiPlatformAdapter
                     ? (params) => apiPlatformAdapter.toRequestParams(params)
@@ -147,23 +150,25 @@ export default class extends Controller {
             });
         }
         await applyTableLanguage(payload);
-        applyServerExportUrls(payload, requestParams ? () => requestParams.current() : undefined);
-        applyCustomButtonActions(payload);
+        this.features.serverExport?.applyServerExportUrls(payload, requestParams ? () => requestParams.current() : undefined);
+        this.features.customButtonActions?.applyCustomButtonActions(payload);
         if (this.adoptLiveTable(DataTable)) {
             return;
         }
-        const showSummaries = hasSummaries(payload) && ensureSummaryFooter(this.element, payload);
+        const showSummaries = summaries && hasSummaries(payload)
+            ? summaries.ensureSummaryFooter(this.element, payload)
+            : false;
         this.table = new DataTable(this.element, payload);
         const themedContainer = this.element.closest('.dt-container');
         if (themedContainer && detectTheme() !== null) {
             applyThemeSearchPlaceholder(themedContainer);
         }
         if (showSummaries) {
-            installColumnSummaries(this.table, payload);
+            summaries?.installColumnSummaries(this.table, payload);
         }
         this.dispatchEvent('connect', { table: this.table });
-        if (urlStateCfg && this.table) {
-            this.table.on('draw.dt', () => writeUrlState(urlStateCfg, this.table));
+        if (urlState && urlStateCfg && this.table) {
+            this.table.on('draw.dt', () => urlState.writeUrlState(urlStateCfg, this.table));
             this.bindPopstate(urlStateCfg);
         }
         bindImagePlaceholder(this.element);
@@ -204,6 +209,9 @@ export default class extends Controller {
         this.initPolling(prepared);
         return true;
     }
+    mergeFeatures(loaded) {
+        this.features = { ...loaded, ...this.features };
+    }
     bindPopstate(cfg) {
         if (!cfg || this.popstateHandler || !this.element.isConnected) {
             return;
@@ -212,9 +220,10 @@ export default class extends Controller {
         window.addEventListener('popstate', this.popstateHandler);
     }
     applyUrlStateToTable(cfg) {
-        if (!this.table)
+        const urlState = this.features.urlState;
+        if (!this.table || !urlState)
             return;
-        const snap = readUrlState(cfg);
+        const snap = urlState.readUrlState(cfg);
         if (snap.search !== undefined)
             this.table.search(snap.search);
         if (snap.order !== undefined)
@@ -348,12 +357,13 @@ export default class extends Controller {
         });
     }
     initPolling(payload) {
-        this.stopPolling = ensurePolling(this.stopPolling, {
-            table: this.table,
-            payload,
-            element: this.element,
-            mercureEnabled: this.isMercureEnabled(payload),
-        });
+        this.stopPolling =
+            this.features.polling?.ensurePolling(this.stopPolling, {
+                table: this.table,
+                payload,
+                element: this.element,
+                mercureEnabled: this.isMercureEnabled(payload),
+            }) ?? this.stopPolling;
     }
     async initHighlighter(payload) {
         if (!this.table || !isHighlightEnabled(payload)) {

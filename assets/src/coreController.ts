@@ -1,5 +1,4 @@
 import { Controller } from '@hotwired/stimulus'
-import { installBulkActionBar } from './bulk/BulkActionBar.js'
 import { createActionColumnRenderer } from './columnRenderers/actionColumnRenderer.js'
 import { createBooleanColumnRenderer } from './columnRenderers/booleanColumnRenderer.js'
 import { createChoiceColumnRenderer } from './columnRenderers/choiceColumnRenderer.js'
@@ -12,24 +11,25 @@ import { textColumnRenderer } from './columnRenderers/textColumnRenderer.js'
 import { type ColumnRenderer, isFormatted } from './columnRenderers/types.js'
 import { urlColumnRenderer } from './columnRenderers/urlColumnRenderer.js'
 import { resolveColumnStyleAdapter } from './columnStyles/resolveColumnStyleAdapter.js'
-import {
-    ApiPlatformAdapter,
-    isApiPlatformAdapterEnabled,
-    resolveColumnDataKey,
-} from './functions/apiPlatformAdapter.js'
-import { applyCustomButtonActions } from './functions/applyCustomButtonActions.js'
+import type { ApiPlatformAdapter } from './functions/apiPlatformAdapter.js'
 import { normalizeDisabledColumnControls } from './functions/columnControl.js'
-import {
-    ensureSummaryFooter,
-    hasSummaries,
-    installColumnSummaries,
-} from './functions/columnSummaries.js'
 import { detectTheme } from './functions/detectTheme.js'
-import { hasButtonsInLayout } from './functions/layoutButtons.js'
-import { installFilterBar } from './functions/filters.js'
-import { isHighlightEnabled, type UpdateHighlighter } from './functions/highlightUpdates.js'
+import { type Features, loadFeatures } from './functions/featureLoader.js'
+import {
+    hasSummaries,
+    isApiPlatformAdapterEnabled,
+    isHighlightEnabled,
+    isUrlStateEnabled,
+    resolveColumnDataKey,
+} from './functions/featurePredicates.js'
+import {
+    registerBulkActionsFeature,
+    registerFilterFeature,
+} from './functions/featureRegistration.js'
+import type { UpdateHighlighter } from './functions/highlightUpdates.js'
 import { isRecord } from './functions/htmlUtils.js'
 import { isDataTableClone } from './functions/isDataTableClone.js'
+import { hasButtonsInLayout } from './functions/layoutButtons.js'
 import { loadDataTableLibrary } from './functions/loadDataTableLibrary.js'
 import {
     hasLucideIcons,
@@ -38,20 +38,12 @@ import {
 } from './functions/lucideIcons.js'
 import type { MercureConfig } from './functions/mercureSubscription.js'
 import { type ExtensionName, packageLoaders } from './functions/packageLoaders.js'
-import { ensurePolling } from './functions/polling.js'
-import { installRequestParams, type RequestParamsHandle } from './functions/requestParams.js'
+import type { RequestParamsHandle } from './functions/requestParams.js'
 import { restrictSearchBuilder } from './functions/restrictSearchBuilder.js'
 import { applyTableLanguage, bindRowFeatures } from './functions/rowFeatures.js'
-import { applyServerExportUrls } from './functions/serverExport.js'
 import { shiftOrderForSelectColumn } from './functions/shiftOrderForSelectColumn.js'
 import { applyThemeSearchPlaceholder } from './functions/themeSearchField.js'
-import {
-    applyUrlStateToPayload,
-    isUrlStateEnabled,
-    readUrlState,
-    type UrlStateConfig,
-    writeUrlState,
-} from './functions/urlState.js'
+import type { UrlStateConfig } from './functions/urlState.js'
 import { installRowActions } from './rowActions/RowActions.js'
 import type { DataTableView } from './types/dataTableView.js'
 import {
@@ -119,6 +111,7 @@ export default class extends Controller {
     private popstateHandler: (() => void) | null = null
     private preparedPayload: DataTableView | null = null
     private closeFilterPopover: (() => void) | null = null
+    private features: Features = {}
 
     /**
      * Turbo Drive caches a DOM snapshot before rendering the next page. A mounted DataTable makes
@@ -183,7 +176,11 @@ export default class extends Controller {
             : registeredStyleFramework()
         this.framework = framework
 
-        const DataTable = await loadDataTableLibrary(framework)
+        const [DataTable, features] = await Promise.all([
+            loadDataTableLibrary(framework),
+            loadFeatures(payload),
+        ])
+        this.mergeFeatures(features)
 
         if (this.adoptLiveTable(DataTable)) {
             return
@@ -194,10 +191,18 @@ export default class extends Controller {
         await this.loadExtensions(payload, framework, DataTable)
 
         this.dispatchEvent('pre-init', { config: payload, DataTable })
+        // A pre-init listener may have switched a feature on.
+        this.mergeFeatures(await loadFeatures(payload, this.features))
+        const {
+            apiPlatform,
+            bulkActions,
+            filters,
+            requestParams: requestParamsModule,
+        } = this.features
 
         let apiPlatformAdapter: ApiPlatformAdapter | null = null
-        if (this.isApiPlatformEnabled(payload)) {
-            apiPlatformAdapter = new ApiPlatformAdapter(payload.columns)
+        if (apiPlatform && isApiPlatformAdapterEnabled(payload)) {
+            apiPlatformAdapter = new apiPlatform.ApiPlatformAdapter(payload.columns)
             apiPlatformAdapter.configure(payload)
         }
 
@@ -211,20 +216,25 @@ export default class extends Controller {
             await loadLucideIcons()
         }
 
-        const urlStateCfg = isUrlStateEnabled(payload)
-        if (urlStateCfg) {
-            applyUrlStateToPayload(payload, readUrlState(urlStateCfg))
+        const { urlState, summaries } = this.features
+        const urlStateCfg = urlState ? isUrlStateEnabled(payload) : null
+        if (urlState && urlStateCfg) {
+            urlState.applyUrlStateToPayload(payload, urlState.readUrlState(urlStateCfg))
         }
 
+        registerFilterFeature(DataTable)
+        registerBulkActionsFeature(DataTable)
+
         let requestParams: RequestParamsHandle | null = null
-        const filterBar = installFilterBar(payload, DataTable, framework)
-        const bulkBar = installBulkActionBar(
-            payload,
-            DataTable,
-            framework,
-            (name, detail) => this.dispatchEvent(name, detail),
-            () => requestParams?.current() ?? {}
-        )
+        const filterBar = filters?.installFilterBar(payload, DataTable, framework) ?? null
+        const bulkBar =
+            bulkActions?.installBulkActionBar(
+                payload,
+                DataTable,
+                framework,
+                (name, detail) => this.dispatchEvent(name, detail),
+                () => requestParams?.current() ?? {}
+            ) ?? null
 
         this.closeFilterPopover = () => {
             filterBar?.closePopover()
@@ -232,8 +242,8 @@ export default class extends Controller {
         }
 
         // Tables with none of these keep DataTables' own `ajax.data` handling untouched.
-        if (filterBar || bulkBar || apiPlatformAdapter) {
-            requestParams = installRequestParams(payload, {
+        if (requestParamsModule && (filterBar || bulkBar || apiPlatformAdapter)) {
+            requestParams = requestParamsModule.installRequestParams(payload, {
                 filters: filterBar ? () => filterBar.collectValues() : undefined,
                 transport: apiPlatformAdapter
                     ? (params) => apiPlatformAdapter.toRequestParams(params)
@@ -247,8 +257,11 @@ export default class extends Controller {
         // ajax.params(): after an API Platform transport (or a JSON-string ajax.data callback)
         // the wire snapshot is not DataTables protocol, and the PHP export endpoint would drop
         // search/filters. Tables without that hook keep DataTables' own ajax.params().
-        applyServerExportUrls(payload, requestParams ? () => requestParams.current() : undefined)
-        applyCustomButtonActions(payload)
+        this.features.serverExport?.applyServerExportUrls(
+            payload,
+            requestParams ? () => requestParams.current() : undefined
+        )
+        this.features.customButtonActions?.applyCustomButtonActions(payload)
 
         // A concurrent connect may have built the table while this one awaited. Nothing is awaited
         // between this check and the constructor.
@@ -257,7 +270,9 @@ export default class extends Controller {
         }
 
         const showSummaries =
-            hasSummaries(payload) && ensureSummaryFooter(this.element as HTMLElement, payload)
+            summaries && hasSummaries(payload)
+                ? summaries.ensureSummaryFooter(this.element as HTMLElement, payload)
+                : false
 
         this.table = new DataTable(this.element as HTMLElement, payload) as DataTableWithAjax
 
@@ -268,13 +283,13 @@ export default class extends Controller {
         }
 
         if (showSummaries) {
-            installColumnSummaries(this.table, payload)
+            summaries?.installColumnSummaries(this.table, payload)
         }
 
         this.dispatchEvent('connect', { table: this.table })
 
-        if (urlStateCfg && this.table) {
-            this.table.on('draw.dt', () => writeUrlState(urlStateCfg, this.table!))
+        if (urlState && urlStateCfg && this.table) {
+            this.table.on('draw.dt', () => urlState.writeUrlState(urlStateCfg, this.table!))
             this.bindPopstate(urlStateCfg)
         }
 
@@ -335,6 +350,11 @@ export default class extends Controller {
         return true
     }
 
+    // A concurrent connect finishing late must not drop modules another one already loaded.
+    private mergeFeatures(loaded: Features): void {
+        this.features = { ...loaded, ...this.features }
+    }
+
     private bindPopstate(cfg: UrlStateConfig | null | false): void {
         // A detached controller never gets a disconnect() to remove the listener.
         if (!cfg || this.popstateHandler || !this.element.isConnected) {
@@ -346,9 +366,10 @@ export default class extends Controller {
     }
 
     private applyUrlStateToTable(cfg: UrlStateConfig): void {
-        if (!this.table) return
+        const urlState = this.features.urlState
+        if (!this.table || !urlState) return
 
-        const snap = readUrlState(cfg)
+        const snap = urlState.readUrlState(cfg)
 
         if (snap.search !== undefined) this.table.search(snap.search as string)
         if (snap.order !== undefined) this.table.order(snap.order as any)
@@ -560,12 +581,13 @@ export default class extends Controller {
     }
 
     private initPolling(payload: DataTableView): void {
-        this.stopPolling = ensurePolling(this.stopPolling, {
-            table: this.table,
-            payload,
-            element: this.element as HTMLElement,
-            mercureEnabled: this.isMercureEnabled(payload),
-        })
+        this.stopPolling =
+            this.features.polling?.ensurePolling(this.stopPolling, {
+                table: this.table,
+                payload,
+                element: this.element as HTMLElement,
+                mercureEnabled: this.isMercureEnabled(payload),
+            }) ?? this.stopPolling
     }
 
     private async initHighlighter(payload: DataTableView): Promise<void> {

@@ -1,4 +1,5 @@
 import type { DataTableView } from '../types/dataTableView.js'
+import { isUrlStateEnabled } from './featurePredicates.js'
 import { isRecord } from './htmlUtils.js'
 
 export interface UrlStateConfig {
@@ -19,22 +20,6 @@ export interface UrlStateSnapshot {
     order?: OrderEntry | OrderEntry[]
     start?: number
     pageLength?: number
-}
-
-export function isUrlStateEnabled(payload: DataTableView): UrlStateConfig | null {
-    const cfg = payload?.urlState
-
-    if (!cfg || typeof cfg !== 'object') return null
-
-    if (!cfg.search && !cfg.order && !cfg.page && !cfg.pageLength) return null
-
-    return {
-        search: !!cfg.search,
-        order: !!cfg.order,
-        page: !!cfg.page,
-        pageLength: !!cfg.pageLength,
-        prefix: typeof cfg.prefix === 'string' ? cfg.prefix : '',
-    }
 }
 
 function paramName(cfg: UrlStateConfig, key: 'search' | 'start' | 'pageLength'): string {
@@ -185,3 +170,5 @@ export function writeUrlState(cfg: UrlStateConfig, table: any): void {
     const url = qs ? `${window.location.pathname}?${qs}` : window.location.pathname
     window.history.replaceState(null, '', url + window.location.hash)
 }
+
+export { isUrlStateEnabled }

@@ -1,5 +1,5 @@
 import type { DataTableView } from '../types/dataTableView.js'
-import { hasFilters } from './filters.js'
+import { hasFilters } from './featurePredicates.js'
 import { escapeHtml, isRecord } from './htmlUtils.js'
 import { renderLucideIcon } from './lucideIcons.js'
 import { isSafeRecordUrl } from './recordUrl.js'

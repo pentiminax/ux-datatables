@@ -14,10 +14,12 @@ export default class extends Controller {
     private popstateHandler;
     private preparedPayload;
     private closeFilterPopover;
+    private features;
     private readonly onTurboBeforeCache;
     connect(): Promise<void>;
     disconnect(): void;
     private adoptLiveTable;
+    private mergeFeatures;
     private bindPopstate;
     private applyUrlStateToTable;
     private resetRestoredMarkup;

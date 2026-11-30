@@ -1,4 +1,5 @@
 import type { DataTableView, DataTableViewColumn } from '../types/dataTableView.js';
+import { isApiPlatformAdapterEnabled, resolveColumnDataKey } from './featurePredicates.js';
 interface DataTableServerSideOrder {
     column: number;
     dir: 'asc' | 'desc' | string;
@@ -27,8 +28,6 @@ export interface ColumnConfig {
     field?: string | null;
     name: string | null;
 }
-export declare function resolveColumnDataKey(column: ColumnConfig): string | null | undefined;
-export declare function isApiPlatformAdapterEnabled(payload: DataTableView): boolean;
 interface HydraCollectionResponse {
     'hydra:member'?: unknown[];
     member?: unknown[];
@@ -64,4 +63,4 @@ export declare class ApiPlatformAdapter {
     toRequestParams(params: DataTableServerSideParams): Record<string, string>;
     toDraw(value: number | string | undefined): number;
 }
-export {};
+export { isApiPlatformAdapterEnabled, resolveColumnDataKey };

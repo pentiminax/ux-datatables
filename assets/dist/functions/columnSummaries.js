@@ -1,3 +1,4 @@
+import { hasSummaries } from './featurePredicates.js';
 const DEFAULT_LABELS = {
     sum: 'Total',
     avg: 'Average',
@@ -5,10 +6,6 @@ const DEFAULT_LABELS = {
     max: 'Maximum',
     count: 'Count',
 };
-export function hasSummaries(payload) {
-    return (Array.isArray(payload?.columns) &&
-        payload.columns.some((column) => (column?.summaries?.length ?? 0) > 0));
-}
 export function aggregate(type, values) {
     const present = values.filter((value) => value !== null && value !== undefined);
     if (type === 'count') {
@@ -119,3 +116,4 @@ export function installColumnSummaries(table, payload) {
     table.on('draw.dt', update);
     update();
 }
+export { hasSummaries };

@@ -1,4 +1,6 @@
 import { applyFeatureLayout } from '../functions/featureLayout.js';
+import { hasBulkActions } from '../functions/featurePredicates.js';
+import { registerBulkActionsFeature } from '../functions/featureRegistration.js';
 import { renderLucideIcon } from '../functions/lucideIcons.js';
 import { createPopover } from '../functions/popover.js';
 import { runBulkAction } from '../functions/runBulkAction.js';
@@ -8,13 +10,6 @@ import { SelectionStore } from './selectionStore.js';
 const KEBAB_ICON = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="dt-bulk-trigger__icon">' +
     '<circle cx="10" cy="4" r="1.6" /><circle cx="10" cy="10" r="1.6" />' +
     '<circle cx="10" cy="16" r="1.6" /></svg>';
-export function hasBulkActions(payload) {
-    const config = payload?.bulkActions;
-    return (config !== null &&
-        typeof config === 'object' &&
-        Array.isArray(config.actions) &&
-        config.actions.length > 0);
-}
 export function getBulkActionsConfig(payload) {
     return payload.bulkActions;
 }
@@ -268,20 +263,6 @@ export class BulkActionBar {
             : `dt-button ${className}`;
     }
 }
-const registeredOn = new WeakSet();
-export function registerBulkActionsFeature(DataTable) {
-    if (registeredOn.has(DataTable)) {
-        return;
-    }
-    registeredOn.add(DataTable);
-    DataTable.feature.register('bulkActions', (settings, opts) => {
-        const instance = opts?.instance;
-        if (!instance) {
-            return document.createElement('div');
-        }
-        return instance.render(new DataTable.Api(settings));
-    });
-}
 export function installBulkActionBar(payload, DataTable, framework, dispatch, currentParams) {
     registerBulkActionsFeature(DataTable);
     if (!hasBulkActions(payload)) {
@@ -291,3 +272,4 @@ export function installBulkActionBar(payload, DataTable, framework, dispatch, cu
     applyFeatureLayout(payload, 'bulkActions', { bulkActions: { instance: bulkBar } }, { position: payload.bulkActions?.position ?? 'topEnd' });
     return bulkBar;
 }
+export { hasBulkActions, registerBulkActionsFeature };
