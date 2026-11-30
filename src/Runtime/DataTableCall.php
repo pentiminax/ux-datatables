@@ -76,19 +76,15 @@ final class DataTableCall
     }
 
     /**
-     * @return \Closure():VisibleColumns
-     */
-    public function visibleColumnsResolver(): \Closure
-    {
-        return $this->visibleColumns->get(...);
-    }
-
-    /**
      * The row pipeline of the displayed table.
      */
     public function rowMapper(): RowMapperInterface
     {
-        return $this->rowMapper ??= $this->runtime->createRowMapper($this->definition, $this->hooks->mapRow(...), $this->visibleColumnsResolver());
+        return $this->rowMapper ??= $this->runtime->createRowMapper(
+            $this->definition,
+            mapRow: $this->hooks->mapRow(...),
+            visibleColumns: $this->visibleColumns->get(...),
+        );
     }
 
     /**
