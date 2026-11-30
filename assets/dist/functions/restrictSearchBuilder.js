@@ -19,4 +19,3 @@ export function restrictSearchBuilder(payload) {
         ? [index]
         : []);
 }
-//# sourceMappingURL=restrictSearchBuilder.js.map

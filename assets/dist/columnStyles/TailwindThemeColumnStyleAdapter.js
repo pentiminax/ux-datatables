@@ -37,4 +37,3 @@ export class TailwindThemeColumnStyleAdapter {
             `</label>`);
     }
 }
-//# sourceMappingURL=TailwindThemeColumnStyleAdapter.js.map

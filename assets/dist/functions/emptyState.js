@@ -45,4 +45,3 @@ export function bindEmptyStateReset(table, reset) {
         }
     });
 }
-//# sourceMappingURL=emptyState.js.map

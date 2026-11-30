@@ -50,4 +50,3 @@ export function createIconColumnRenderer(style) {
         },
     };
 }
-//# sourceMappingURL=iconColumnRenderer.js.map

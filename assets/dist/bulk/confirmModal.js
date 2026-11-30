@@ -61,4 +61,3 @@ function buildHtml(request) {
     </div>
 </dialog>`;
 }
-//# sourceMappingURL=confirmModal.js.map

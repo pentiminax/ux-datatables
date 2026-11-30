@@ -48,4 +48,3 @@ export const relativeDateColumnRenderer = {
         };
     },
 };
-//# sourceMappingURL=relativeDateColumnRenderer.js.map

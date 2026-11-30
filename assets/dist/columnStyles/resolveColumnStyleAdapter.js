@@ -7,4 +7,3 @@ export function resolveColumnStyleAdapter(framework, theme = null) {
     }
     return factory();
 }
-//# sourceMappingURL=resolveColumnStyleAdapter.js.map

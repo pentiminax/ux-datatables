@@ -17,4 +17,3 @@ export const columnStyleAdapters = new ColumnStyleAdapterRegistry()
     .register('bs5', () => new BootstrapColumnStyleAdapter())
     .register('dt', () => new TailwindColumnStyleAdapter())
     .register('tailwind', () => new TailwindThemeColumnStyleAdapter());
-//# sourceMappingURL=ColumnStyleAdapterRegistry.js.map

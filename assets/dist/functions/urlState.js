@@ -150,4 +150,3 @@ export function writeUrlState(cfg, table) {
     const url = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     window.history.replaceState(null, '', url + window.location.hash);
 }
-//# sourceMappingURL=urlState.js.map

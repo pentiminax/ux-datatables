@@ -61,4 +61,3 @@ export const imageColumnRenderer = {
         };
     },
 };
-//# sourceMappingURL=imageColumnRenderer.js.map

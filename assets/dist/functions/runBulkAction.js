@@ -1,4 +1,4 @@
-import { createMutationHeaders } from './createMutationHeaders.js';
+import { createMutationHeaders } from './rowRequests.js';
 export async function runBulkAction({ url, dataTable, action, ids, allMatching = false, deselectedIds = [], query = {}, csrfToken, }) {
     const response = await fetch(url, {
         method: 'POST',
@@ -37,4 +37,3 @@ async function readPayload(response) {
         return {};
     }
 }
-//# sourceMappingURL=runBulkAction.js.map

@@ -11,4 +11,3 @@ export function registeredStyleFramework() {
     }
     return registered[0] ?? 'dt';
 }
-//# sourceMappingURL=styleFramework.js.map

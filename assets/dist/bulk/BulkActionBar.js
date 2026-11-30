@@ -275,4 +275,3 @@ export function installBulkActionBar(payload, DataTable, framework, dispatch, cu
     applyFeatureLayout(payload, 'bulkActions', { bulkActions: { instance: bulkBar } }, { position: payload.bulkActions?.position ?? 'topEnd' });
     return bulkBar;
 }
-//# sourceMappingURL=BulkActionBar.js.map

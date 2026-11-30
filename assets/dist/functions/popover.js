@@ -38,4 +38,3 @@ export function createPopover({ wrapper, panel, toggle }) {
         toggle: () => (isOpen() ? close() : open()),
     };
 }
-//# sourceMappingURL=popover.js.map

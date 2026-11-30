@@ -12,4 +12,3 @@ export async function resolveModalAdapter(explicitKey, framework) {
 function isAdapterConstructor(adapter) {
     return typeof adapter === 'function';
 }
-//# sourceMappingURL=resolveModalAdapter.js.map

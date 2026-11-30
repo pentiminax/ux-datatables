@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { deleteEntity } from '../src/functions/deleteEntity'
+import { deleteEntity } from '../src/functions/rowRequests'
 
 describe('deleteEntity', () => {
     afterEach(() => {

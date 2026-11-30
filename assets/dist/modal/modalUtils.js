@@ -35,4 +35,3 @@ export function extractFormData(form) {
     });
     return data;
 }
-//# sourceMappingURL=modalUtils.js.map

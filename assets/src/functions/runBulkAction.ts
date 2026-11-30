@@ -1,4 +1,4 @@
-import { createMutationHeaders } from './createMutationHeaders.js'
+import { createMutationHeaders } from './rowRequests.js'
 
 export interface BulkActionRequest {
     url: string

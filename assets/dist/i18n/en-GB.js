@@ -246,4 +246,3 @@ export default {
     thousands: ',',
     zeroRecords: 'No matching records found',
 };
-//# sourceMappingURL=en-GB.js.map

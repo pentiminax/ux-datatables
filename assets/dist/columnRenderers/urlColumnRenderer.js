@@ -48,4 +48,3 @@ export const urlColumnRenderer = {
         };
     },
 };
-//# sourceMappingURL=urlColumnRenderer.js.map

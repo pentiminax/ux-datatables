@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { toggleBooleanValue } from '../src/functions/toggleBooleanValue'
+import { toggleBooleanValue } from '../src/functions/rowRequests'
 
 describe('toggleBooleanValue', () => {
     afterEach(() => {

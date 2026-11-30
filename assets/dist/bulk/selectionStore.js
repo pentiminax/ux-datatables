@@ -131,4 +131,3 @@ export class SelectionStore {
         this.listener(this.snapshot(), changedByUser);
     }
 }
-//# sourceMappingURL=selectionStore.js.map

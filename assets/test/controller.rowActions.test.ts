@@ -6,23 +6,15 @@ vi.mock('../src/functions/loadDataTableLibrary.js', () => ({
     loadDataTableLibrary: vi.fn(),
 }))
 
-vi.mock('../src/functions/deleteEntity.js', () => ({
+vi.mock('../src/functions/rowRequests.js', async (importActual) => ({
+    ...(await importActual<typeof import('../src/functions/rowRequests.js')>()),
     deleteEntity: vi.fn(async () => new Response(null, { status: 200 })),
-}))
-
-vi.mock('../src/functions/toggleBooleanValue.js', () => ({
     toggleBooleanValue: vi.fn(async () => new Response(null, { status: 200 })),
-}))
-
-vi.mock('../src/functions/fetchEditForm.js', () => ({
-    fetchEditForm: vi.fn(async () => ({
+    fetchRowHtml: vi.fn(async () => ({
         success: true,
         html: '<form></form>',
         response: new Response(null, { status: 200 }),
     })),
-}))
-
-vi.mock('../src/functions/submitEditForm.js', () => ({
     submitEditForm: vi.fn(async () => ({
         success: true,
         response: new Response(null, { status: 200 }),
@@ -39,11 +31,13 @@ vi.mock('../src/bulk/confirmModal.js', () => ({
 
 import { confirmAction } from '../src/bulk/confirmModal.js'
 import DatatableController from '../src/coreController.js'
-import { deleteEntity } from '../src/functions/deleteEntity.js'
-import { fetchEditForm } from '../src/functions/fetchEditForm.js'
-import { submitEditForm } from '../src/functions/submitEditForm.js'
+import {
+    deleteEntity,
+    fetchRowHtml,
+    submitEditForm,
+    toggleBooleanValue,
+} from '../src/functions/rowRequests.js'
 import { resolveModalAdapter } from '../src/modal/resolveModalAdapter.js'
-import { toggleBooleanValue } from '../src/functions/toggleBooleanValue.js'
 
 const STATUS_SELECTOR = '[data-ux-datatables-row-action-status]'
 
@@ -301,7 +295,7 @@ describe('built-in row actions', () => {
             expect(modal.show).toHaveBeenCalledTimes(1)
             expect(success).toHaveLength(0)
 
-            vi.mocked(fetchEditForm).mockResolvedValueOnce({
+            vi.mocked(fetchRowHtml).mockResolvedValueOnce({
                 success: false,
                 html: '',
                 response: new Response(null, { status: 403 }),
@@ -389,7 +383,7 @@ describe('built-in row actions', () => {
             expect(deleteEntity).toHaveBeenCalledWith(
                 expect.objectContaining({ url: rowActionUrls.delete })
             )
-            expect(fetchEditForm).toHaveBeenCalledWith(
+            expect(fetchRowHtml).toHaveBeenCalledWith(
                 expect.objectContaining({ url: rowActionUrls.editForm })
             )
             expect(submitEditForm).toHaveBeenCalledWith(
@@ -413,7 +407,7 @@ describe('built-in row actions', () => {
             await settle()
 
             expect(deleteEntity).not.toHaveBeenCalled()
-            expect(fetchEditForm).not.toHaveBeenCalled()
+            expect(fetchRowHtml).not.toHaveBeenCalled()
             expect(toggleBooleanValue).not.toHaveBeenCalled()
             expect(toggle.checked).toBe(false)
             expect(errors.map((event) => event.detail.error.message)).toEqual([

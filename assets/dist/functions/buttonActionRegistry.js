@@ -11,4 +11,3 @@ export class ButtonActionRegistry {
     }
 }
 export const buttonActions = new ButtonActionRegistry();
-//# sourceMappingURL=buttonActionRegistry.js.map

@@ -68,4 +68,3 @@ export const packageLoaders = new PackageLoaderRegistry();
 export function defaultExport(module) {
     return (module.default ?? module);
 }
-//# sourceMappingURL=packageLoaders.js.map

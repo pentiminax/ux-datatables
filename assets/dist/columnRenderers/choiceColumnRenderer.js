@@ -31,4 +31,3 @@ export function createChoiceColumnRenderer(style) {
         },
     };
 }
-//# sourceMappingURL=choiceColumnRenderer.js.map

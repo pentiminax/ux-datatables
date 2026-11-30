@@ -14,4 +14,3 @@ export function applyThemeSearchPlaceholder(container) {
         label.classList.add('dt-search-label-hidden');
     }
 }
-//# sourceMappingURL=themeSearchField.js.map

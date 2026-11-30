@@ -52,4 +52,3 @@ export class TailwindColumnStyleAdapter {
             `</label>`);
     }
 }
-//# sourceMappingURL=TailwindColumnStyleAdapter.js.map

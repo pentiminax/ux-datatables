@@ -24,4 +24,3 @@ function loaderForLocale(payload) {
     const language = payload.locale.split(/[-_]/)[0].toLowerCase();
     return Object.entries(catalogs).find(([key]) => key.split('-')[0].toLowerCase() === language)?.[1];
 }
-//# sourceMappingURL=localLanguage.js.map

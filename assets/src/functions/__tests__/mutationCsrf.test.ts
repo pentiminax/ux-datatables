@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { deleteEntity } from '../deleteEntity.js'
-import { toggleBooleanValue } from '../toggleBooleanValue.js'
+import { deleteEntity, toggleBooleanValue } from '../rowRequests.js'
 
 function headersOf(call: unknown): Record<string, string> {
     const init = (call as [string, RequestInit])[1]
