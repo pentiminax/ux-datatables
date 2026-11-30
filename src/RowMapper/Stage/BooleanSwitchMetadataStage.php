@@ -6,7 +6,6 @@ namespace Pentiminax\UX\DataTables\RowMapper\Stage;
 
 use Pentiminax\UX\DataTables\Column\BooleanColumn;
 use Pentiminax\UX\DataTables\Column\Rendering\PropertyReader;
-use Pentiminax\UX\DataTables\Contracts\ColumnInterface;
 use Pentiminax\UX\DataTables\Contracts\RowStageInterface;
 use Pentiminax\UX\DataTables\RowMapper\RowContext;
 use Pentiminax\UX\DataTables\RowMapper\RowIdNormalizer;
@@ -38,7 +37,7 @@ final class BooleanSwitchMetadataStage implements RowStageInterface
                 continue;
             }
 
-            $effectiveField = $this->resolveEffectiveField($column);
+            $effectiveField = $column->getEffectiveField();
             if ('' === $effectiveField) {
                 continue;
             }
@@ -103,27 +102,6 @@ final class BooleanSwitchMetadataStage implements RowStageInterface
 
     private function resolveSwitchId(mixed $source, BooleanColumn $column): ?string
     {
-        $idField = $column->getCustomOption(BooleanColumn::OPTION_TOGGLE_ID_FIELD);
-        if (!\is_string($idField) || '' === $idField) {
-            $idField = 'id';
-        }
-
-        return RowIdNormalizer::normalize(PropertyReader::readPath($source, $idField));
-    }
-
-    private function resolveEffectiveField(ColumnInterface $column): string
-    {
-        $toggleField = $column->getCustomOption(BooleanColumn::OPTION_TOGGLE_FIELD);
-        if (\is_string($toggleField) && '' !== $toggleField) {
-            return $toggleField;
-        }
-
-        foreach ([$column->getField(), $column->getData(), $column->getName()] as $field) {
-            if (\is_string($field) && '' !== $field) {
-                return $field;
-            }
-        }
-
-        return '';
+        return RowIdNormalizer::normalize(PropertyReader::readPath($source, $column->getToggleIdField()));
     }
 }

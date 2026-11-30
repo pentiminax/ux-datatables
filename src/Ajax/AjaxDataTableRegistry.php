@@ -10,6 +10,8 @@ use Pentiminax\UX\DataTables\Runtime\TableDefinition;
 use Pentiminax\UX\DataTables\Runtime\TableDefinitionBuilder;
 use Pentiminax\UX\DataTables\Security\AuthorizationChecker;
 use Psr\Container\ContainerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 final class AjaxDataTableRegistry
@@ -47,6 +49,18 @@ final class AjaxDataTableRegistry
     public function get(string $token): ?AbstractDataTable
     {
         return $this->findByToken('', $token);
+    }
+
+    /**
+     * The table named by the request's `table` query token.
+     *
+     * @throws NotFoundHttpException when the token is missing or unknown
+     */
+    public function fromRequest(Request $request): AbstractDataTable
+    {
+        $token = $request->query->getString('table');
+
+        return ('' === $token ? null : $this->get($token)) ?? throw new NotFoundHttpException('DataTable not found.');
     }
 
     /**

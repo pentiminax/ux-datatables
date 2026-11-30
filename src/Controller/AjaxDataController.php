@@ -9,7 +9,6 @@ use Pentiminax\UX\DataTables\Runtime\DataTableResponder;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final class AjaxDataController
 {
@@ -26,17 +25,7 @@ final class AjaxDataController
      */
     public function __invoke(Request $request): JsonResponse
     {
-        $token = $request->query->getString('table');
-
-        if ('' === $token) {
-            throw new NotFoundHttpException('DataTable not found.');
-        }
-
-        $table = $this->registry->get($token);
-
-        if (null === $table) {
-            throw new NotFoundHttpException('DataTable not found.');
-        }
+        $table = $this->registry->fromRequest($request);
 
         return $this->responder->respond($table, $request) ?? throw new BadRequestHttpException('Invalid DataTables request.');
     }

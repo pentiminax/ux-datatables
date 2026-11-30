@@ -47,26 +47,6 @@ final readonly class AjaxActionResult
         );
     }
 
-    public static function notFound(): self
-    {
-        return new self(
-            success: false,
-            html: null,
-            message: 'Entity not found.',
-            statusCode: Response::HTTP_NOT_FOUND,
-        );
-    }
-
-    public static function forbidden(string $message = 'You are not allowed to perform this action.'): self
-    {
-        return new self(
-            success: false,
-            html: null,
-            message: $message,
-            statusCode: Response::HTTP_FORBIDDEN,
-        );
-    }
-
     public function toJsonResponse(): JsonResponse
     {
         if (!$this->success) {

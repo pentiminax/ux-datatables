@@ -8,9 +8,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Pentiminax\UX\DataTables\Column\VisibleColumns;
 use Pentiminax\UX\DataTables\Contracts\DataProviderInterface;
-use Pentiminax\UX\DataTables\Contracts\DataTableHooksInterface;
 use Pentiminax\UX\DataTables\Contracts\RowMapperInterface;
 use Pentiminax\UX\DataTables\DataTableRequest\DataTableRequest;
+use Pentiminax\UX\DataTables\Model\BoundTableHooks;
 use Pentiminax\UX\DataTables\Query\Builder\QueryFilterPipeline;
 use Pentiminax\UX\DataTables\Runtime\TableDefinition;
 
@@ -27,7 +27,7 @@ final class AutoDataProviderFactory
      */
     public function create(
         TableDefinition $definition,
-        DataTableHooksInterface $hooks,
+        BoundTableHooks $hooks,
         RowMapperInterface $rowMapper,
         QueryFilterPipeline $queryFilterPipeline,
         VisibleColumns $visibleColumns,

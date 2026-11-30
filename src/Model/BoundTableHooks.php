@@ -6,7 +6,6 @@ namespace Pentiminax\UX\DataTables\Model;
 
 use Doctrine\ORM\QueryBuilder;
 use Pentiminax\UX\DataTables\Contracts\DataProviderInterface;
-use Pentiminax\UX\DataTables\Contracts\DataTableHooksInterface;
 use Pentiminax\UX\DataTables\Contracts\SearchPredicateBuilderInterface;
 use Pentiminax\UX\DataTables\DataTableRequest\DataTableRequest;
 use Pentiminax\UX\DataTables\Query\Strategy\SearchStrategyRegistry;
@@ -19,7 +18,7 @@ use Pentiminax\UX\DataTables\Query\Strategy\SearchStrategyRegistry;
  *
  * @internal
  */
-final readonly class BoundTableHooks implements DataTableHooksInterface
+final readonly class BoundTableHooks
 {
     public function __construct(
         public AbstractDataTable $table,

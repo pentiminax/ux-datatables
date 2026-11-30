@@ -131,8 +131,7 @@ hooks.
 
 - **Hooks stay `protected`.** `mapRow()`, `projectPage()`, `customizeQueryBuilder()`,
   `createDataProvider()`, `createSearchStrategyRegistry()` and `createSearchPredicateBuilder()` keep
-  their 1.x signatures and visibility, and `AbstractDataTable` does not implement
-  `DataTableHooksInterface`: the runtime reaches them through an internal bound object.
+  their 1.x signatures and visibility: the runtime reaches them through an internal bound object.
   `getHttpRequest()`, `getCurrentRequest()`, `getResolvedColumns()` and `createRowMapper()` keep
   working inside these hooks. Outside a call the bundle makes, the first two return `null` and the
   other two throw a `LogicException`.
@@ -671,6 +670,8 @@ Everything below was deprecated in 1.x and is removed. Each line names its repla
 - `ApiResourceCollectionUrlResolver::resolveCollectionOperation()`: use
   `resolveCollection()?->operation`.
 - `SearchConditionBuilder::numeric()`: use `equality()`, which it forwarded to.
+- `AjaxActionResult::notFound()` and `forbidden()`, and `DataTableOptions::remove()`: nothing in the
+  bundle calls them. Build the response or `set()` the option yourself.
 - `FeatureAwareDataProviderInterface`: implement `supports()` on `DataProviderInterface`.
 - `StreamingDataProviderInterface`: implement `iterateRows()` on `DataProviderInterface`.
 - `ScopedIdentifierProviderInterface` and `IdentifierCollectingDataProviderInterface`: implement

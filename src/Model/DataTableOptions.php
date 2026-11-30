@@ -56,13 +56,6 @@ class DataTableOptions
         return isset($this->options[$name]);
     }
 
-    public function remove(string $name): static
-    {
-        unset($this->options[$name]);
-
-        return $this;
-    }
-
     public function getOptions(): array
     {
         $this->handleLayoutOption();
