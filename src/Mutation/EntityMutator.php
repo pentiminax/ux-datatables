@@ -12,6 +12,7 @@ use Pentiminax\UX\DataTables\Exception\MutationPersistenceException;
 use Pentiminax\UX\DataTables\Exception\PropertyNotWritableException;
 use Pentiminax\UX\DataTables\Mercure\MercureTopicResolver;
 use Pentiminax\UX\DataTables\Mercure\MutationUpdatePublisher;
+use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 
 final class EntityMutator
@@ -33,7 +34,7 @@ final class EntityMutator
      */
     public function deleteRow(AuthorizedRow $row): void
     {
-        $this->removeAndPublish($row->context, $row->table->requireEntityClass(), $row->table->dataTableClass, $row->id);
+        $this->removeAndPublish($row->context, $row->table->requireEntityClass(), $row->table->table, $row->id);
     }
 
     /**
@@ -47,21 +48,21 @@ final class EntityMutator
      */
     public function toggleRow(AuthorizedRow $row, bool $value): void
     {
-        $this->writeBoolean($row->context, (string) $row->entityClass, $row->table->dataTableClass, $row->id, (string) $row->field, $value);
+        $this->writeBoolean($row->context, (string) $row->entityClass, $row->table->table, $row->id, (string) $row->field, $value);
     }
 
-    private function removeAndPublish(MutationContext $context, string $entityClass, string $dataTableClass, int|string $id): void
+    private function removeAndPublish(MutationContext $context, string $entityClass, AbstractDataTable $table, int|string $id): void
     {
         $context->manager->remove($context->entity);
         $this->flusher->flush($context->manager);
 
-        MutationUpdatePublisher::publish($this->publisher, $this->topicResolver, $entityClass, $dataTableClass, [
+        MutationUpdatePublisher::publish($this->publisher, $this->topicResolver, $entityClass, $table, [
             'type' => 'delete',
             'id'   => (string) $id,
         ]);
     }
 
-    private function writeBoolean(MutationContext $context, string $entityClass, string $dataTableClass, int|string $id, string $field, bool $value): void
+    private function writeBoolean(MutationContext $context, string $entityClass, AbstractDataTable $table, int|string $id, string $field, bool $value): void
     {
         $metadata = $context->manager->getClassMetadata($entityClass);
 
@@ -76,7 +77,7 @@ final class EntityMutator
         $this->propertyAccessor->setValue($context->entity, $field, $value);
         $this->flusher->flush($context->manager);
 
-        MutationUpdatePublisher::publish($this->publisher, $this->topicResolver, $entityClass, $dataTableClass, [
+        MutationUpdatePublisher::publish($this->publisher, $this->topicResolver, $entityClass, $table, [
             'type'  => 'edit',
             'id'    => (string) $id,
             'field' => $field,

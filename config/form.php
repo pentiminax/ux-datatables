@@ -14,7 +14,6 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
-use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_locator;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
@@ -34,11 +33,9 @@ return static function (ContainerConfigurator $container): void {
         ->private();
 
     $services->set('datatables.form.edit_modal_template_resolver', EditModalTemplateResolver::class)
-        ->arg(0, tagged_locator('datatables.data_table'))
-        ->arg(1, param('datatables.edit_modal.template'))
-        ->arg(2, param('datatables.edit_modal.body_template'))
-        ->arg(3, service('datatables.runtime'))
-        ->arg(4, service('datatables.attribute.resolver'))
+        ->arg(0, param('datatables.edit_modal.template'))
+        ->arg(1, param('datatables.edit_modal.body_template'))
+        ->arg(2, service('datatables.runtime'))
         ->private();
 
     $services->set('datatables.form.edit_form_service', EditFormService::class)

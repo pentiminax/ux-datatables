@@ -45,13 +45,13 @@ final class MercureTableConfigResolver
             return null;
         }
 
-        // Embedded rows never refresh, so only a manual ->mercure() config subscribes them.
-        if (\in_array($optIns->dataSourceMode, [DataSourceMode::Inline, DataSourceMode::ClientHydrated], true)) {
-            return null;
-        }
-
         if (\is_array($mercure)) {
             return $this->fromAttribute($mercure, $optIns->entityClass);
+        }
+
+        // Embedded rows never refresh, so the automatic config does not subscribe them.
+        if (\in_array($optIns->dataSourceMode, [DataSourceMode::Inline, DataSourceMode::ClientHydrated], true)) {
+            return null;
         }
 
         return $this->configResolver?->resolveMercureConfig($optIns->entityClass);

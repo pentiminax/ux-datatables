@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Pentiminax\UX\DataTables\Mercure;
 
 use Pentiminax\UX\DataTables\Contracts\MercurePublisherInterface;
-use Pentiminax\UX\DataTables\Contracts\PrivateUpdatePublisherInterface;
+use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 
 /**
  * @internal
@@ -19,25 +19,21 @@ final class MutationUpdatePublisher
         MercurePublisherInterface $publisher,
         MercureTopicResolver $topicResolver,
         string $entityClass,
-        ?string $dataTableClass,
+        ?AbstractDataTable $table,
         array $data,
     ): void {
-        $config = $topicResolver->resolveConfig($entityClass, $dataTableClass);
-        $topics = $config?->topics ?? [];
+        $config = $topicResolver->resolveConfig($entityClass, $table);
 
-        if (!$config?->withCredentials) {
-            $publisher->publish($topics, $data);
+        if (null === $config) {
+            return;
+        }
+
+        if ($config->withCredentials) {
+            $publisher->publishPrivate($config->topics, $data);
 
             return;
         }
 
-        if ($publisher instanceof PrivateUpdatePublisherInterface) {
-            $publisher->publishPrivate($topics, $data);
-
-            return;
-        }
-
-        $topicResolver->warnPublishedPublicly($publisher);
-        $publisher->publish($topics, $data);
+        $publisher->publish($config->topics, $data);
     }
 }

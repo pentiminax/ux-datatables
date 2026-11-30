@@ -153,16 +153,12 @@ final class AjaxEditControllerTest extends TestCase
 
         $runtime = self::buildRuntime(mercure: new MercureTableConfigResolver(hubUrlResolver: $hubUrlResolver));
 
-        $dataTables = $this->createMock(ContainerInterface::class);
-        $dataTables->method('has')->with(ToggleBooleanEntityFixtureDataTable::class)->willReturn(true);
-        $dataTables->method('get')->with(ToggleBooleanEntityFixtureDataTable::class)->willReturn($dataTable);
-
         $doctrine = $this->managerRegistry($entity, 799, expectFlush: true);
 
         $mutator = new EntityMutator(
             $this->writableAccessor($entity, true),
             $publisher,
-            new MercureTopicResolver($runtime, $resolver, $dataTables),
+            new MercureTopicResolver($runtime, $resolver),
             new MutationFlusher(),
         );
 

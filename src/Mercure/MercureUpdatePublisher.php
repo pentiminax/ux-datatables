@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Pentiminax\UX\DataTables\Mercure;
 
 use Pentiminax\UX\DataTables\Contracts\MercurePublisherInterface;
-use Pentiminax\UX\DataTables\Contracts\PrivateUpdatePublisherInterface;
 use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use Pentiminax\UX\DataTables\Runtime\DataTableRuntime;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Update;
 
-final class MercureUpdatePublisher implements MercurePublisherInterface, PrivateUpdatePublisherInterface
+final class MercureUpdatePublisher implements MercurePublisherInterface
 {
     public function __construct(
         private readonly HubInterface $hub,

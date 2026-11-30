@@ -23,4 +23,12 @@ interface MercurePublisherInterface
      * @param array<string, mixed> $data
      */
     public function publish(string|array $topics, array $data = []): string;
+
+    /**
+     * Publishes a private update, delivered only to subscribers whose JWT authorizes the topic.
+     *
+     * @param string|string[]      $topics
+     * @param array<string, mixed> $data
+     */
+    public function publishPrivate(string|array $topics, array $data = []): string;
 }

@@ -21,8 +21,8 @@ use Pentiminax\UX\DataTables\Form\EditFormBuilder;
 use Pentiminax\UX\DataTables\Form\EditFormService;
 use Pentiminax\UX\DataTables\Form\EditModalRenderer;
 use Pentiminax\UX\DataTables\Form\EditModalTemplateResolver;
-use Pentiminax\UX\DataTables\Mercure\MercureConfig;
-use Pentiminax\UX\DataTables\Mercure\MercureConfigResolver;
+use Pentiminax\UX\DataTables\Mercure\MercureHubUrlResolver;
+use Pentiminax\UX\DataTables\Mercure\MercureTableConfigResolver;
 use Pentiminax\UX\DataTables\Mercure\MercureTopicResolver;
 use Pentiminax\UX\DataTables\Mercure\MercureUpdatePublisher;
 use Pentiminax\UX\DataTables\Mercure\NullMercurePublisher;
@@ -87,7 +87,7 @@ final class AjaxEditFormSubmitControllerTest extends TestCase
             $renderer,
             $templateResolver,
             new NullMercurePublisher(),
-            new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make(), dataTables: $this->registeredDataTables()),
+            new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make()),
             new MutationFlusher(),
             new ColumnResolver($this->permissionCheckerGranting(true)),
         ), doctrine: $doctrine);
@@ -189,23 +189,18 @@ final class AjaxEditFormSubmitControllerTest extends TestCase
 
         [$formFactory, $renderer, $templateResolver] = $this->createFormCollaborators($this->createFormMock(true));
 
-        $resolver = $this->createMock(MercureConfigResolver::class);
-        $resolver->method('resolveMercureConfig')
-            ->with(AjaxEditFormSubmitControllerFixture::class)
-            ->willReturn(null === $serverTopics ? null : new MercureConfig(
-                topics: $serverTopics,
-                hubUrl: 'https://hub.example/.well-known/mercure',
-            ));
+        $hubUrlResolver = $this->createStub(MercureHubUrlResolver::class);
+        $hubUrlResolver->method('resolveHubUrl')->willReturn(null === $serverTopics ? null : 'https://hub.example/.well-known/mercure');
 
         $doctrine = $this->createRegistry($entityManager);
-        $runtime  = self::buildRuntime();
+        $runtime  = self::buildRuntime(mercure: new MercureTableConfigResolver(hubUrlResolver: $hubUrlResolver));
 
         $controller = $this->controller(new EditFormService(
             new EditFormBuilder($formFactory, new ColumnToFormTypeMapper()),
             $renderer,
             $templateResolver,
             new MercureUpdatePublisher($hub, $runtime),
-            new MercureTopicResolver($runtime, $resolver, $this->registeredDataTables()),
+            new MercureTopicResolver($runtime),
             new MutationFlusher(),
             new ColumnResolver($this->permissionCheckerGranting(true)),
         ), doctrine: $doctrine);
@@ -283,15 +278,6 @@ final class AjaxEditFormSubmitControllerTest extends TestCase
         );
     }
 
-    private function registeredDataTables(): ContainerInterface
-    {
-        $dataTables = $this->createMock(ContainerInterface::class);
-        $dataTables->method('has')->with(AjaxEditFormSubmitControllerDataTable::class)->willReturn(true);
-        $dataTables->method('get')->with(AjaxEditFormSubmitControllerDataTable::class)->willReturn(new AjaxEditFormSubmitControllerDataTable());
-
-        return $dataTables;
-    }
-
     private function createRegistry(EntityManagerInterface $entityManager): ManagerRegistry
     {
         $registry = $this->createMock(ManagerRegistry::class);
@@ -355,7 +341,7 @@ final class AjaxEditFormSubmitControllerTest extends TestCase
         $templateResolver = $this->createMock(EditModalTemplateResolver::class);
         $templateResolver->expects($this->once())
             ->method('resolveColumns')
-            ->with(AjaxEditFormSubmitControllerDataTable::class)
+            ->with($this->isInstanceOf(AjaxEditFormSubmitControllerDataTable::class))
             ->willReturn([TextColumn::new('name', 'Name')]);
 
         if (null === $invalidHtml) {
@@ -370,7 +356,7 @@ final class AjaxEditFormSubmitControllerTest extends TestCase
         $renderer->expects($this->once())->method('renderBody')->with($this->isObject())->willReturn($invalidHtml);
         $templateResolver->expects($this->once())
             ->method('resolveChromeTemplate')
-            ->with(AjaxEditFormSubmitControllerDataTable::class)
+            ->with($this->isInstanceOf(AjaxEditFormSubmitControllerDataTable::class))
             ->willReturn('modal.html.twig');
         $templateResolver->expects($this->once())
             ->method('resolveBodyTemplate')
@@ -403,7 +389,7 @@ final class AjaxEditFormSubmitControllerDataTable extends AbstractDataTable
 {
     public function configureDataTable(DataTable $table): DataTable
     {
-        return $table->unscopedMutations();
+        return $table->unscopedMutations()->mercure(topics: ['/server/topic/42']);
     }
 
     public function configureColumns(): iterable

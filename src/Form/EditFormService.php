@@ -12,6 +12,7 @@ use Pentiminax\UX\DataTables\Contracts\MercurePublisherInterface;
 use Pentiminax\UX\DataTables\Exception\MutationPersistenceException;
 use Pentiminax\UX\DataTables\Mercure\MercureTopicResolver;
 use Pentiminax\UX\DataTables\Mercure\MutationUpdatePublisher;
+use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use Pentiminax\UX\DataTables\Mutation\MutationContext;
 use Pentiminax\UX\DataTables\Mutation\MutationFlusher;
 use Symfony\Component\Form\FormInterface;
@@ -54,7 +55,7 @@ final class EditFormService
         return AjaxActionResult::success($this->renderer->render($this->createRenderRequest(
             entity: $context->entity,
             form: $this->buildForm($dataTable, $context),
-            dataTableClass: $dataTable->dataTableClass,
+            table: $dataTable->table,
         )));
     }
 
@@ -72,14 +73,14 @@ final class EditFormService
                 $this->createRenderRequest(
                     entity: $context->entity,
                     form: $form,
-                    dataTableClass: $dataTable->dataTableClass,
+                    table: $dataTable->table,
                 )
             ));
         }
 
         $this->flusher->flush($context->manager);
 
-        MutationUpdatePublisher::publish($this->publisher, $this->topicResolver, $dataTable->requireEntityClass(), $dataTable->dataTableClass, [
+        MutationUpdatePublisher::publish($this->publisher, $this->topicResolver, $dataTable->requireEntityClass(), $dataTable->table, [
             'type' => 'edit',
             'id'   => $id,
         ]);
@@ -89,7 +90,7 @@ final class EditFormService
 
     private function buildForm(ResolvedDataTable $dataTable, MutationContext $context): FormInterface
     {
-        $resolvedColumns = $this->templateResolver->resolveColumns($dataTable->dataTableClass);
+        $resolvedColumns = $this->templateResolver->resolveColumns($dataTable->table);
 
         $columns = $this->columnResolver
             ->visibleColumns($resolvedColumns, $dataTable->dataTableClass)
@@ -109,12 +110,12 @@ final class EditFormService
     private function createRenderRequest(
         object $entity,
         FormInterface $form,
-        ?string $dataTableClass,
+        AbstractDataTable $table,
     ): EditModalRenderRequest {
         return new EditModalRenderRequest(
             form: $form,
             entity: $entity,
-            templatePath: $this->templateResolver->resolveChromeTemplate($dataTableClass),
+            templatePath: $this->templateResolver->resolveChromeTemplate($table),
             bodyTemplatePath: $this->templateResolver->resolveBodyTemplate(),
         );
     }
