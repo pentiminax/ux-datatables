@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Pentiminax\UX\DataTables\Model\Extensions\ColumnControl;
 
-use Symfony\Contracts\Translation\TranslatableInterface;
+use Pentiminax\UX\DataTables\Model\EnumChoices;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -62,7 +62,7 @@ final class SearchListOptionsNormalizer
 
             if ($option instanceof \BackedEnum) {
                 $normalized[] = [
-                    'label' => self::enumLabel($option, $translator),
+                    'label' => EnumChoices::label($option, $translator),
                     'value' => $option->value,
                 ];
 
@@ -94,23 +94,6 @@ final class SearchListOptionsNormalizer
         }
 
         return $normalized;
-    }
-
-    private static function enumLabel(\BackedEnum $case, ?TranslatorInterface $translator): string
-    {
-        if (null !== $translator && $case instanceof TranslatableInterface) {
-            return $case->trans($translator);
-        }
-
-        if (method_exists($case, 'getLabel')) {
-            return (string) $case->getLabel();
-        }
-
-        if (method_exists($case, 'label')) {
-            return (string) $case->label();
-        }
-
-        return $case->name;
     }
 
     private static function throwInvalidOptions(): never
