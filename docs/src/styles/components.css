@@ -745,6 +745,106 @@
     margin: 0;
   }
 
+  /* ---- Home -------------------------------------------------------------
+     The version root: centered and wider than a reading page, no sidebar. */
+  .home {
+    margin-inline: auto;
+    max-width: 72rem;
+    padding-block: var(--space-12) var(--space-16);
+  }
+
+  .home-hero h1 {
+    font-size: clamp(2.25rem, 1.8rem + 2vw, 3.25rem);
+    letter-spacing: var(--tracking-snug);
+    margin: 0 0 var(--space-3);
+  }
+
+  .home-tagline {
+    color: var(--text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+    margin: 0;
+    max-width: 40rem;
+    text-wrap: pretty;
+  }
+
+  .home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .home-code {
+    margin-block: var(--space-10) 0;
+    max-width: 44rem;
+  }
+
+  .home-section {
+    margin-top: var(--space-16);
+  }
+
+  .home-section h2 {
+    font-size: var(--text-2xl);
+    letter-spacing: var(--tracking-snug);
+    margin: 0 0 var(--space-5);
+  }
+
+  .home-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+
+  .home-card,
+  .home-link-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-5);
+  }
+
+  .home-card h3 {
+    font-size: var(--text-lg);
+    margin: 0 0 var(--space-3);
+  }
+
+  .home-card ul {
+    display: grid;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .home-link-card {
+    color: var(--text);
+    display: grid;
+    gap: var(--space-2);
+    text-decoration: none;
+  }
+
+  .home-link-card:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .home-link-title {
+    align-items: center;
+    display: flex;
+    font-weight: 600;
+    justify-content: space-between;
+  }
+
+  .home-link-card:hover .home-link-title {
+    color: var(--accent);
+  }
+
+  .home-link-description {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
   /* ---- 404 -------------------------------------------------------------- */
   .not-found {
     margin-inline: auto;

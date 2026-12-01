@@ -31,7 +31,7 @@ test('assembling two builds serves both, redirects the root and the legacy URLs'
 
   const read = (path) => readFileSync(join(out, path), 'utf8')
 
-  assert.match(read('index.html'), /url=\/ux-datatables\/1\.x\/getting-started\/introduction\//)
+  assert.match(read('index.html'), /url=\/ux-datatables\/1\.x\//)
   assert.match(read('404.html'), /1\.x 404\.html/)
   assert.match(read('1.x/build-tables/filters/index.html'), /1\.x/)
   assert.match(read('2.x/build-tables/filters/index.html'), /2\.x/)

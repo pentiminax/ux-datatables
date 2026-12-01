@@ -9,9 +9,6 @@ export const siteBase = '/ux-datatables'
 /** Branch the "Edit this page" links point at: each version's content lives on its own branch. */
 export const editBranch = currentVersion
 
-/** Where the site root lands; `astro.config.mjs` redirects `/` here. */
-export const homeSlug = 'getting-started/introduction'
-
 export function editUrl(filePath: string): string {
   return `${repoUrl}/edit/${editBranch}/docs/${filePath}`
 }

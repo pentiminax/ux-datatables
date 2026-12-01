@@ -4,7 +4,7 @@ import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeSlug from 'rehype-slug'
-import { homeSlug, siteBase } from './src/site.ts'
+import { siteBase } from './src/site.ts'
 import { redirects } from './src/redirects.ts'
 import { currentVersion } from './src/versions.ts'
 
@@ -137,7 +137,6 @@ export default defineConfig({
   outDir: process.env.DOCS_OUT_DIR ?? 'dist',
   trailingSlash: 'always',
   redirects: {
-    '/': `${base}/${homeSlug}/`,
     ...Object.fromEntries(Object.entries(redirects).map(([from, to]) => [from, `${base}${to}`])),
   },
   integrations: [mdx(), sitemap()],

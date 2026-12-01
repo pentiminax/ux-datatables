@@ -2,7 +2,7 @@
 import Icon from '../components/Icon.astro'
 import Layout from '../layouts/Layout.astro'
 import { sections } from '../nav'
-import { homeSlug, siteBase } from '../site'
+import { siteBase } from '../site'
 import { currentVersion, versions } from '../versions'
 
 const other = versions.find((version) => version.id !== currentVersion) ?? versions[0]
@@ -36,11 +36,11 @@ const other = versions.find((version) => version.id !== currentVersion) ?? versi
     </p>
 
     <p>
-      <a data-version-link="current" href={`${siteBase}/${currentVersion}/${homeSlug}/`}>
-        Go to the {currentVersion} introduction
+      <a data-version-link="current" href={`${siteBase}/${currentVersion}/`}>
+        Go to the {currentVersion} home
       </a>
       ·
-      <a data-version-link="other" href={`${siteBase}/${other.id}/${homeSlug}/`}>
+      <a data-version-link="other" href={`${siteBase}/${other.id}/`}>
         Switch to the {other.id} docs
       </a>
     </p>
@@ -64,7 +64,6 @@ const other = versions.find((version) => version.id !== currentVersion) ?? versi
   if (root) {
     const siteBase = root.dataset.siteBase ?? ''
     const ids: string[] = JSON.parse(root.dataset.versions ?? '[]')
-    const home = 'getting-started/introduction/'
     const segment = location.pathname.startsWith(`${siteBase}/`)
       ? location.pathname.slice(siteBase.length + 1).split('/')[0]
       : ''
@@ -74,11 +73,11 @@ const other = versions.find((version) => version.id !== currentVersion) ?? versi
     const link = (kind: string, version: string, label: string) => {
       const anchor = root.querySelector<HTMLAnchorElement>(`[data-version-link="${kind}"]`)
       if (!anchor) return
-      anchor.href = `${siteBase}/${version}/${home}`
+      anchor.href = `${siteBase}/${version}/`
       anchor.textContent = label
     }
 
-    link('current', current, `Go to the ${current} introduction`)
+    link('current', current, `Go to the ${current} home`)
     link('other', other, `Switch to the ${other} docs`)
 
     root.querySelectorAll<HTMLAnchorElement>('[data-rel]').forEach((anchor) => {

@@ -179,22 +179,42 @@ test('section index pages list their own pages', async () => {
   assert.match(columns, new RegExp(`href="${base}columns/action-column/"`))
 })
 
-test('the site root lands on the introduction', async () => {
-  const index = await readDistFile('index.html')
+test('the version root is the docs home, not a redirect', async () => {
+  const home = await readDistFile('index.html')
 
-  assert.ok(index.includes(`url=${base}getting-started/introduction/`))
-  assert.ok(
-    index.includes(
-      `rel="canonical" href="https://pentiminax.github.io${base}getting-started/introduction/"`
-    )
+  assert.doesNotMatch(home, /http-equiv="refresh"/)
+  assert.equal(home.match(/<h1[\s>]/g).length, 1)
+  assert.match(home, /<h1>UX DataTables docs<\/h1>/)
+  assert.match(home, new RegExp(`class="button" href="${base}getting-started/installation/"`))
+  assert.match(home, new RegExp(`href="${base}getting-started/introduction/"`))
+  assert.match(home, /<dialog class="docs-drawer"/)
+  assert.doesNotMatch(
+    home,
+    /class="doc-(sidebar|toc)"|aria-label="Breadcrumb"|pager-|Edit this page/
   )
+
+  const startHere = home.match(/id="start-here">[\s\S]*?id="explore">/)[0]
+
+  for (const slug of [
+    'getting-started/quick-start/',
+    'build-tables/filters/',
+    'reference/maker/',
+  ]) {
+    assert.ok(startHere.includes(`href="${base}${slug}"`), `start here lacks ${slug}`)
+  }
+
+  const explore = home.slice(home.indexOf('id="explore">'))
+
+  for (const id of [...sectionRoutes, 'recipes/', 'extensions/']) {
+    assert.ok(explore.includes(`href="${base}${id}"`), `no card for ${id}`)
+  }
 })
 
 test('the header carries the logo, search, GitHub and the theme toggle', async () => {
   const page = await readDistFile('build-tables/usage/index.html')
   const header = page.match(/<header class="site-header">[\s\S]*?<\/header>/)[0]
 
-  assert.ok(header.includes(`class="brand" href="${base}getting-started/introduction/"`))
+  assert.ok(header.includes(`class="brand" href="${base}"`))
   assert.match(header, /<button class="search-trigger"[^>]*data-search-trigger/)
   assert.match(header, /data-search-shortcut/)
   assert.match(header, /href="https:\/\/github\.com\/pentiminax\/ux-datatables"/)
@@ -241,6 +261,7 @@ test('the 404 page is a real page', async () => {
 
   assert.match(notFound, /<h1>/)
   assert.ok(notFound.includes(`href="${base}getting-started/"`))
+  assert.match(notFound, new RegExp(`data-version-link="current" href="${base}"`))
   // GitHub Pages serves this one file for every version, so it re-aims its links itself.
   assert.match(notFound, /data-version-link="current"/)
   assert.match(notFound, /data-version-link="other"/)

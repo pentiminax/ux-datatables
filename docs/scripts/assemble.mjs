@@ -9,7 +9,7 @@
  */
 import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
-import { homeSlug, siteBase } from '../src/site.ts'
+import { siteBase } from '../src/site.ts'
 import { defaultVersion } from '../src/versions.ts'
 
 export const siteOrigin = 'https://pentiminax.github.io'
@@ -67,7 +67,7 @@ export function assemble(out, builds) {
     cpSync(dist, join(out, version), { recursive: true })
   }
 
-  const home = `${siteBase}/${defaultVersion}/${homeSlug}/`
+  const home = `${siteBase}/${defaultVersion}/`
   write(join(out, 'index.html'), redirectPage(home))
   cpSync(join(dists[defaultVersion], '404.html'), join(out, '404.html'))
 
