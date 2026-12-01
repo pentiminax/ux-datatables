@@ -41,7 +41,7 @@ are ignored on columns mapped to a native identifier type (`guid`, `uuid`, `ulid
 `uuid_binary_ordered_time`), because PostgreSQL and SQL Server reject `LIKE` on those columns.
 `equal` and `notEqual` still match a complete identifier. `empty` and `notEmpty` test only
 `IS NULL` / `IS NOT NULL`. See
-[Searching UUID and ULID columns](/guide/server-side-processing/#searching-uuid-and-ulid-columns).
+[Searching UUID and ULID columns](/build-tables/server-side-processing/#searching-uuid-and-ulid-columns).
 
 API Platform tables cannot apply ColumnControl searches: rendering throws a `LogicException` when the
 table or one of its columns offers a search control. Order and visibility controls still work.
@@ -499,4 +499,4 @@ plugin has not loaded, and `datatables:connect` is too late because construction
 
 - [Columns Overview](/columns/overview/)
 - [DataTableRequest](/reference/datatable-request/)
-- [Usage](/guide/usage/)
+- [Usage](/build-tables/usage/)

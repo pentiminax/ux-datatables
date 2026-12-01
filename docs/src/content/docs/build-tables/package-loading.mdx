@@ -1,7 +1,7 @@
 ---
 title: Loading only the extensions you use
 description: Register the DataTables packages your application needs instead of shipping all of them
-order: 45
+order: 90
 ---
 
 By default, the `datatable` Stimulus controller imports every DataTables package it can use: the
@@ -19,15 +19,15 @@ the built-in loaders already fetch each package on demand.
   Registered loading is opt-in in 1.5. When `data_tables.package_loading` is not set, the bundle
   keeps the 1.x behavior and triggers a deprecation. Setting `package_loading: builtin` explicitly
   is deprecated too. In 2.0 the option is removed: `builtin` fails with a clear message, and
-  `registered` is accepted, ignored and deprecated. See the
-  [upgrade guide](https://github.com/pentiminax/ux-datatables/blob/main/UPGRADE.md).
+  `registered` is accepted, ignored and deprecated. See the [upgrade
+  guide](https://github.com/pentiminax/ux-datatables/blob/main/UPGRADE.md).
 </Aside>
 
 <Aside type="caution" title="Import from the core entry">
   In registered mode, import everything from `@pentiminax/ux-datatables/dist/core.js`:
   `packageLoaders`, `buttonActions`, `modalAdapters` and the adapter types. The main entry,
-  `@pentiminax/ux-datatables`, still re-exports the 1.x controller in 1.x, so importing it brings the
-  built-in loaders, and the packages you did not install, back into your bundle.
+  `@pentiminax/ux-datatables`, still re-exports the 1.x controller in 1.x, so importing it brings
+  the built-in loaders, and the packages you did not install, back into your bundle.
 </Aside>
 
 ## Run the install command
@@ -52,6 +52,7 @@ them interactively, or `--all` to select every one.
     php bin/console ux-datatables:install --style=tailwind --prune buttons responsive select
     php bin/console cache:clear
     ```
+
   </TabItem>
   <TabItem label="Webpack Encore">
     The command cannot tell npm, yarn, pnpm and bun apart, so it prints the install line instead:
@@ -64,6 +65,7 @@ them interactively, or `--all` to select every one.
     ```
 
     `--prune` has no effect with Encore: unregistered packages are simply not bundled.
+
   </TabItem>
 </Tabs>
 
@@ -74,11 +76,26 @@ The command is idempotent. To change the selection, run it again with the new li
 <Table
   headers={['File', 'Change']}
   rows={[
-    ['`assets/datatables.js`', 'Generated, one `packageLoaders.register()` call per package. Do not edit it.'],
-    ['`assets/stimulus_bootstrap.js` or `assets/bootstrap.js`', 'Adds `import \'./datatables.js\'` so registration runs before the Stimulus app starts.'],
-    ['`assets/controllers.json`', 'Enables `datatable_core`, disables `datatable`, and sets the `autoimport` flags of the chosen style.'],
-    ['`config/packages/data_tables.yaml`', 'Sets `package_loading: registered` and `style_framework` (`dt`, or `bs5` for the Bootstrap 5 style), replacing existing values.'],
-    ['`importmap.php` (AssetMapper)', 'Adds the entry for `dist/core.js`, the DataTables stylesheet of the chosen style, and the packages you registered.'],
+    [
+      '`assets/datatables.js`',
+      'Generated, one `packageLoaders.register()` call per package. Do not edit it.',
+    ],
+    [
+      '`assets/stimulus_bootstrap.js` or `assets/bootstrap.js`',
+      "Adds `import './datatables.js'` so registration runs before the Stimulus app starts.",
+    ],
+    [
+      '`assets/controllers.json`',
+      'Enables `datatable_core`, disables `datatable`, and sets the `autoimport` flags of the chosen style.',
+    ],
+    [
+      '`config/packages/data_tables.yaml`',
+      'Sets `package_loading: registered` and `style_framework` (`dt`, or `bs5` for the Bootstrap 5 style), replacing existing values.',
+    ],
+    [
+      '`importmap.php` (AssetMapper)',
+      'Adds the entry for `dist/core.js`, the DataTables stylesheet of the chosen style, and the packages you registered.',
+    ],
   ]}
 />
 
@@ -91,13 +108,21 @@ and the command cannot detect them.
 <Table
   headers={['`--style`', 'Packages', 'Stylesheets']}
   rows={[
-    ['`tailwind` (default)', '`datatables.net-*-dt`', 'DataTables `dt` CSS, the bundle base style and the Tailwind theme'],
+    [
+      '`tailwind` (default)',
+      '`datatables.net-*-dt`',
+      'DataTables `dt` CSS, the bundle base style and the Tailwind theme',
+    ],
     ['`dt`', '`datatables.net-*-dt`', 'DataTables `dt` CSS and the bundle base style'],
-    ['`bs5`', '`datatables.net-*-bs5`, `bootstrap`', 'Bootstrap 5 DataTables CSS and the bundle base style'],
+    [
+      '`bs5`',
+      '`datatables.net-*-bs5`, `bootstrap`',
+      'Bootstrap 5 DataTables CSS and the bundle base style',
+    ],
   ]}
 />
 
-Bootstrap 3 and 4 are not offered. See [Styling](/guide/styling/).
+Bootstrap 3 and 4 are not offered. See [Styling](/build-tables/styling/).
 
 ### Pruning the import map
 
@@ -115,63 +140,64 @@ You do not need the command. Three files carry the whole setup.
 
 1. **Select the controller in `config/packages/data_tables.yaml`**
 
-    ```yaml
-    data_tables:
-        package_loading: registered # builtin | registered
-        style_framework: dt # dt | bs5
-    ```
+   ```yaml
+   data_tables:
+     package_loading: registered # builtin | registered
+     style_framework: dt # dt | bs5
+   ```
 
-    In debug mode, an explicit value that contradicts `assets/controllers.json` fails the
-    container build, instead of rendering a controller nobody registered.
+   In debug mode, an explicit value that contradicts `assets/controllers.json` fails the
+   container build, instead of rendering a controller nobody registered.
 
 2. **Enable `datatable_core` in `assets/controllers.json`**
 
-    ```json
-    {
-        "controllers": {
-            "@pentiminax/ux-datatables": {
-                "datatable": {
-                    "enabled": false
-                },
-                "datatable_core": {
-                    "enabled": true,
-                    "fetch": "eager",
-                    "autoimport": {
-                        "@pentiminax/ux-datatables/dist/styles/datatables-base-style.css": true,
-                        "@pentiminax/ux-datatables/dist/styles/datatables-tailwind-theme.css": true,
-                        "datatables.net-dt/css/dataTables.dataTables.min.css": true,
-                        "datatables.net-bs5/css/dataTables.bootstrap5.min.css": false
-                    }
-                }
-            }
-        },
-        "entrypoints": []
-    }
-    ```
+   ```json
+   {
+     "controllers": {
+       "@pentiminax/ux-datatables": {
+         "datatable": {
+           "enabled": false
+         },
+         "datatable_core": {
+           "enabled": true,
+           "fetch": "eager",
+           "autoimport": {
+             "@pentiminax/ux-datatables/dist/styles/datatables-base-style.css": true,
+             "@pentiminax/ux-datatables/dist/styles/datatables-tailwind-theme.css": true,
+             "datatables.net-dt/css/dataTables.dataTables.min.css": true,
+             "datatables.net-bs5/css/dataTables.bootstrap5.min.css": false
+           }
+         }
+       }
+     },
+     "entrypoints": []
+   }
+   ```
 
 3. **Register the packages in `assets/datatables.js`**
 
-    Import it first from `assets/stimulus_bootstrap.js` (or `assets/bootstrap.js`), before
-    `startStimulusApp()`:
+   Import it first from `assets/stimulus_bootstrap.js` (or `assets/bootstrap.js`), before
+   `startStimulusApp()`:
 
-    ```js
-    import './datatables.js'
-    import { startStimulusApp } from '@symfony/stimulus-bundle'
+   ```js
+   import './datatables.js'
+   import { startStimulusApp } from '@symfony/stimulus-bundle'
 
-    startStimulusApp()
-    ```
+   startStimulusApp()
+   ```
 
-    ```js
-    import { packageLoaders } from '@pentiminax/ux-datatables/dist/core.js'
+   ```js
+   import { packageLoaders } from '@pentiminax/ux-datatables/dist/core.js'
 
-    packageLoaders
-        .register('dataTables', () => import('datatables.net-dt'))
-        .register('select', () =>
-            Promise.all([
-                import('datatables.net-select-dt'),
-                import('datatables.net-select-dt/css/select.dataTables.min.css'),
-            ]))
-    ```
+   packageLoaders
+     .register('dataTables', () => import('datatables.net-dt'))
+     .register('select', () =>
+       Promise.all([
+         import('datatables.net-select-dt'),
+         import('datatables.net-select-dt/css/select.dataTables.min.css'),
+       ])
+     )
+   ```
 
 </Steps>
 

@@ -315,10 +315,10 @@ After a successful response the controller dispatches `datatables:action:success
 A failed request dispatches `datatables:action:error` and re-enables the button.
 
 <Aside type="caution">
-  `permission()` only decides whether the button is rendered. It replaces neither `#[IsGranted]`
-  nor `#[IsCsrfTokenValid]` on the endpoint — the route stays the security boundary. Ajax actions
-  are refused when their URL is not same-origin, and are not rendered at all when no CSRF token can
-  be issued (no session, no token manager).
+  `permission()` only decides whether the button is rendered. It replaces neither `#[IsGranted]` nor
+  `#[IsCsrfTokenValid]` on the endpoint — the route stays the security boundary. Ajax actions are
+  refused when their URL is not same-origin, and are not rendered at all when no CSRF token can be
+  issued (no session, no token manager).
 </Aside>
 
 Direct API Platform endpoints and custom controllers keep their own authorization and CSRF checks.
@@ -561,7 +561,7 @@ Access is checked before the template renders. The endpoint always requires
 a configured permission — there is no fallback. If the action also declares a `permission()`, that
 permission is checked in addition: a per-row resolver receives the located entity (never a raw array
 row, even if the table's provider hydrates arrays elsewhere — see
-[`Action::permission()`](/guide/security/) for the full contract), and a
+[`Action::permission()`](/getting-started/security/) for the full contract), and a
 static permission is evaluated as-is. An action the user cannot see is an action they cannot fetch.
 
 <Aside type="note">
@@ -576,6 +576,6 @@ static permission is evaluated as-is. An action the user cannot see is an action
 
 - [Edit Modal](/reference/edit-modal/)
 - [Securing Ajax Routes](/getting-started/security/)
-- [Authorization and Voters](/guide/security/)
+- [Authorization and Voters](/getting-started/security/)
 - [Recipe: Actions with CSRF and voter](/recipes/actions-csrf-voter/)
 - [Columns Overview](/columns/overview/)

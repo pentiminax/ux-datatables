@@ -141,7 +141,7 @@ callouts, pager), `--radius-lg` 0.75rem (search dialog).
 
 ### Do
 
-- Link internal pages root-relative in MDX (`/guide/filters/`); `rehypeBaseLinks` adds the base.
+- Link internal pages root-relative in MDX (`/build-tables/filters/`); `rehypeBaseLinks` adds the base.
 - Put a `title="path/to/File.php"` on code fences that show a whole file.
 - Check both themes and a 375px viewport before shipping a visual change.
 

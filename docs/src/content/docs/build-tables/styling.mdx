@@ -1,7 +1,7 @@
 ---
 title: Styling
 description: Use Bootstrap or the default DataTables theme
-order: 40
+order: 70
 ---
 
 The bundle styles DataTables for the DataTables.net theme (`dt`, which the Tailwind theme builds on) and for Bootstrap 5 (`bs5`). Declare which one you use in the bundle config. `bin/console ux-datatables:install` writes it for you.
@@ -9,10 +9,10 @@ The bundle styles DataTables for the DataTables.net theme (`dt`, which the Tailw
 ```yaml
 # config/packages/data_tables.yaml
 data_tables:
-    style_framework: dt # dt | bs5
+  style_framework: dt # dt | bs5
 ```
 
-A single table overrides it with `styleFramework()`. See [styleFramework](/guide/options/#styleframework).
+A single table overrides it with `styleFramework()`. See [styleFramework](/build-tables/options/#styleframework).
 
 <Aside type="caution" title="Bootstrap 3 and 4 are deprecated">
   `StyleFramework::Bootstrap` (`bs`) and `StyleFramework::Bootstrap4` (`bs4`) are deprecated since
