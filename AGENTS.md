@@ -93,9 +93,9 @@ imports.
 
 - Prefer additive, backward-compatible changes.
 - Deprecate an existing path before removing it, and document its replacement. Tag it
-  `@deprecated since X.Y, use Z instead. Removed in 2.0.` in PHP and TypeScript, where X.Y is the
+  `@deprecated since X.Y, use Z instead. Removed in 3.0.` in PHP and TypeScript, where X.Y is the
   first release that ships the deprecation (check the last tag with `git show <tag>:<path>`), and
-  keep the deprecated export covered by a test until 2.0.
+  keep the deprecated export covered by a test until 3.0.
 - Do not expose internal runtime objects or implementation details through user configuration.
 - Keep fluent configuration consistent: static `new()` factories where established and chainable
   methods returning `static`.
@@ -252,7 +252,7 @@ what a user must do.
 - Group entries under `## Upgrading to X.Y.Z`, newest first. Title each entry after the change and
   say what to do, with a before and after example when the fix is code.
 - Deprecations go in one list per version, each naming its replacement. Everything deprecated is
-  removed in 2.0.
+  removed in 3.0.
 - Do not document 0.x versions or pre-release work.
 
 ## Git and Pull Requests
