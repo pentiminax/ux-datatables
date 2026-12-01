@@ -1,4 +1,9 @@
 @layer components {
+  :root {
+    --icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M15 5.5A1.5 1.5 0 0 0 13.5 4H6a2 2 0 0 0-2 2v7.5A1.5 1.5 0 0 0 5.5 15'/%3E%3C/svg%3E");
+    --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  }
+
   /* ---- Buttons -------------------------------------------------------- */
   .button {
     align-items: center;
@@ -66,12 +71,12 @@
 
   .search-trigger {
     align-items: center;
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
     border-radius: var(--radius-md);
     color: var(--text-muted);
     cursor: pointer;
-    display: inline-flex;
+    display: flex;
     font-size: var(--text-sm);
     gap: var(--space-2);
     min-height: 2.25rem;
@@ -79,20 +84,38 @@
     transition:
       border-color var(--duration-fast) var(--ease-out),
       color var(--duration-fast) var(--ease-out);
+    width: 100%;
   }
 
   .search-trigger:hover {
-    border-color: var(--accent-border);
+    border-color: var(--border-strong);
     color: var(--text);
   }
 
+  .search-trigger kbd {
+    margin-left: auto;
+  }
+
+  @media (max-width: 899px) {
+    .search-trigger {
+      justify-content: center;
+      padding-inline: 0;
+      width: 2.25rem;
+    }
+
+    .search-trigger-label,
+    .search-trigger kbd {
+      display: none;
+    }
+  }
+
   kbd {
-    background: var(--surface-sunken);
+    background: var(--bg);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     color: var(--text-subtle);
-    font-size: var(--text-2xs);
-    padding: 0.1rem 0.3rem;
+    font-size: var(--text-xs);
+    padding: 0.05rem 0.35rem;
   }
 
   /* The toggle shows the theme it switches to, not the one already applied. */
@@ -113,7 +136,7 @@
     background: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-3);
+    box-shadow: var(--shadow-popover);
     color: var(--text);
     margin-top: min(12vh, 8rem);
     max-width: min(40rem, calc(100vw - 2rem));
@@ -122,8 +145,7 @@
   }
 
   .search-dialog::backdrop {
-    backdrop-filter: blur(2px);
-    background: rgb(11 16 32 / 0.5);
+    background: var(--scrim);
   }
 
   .search-field {
@@ -241,65 +263,88 @@
     padding: var(--space-2) var(--space-4);
   }
 
-  /* ---- Documentation navigation --------------------------------------- */
+  /* ---- Documentation navigation ----------------------------------------
+     One native <details> per section: the section holding the current page is
+     open, the rest stay folded until the reader opens them. */
   .docs-nav {
     display: grid;
     font-size: var(--text-sm);
-    gap: var(--space-6);
-  }
-
-  .docs-nav-group ul {
-    display: grid;
-    gap: 1px;
-    list-style: none;
-    margin: var(--space-2) 0 0;
-    padding: 0;
+    gap: var(--space-1);
   }
 
   .docs-nav-heading {
-    color: var(--text-subtle);
-    display: block;
-    font-size: var(--text-2xs);
-    font-weight: 700;
-    letter-spacing: var(--tracking-wide);
-    text-decoration: none;
-    text-transform: uppercase;
+    align-items: center;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    font-weight: 600;
+    gap: var(--space-2);
+    justify-content: space-between;
+    list-style: none;
+    padding: var(--space-2) var(--space-3);
+    user-select: none;
+  }
+
+  .docs-nav-heading::-webkit-details-marker {
+    display: none;
   }
 
   .docs-nav-heading:hover {
-    color: var(--text);
+    background: var(--surface-sunken);
   }
 
-  .docs-nav a:not(.docs-nav-heading) {
-    border-radius: var(--radius-sm);
+  .docs-nav-heading::after {
+    border-bottom: 1.5px solid var(--text-subtle);
+    border-right: 1.5px solid var(--text-subtle);
+    content: '';
+    flex: none;
+    height: 0.4em;
+    rotate: -45deg;
+    transition: rotate var(--duration-fast) var(--ease-out);
+    width: 0.4em;
+  }
+
+  .docs-nav-group[open] > .docs-nav-heading::after {
+    rotate: 45deg;
+  }
+
+  .docs-nav-group ul {
+    border-left: 1px solid var(--border);
+    display: grid;
+    gap: 1px;
+    list-style: none;
+    margin: var(--space-1) 0 var(--space-3) var(--space-3);
+    padding: 0;
+  }
+
+  .docs-nav a {
+    border-left: 1px solid transparent;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     color: var(--text-muted);
     display: block;
-    padding: var(--space-2) var(--space-3);
+    margin-left: -1px;
+    padding: var(--space-1) var(--space-3);
     text-decoration: none;
-    transition:
-      background var(--duration-fast) var(--ease-out),
-      color var(--duration-fast) var(--ease-out);
+    transition: color var(--duration-fast) var(--ease-out);
   }
 
-  .docs-nav a:not(.docs-nav-heading):hover {
-    background: var(--surface-sunken);
+  .docs-nav a:hover {
     color: var(--text);
   }
 
-  /* The active page is the active row: a solid marker at the start of the line,
-     the way a selected row is marked in the grid this bundle renders. */
   .docs-nav a[aria-current='page'] {
     background: var(--accent-surface);
-    box-shadow: inset 2px 0 0 var(--accent);
+    border-left-color: var(--accent);
     color: var(--accent);
     font-weight: 600;
   }
 
   /* ---- Mobile section bar and drawer ---------------------------------- */
   .docs-bar {
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    background: var(--bg);
     border-bottom: 1px solid var(--border);
-    padding: var(--space-2) var(--space-5);
+    padding: var(--space-1) var(--gutter);
     position: sticky;
     top: var(--header-h);
     z-index: 15;
@@ -337,7 +382,7 @@
     background: var(--surface);
     border: 0;
     border-right: 1px solid var(--border);
-    box-shadow: var(--shadow-3);
+    box-shadow: var(--shadow-popover);
     color: var(--text);
     height: 100dvh;
     margin: 0;
@@ -349,7 +394,7 @@
   }
 
   .docs-drawer::backdrop {
-    background: rgb(11 16 32 / 0.5);
+    background: var(--scrim);
   }
 
   .docs-drawer-head {
@@ -360,7 +405,7 @@
   }
 
   .docs-drawer-head p {
-    font-family: var(--font-display);
+    font-family: var(--font-text);
     font-weight: 700;
     margin: 0;
   }
@@ -382,23 +427,16 @@
     color: var(--text);
   }
 
-  /* ---- Table of contents ---------------------------------------------- */
+  /* ---- Table of contents ------------------------------------------------- */
   .toc {
     font-size: var(--text-sm);
   }
 
   .toc-heading {
-    color: var(--text-subtle);
-    font-size: var(--text-2xs);
-    font-weight: 700;
-    letter-spacing: var(--tracking-wide);
-    list-style: none;
-    margin: 0 0 var(--space-2);
-    text-transform: uppercase;
-  }
-
-  .toc-heading::-webkit-details-marker {
-    display: none;
+    color: var(--text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    margin: 0 0 var(--space-3);
   }
 
   .toc ul {
@@ -410,6 +448,7 @@
   }
 
   .toc a {
+    border-left: 1px solid transparent;
     color: var(--text-muted);
     display: block;
     margin-left: -1px;
@@ -423,73 +462,13 @@
   }
 
   .toc a[aria-current] {
-    border-left: 1px solid var(--accent);
+    border-left-color: var(--accent);
     color: var(--accent);
     font-weight: 600;
   }
 
   .toc-depth-3 a {
     padding-left: var(--space-6);
-  }
-
-  @media (max-width: 1179px) {
-    .toc {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: var(--space-4) var(--space-5);
-    }
-
-    .toc-heading {
-      align-items: center;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      margin: 0;
-    }
-
-    .toc-heading::after {
-      border-bottom: 1.5px solid currentcolor;
-      border-right: 1.5px solid currentcolor;
-      content: '';
-      height: 0.4em;
-      rotate: 45deg;
-      transition: rotate var(--duration-fast) var(--ease-out);
-      width: 0.4em;
-    }
-
-    .toc-panel[open] .toc-heading {
-      margin-bottom: var(--space-3);
-    }
-
-    .toc-panel[open] .toc-heading::after {
-      rotate: -135deg;
-    }
-
-    .toc ul {
-      border-left: 0;
-      column-gap: var(--space-6);
-      columns: 2;
-    }
-
-    .toc a {
-      margin-left: 0;
-      padding-inline: 0;
-    }
-
-    .toc a[aria-current] {
-      border-left: 0;
-    }
-
-    .toc-depth-3 a {
-      padding-left: var(--space-4);
-    }
-  }
-
-  @media (max-width: 599px) {
-    .toc ul {
-      columns: 1;
-    }
   }
 
   /* ---- Breadcrumb ------------------------------------------------------ */
@@ -544,16 +523,13 @@
     color: var(--text);
     display: flex;
     gap: var(--space-3);
-    padding: var(--space-4);
+    padding: var(--space-3) var(--space-4);
     text-decoration: none;
-    transition:
-      border-color var(--duration-fast) var(--ease-out),
-      background var(--duration-fast) var(--ease-out);
+    transition: border-color var(--duration-fast) var(--ease-out);
   }
 
   .pager-link:hover {
-    background: var(--surface);
-    border-color: var(--accent-border);
+    border-color: var(--accent);
     color: var(--text);
   }
 
@@ -566,12 +542,10 @@
     color: var(--text-subtle);
     display: block;
     font-size: var(--text-xs);
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
   }
 
   .pager-title {
-    font-family: var(--font-display);
+    color: var(--accent);
     font-weight: 600;
   }
 
@@ -579,10 +553,8 @@
     align-items: center;
     color: var(--text-muted);
     display: inline-flex;
-    font-size: var(--text-sm);
     gap: var(--space-2);
     text-decoration: none;
-    width: fit-content;
   }
 
   .edit-link:hover {
@@ -595,33 +567,29 @@
     }
   }
 
-  /* ---- Section index and jump cards ------------------------------------ */
+  /* ---- Section index and jump list ---------------------------------------- */
   .section-index {
-    counter-reset: none;
-    display: grid;
-    gap: var(--space-2);
+    border-top: 1px solid var(--border);
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
+  .section-index li {
+    border-bottom: 1px solid var(--border);
+  }
+
   .section-index a {
     align-items: center;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
     color: var(--text);
     display: flex;
     gap: var(--space-4);
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-4) var(--space-2);
     text-decoration: none;
-    transition:
-      border-color var(--duration-fast) var(--ease-out),
-      background var(--duration-fast) var(--ease-out);
   }
 
   .section-index a:hover {
-    background: var(--surface);
-    border-color: var(--accent-border);
+    background: var(--surface-sunken);
     color: var(--text);
   }
 
@@ -638,7 +606,6 @@
   }
 
   .section-index-title {
-    font-family: var(--font-display);
     font-size: var(--text-lg);
     font-weight: 600;
   }
@@ -665,23 +632,21 @@
   }
 
   .section-jump a {
-    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     color: var(--text);
     display: grid;
     gap: var(--space-1);
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-4);
     text-decoration: none;
   }
 
   .section-jump a:hover {
-    border-color: var(--accent-border);
+    border-color: var(--accent);
     color: var(--text);
   }
 
   .section-jump-title {
-    font-family: var(--font-display);
     font-weight: 600;
   }
 
@@ -715,63 +680,48 @@
     margin: 0 0 var(--space-6);
   }
 
-  /* ---- Code blocks ------------------------------------------------------ */
+  /* ---- Code blocks -------------------------------------------------------
+     The frame, the optional title bar and the copy button are emitted at build
+     time by the Shiki transformer in astro.config.mjs. */
   .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    margin-block: var(--space-6);
+    margin-block: var(--space-5);
     overflow: hidden;
     position: relative;
   }
 
-  .code-block[data-language]::before {
-    color: var(--text-subtle);
-    content: attr(data-language);
+  .code-title {
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
     font-family: var(--font-mono);
-    font-size: var(--text-2xs);
-    left: var(--space-4);
-    letter-spacing: var(--tracking-wide);
-    position: absolute;
-    text-transform: uppercase;
-    top: var(--space-3);
+    font-size: var(--text-xs);
+    padding: var(--space-2) 3.5rem var(--space-2) var(--space-4);
   }
 
-  /* Styled on `pre` itself, not on `.code-block pre`: the frame is added by
-     script, and a no-JS reader still gets a real code block. */
   pre {
     background: var(--code-bg);
-    border-radius: var(--radius-md);
     color: var(--code-text);
     font-size: var(--text-sm);
     line-height: var(--leading-prose);
-    margin-block: var(--space-6);
+    margin: 0;
     overflow-x: auto;
-    padding: var(--space-5);
+    padding: var(--space-4);
     tab-size: 2;
   }
 
-  .code-block pre {
-    border-radius: 0;
-    margin: 0;
-  }
-
-  .code-block[data-language] pre {
-    padding-top: var(--space-10);
-  }
-
   /* Shiki emits both palettes as custom properties; pick one per theme so a
-     light-theme reader never gets a dark-theme snippet. */
-  .astro-code,
+     light-theme reader never gets a dark-theme snippet. Only the token colors are
+     taken from it — the ground comes from --code-bg. */
   .astro-code span {
-    background-color: var(--shiki-light-bg);
     color: var(--shiki-light);
     font-style: var(--shiki-light-font-style);
     font-weight: var(--shiki-light-font-weight);
     text-decoration: var(--shiki-light-text-decoration);
   }
 
-  :root[data-theme='dark'] .astro-code,
   :root[data-theme='dark'] .astro-code span {
-    background-color: var(--shiki-dark-bg);
     color: var(--shiki-dark);
     font-style: var(--shiki-dark-font-style);
     font-weight: var(--shiki-dark-font-weight);
@@ -779,9 +729,7 @@
   }
 
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) .astro-code,
     :root:not([data-theme='light']) .astro-code span {
-      background-color: var(--shiki-dark-bg);
       color: var(--shiki-dark);
       font-style: var(--shiki-dark-font-style);
       font-weight: var(--shiki-dark-font-weight);
@@ -791,20 +739,44 @@
 
   .copy-code {
     align-items: center;
-    background: var(--code-chrome);
-    border: 0;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    color: var(--code-text);
+    color: var(--text-muted);
     cursor: pointer;
     display: flex;
-    height: 2rem;
+    height: 1.75rem;
     justify-content: center;
     opacity: 0;
     position: absolute;
-    right: var(--space-3);
+    right: var(--space-2);
     top: var(--space-2);
     transition: opacity var(--duration-fast) var(--ease-out);
-    width: 2rem;
+    width: 1.75rem;
+  }
+
+  .copy-code[hidden] {
+    display: none;
+  }
+
+  .code-block:has(.code-title) .copy-code {
+    top: 0.25rem;
+  }
+
+  .copy-code::before {
+    background: currentcolor;
+    content: '';
+    height: 1rem;
+    mask: var(--icon-copy) center / contain no-repeat;
+    width: 1rem;
+  }
+
+  .copy-code.is-copied::before {
+    mask-image: var(--icon-check);
+  }
+
+  .copy-code:hover {
+    color: var(--text);
   }
 
   .code-block:hover .copy-code,
@@ -813,8 +785,16 @@
     opacity: 1;
   }
 
-  .copy-code.is-copied {
-    color: var(--amber-500);
+  .copy-status {
+    color: var(--accent);
+    font-size: var(--text-xs);
+    position: absolute;
+    right: 2.75rem;
+    top: var(--space-2);
+  }
+
+  .code-block:has(.code-title) .copy-status {
+    top: 0.5rem;
   }
 
   @media (hover: none) {
@@ -824,8 +804,7 @@
   }
 
   /* ---- Callouts ---------------------------------------------------------
-     A tinted surface with a 1px border and a drawn icon: the tone is carried by
-     the whole block rather than a stripe glued to its edge. */
+     The only place tone colors appear: a tinted surface with a 1px border. */
   .aside {
     background: var(--note-bg);
     border: 1px solid var(--note-border);
@@ -839,24 +818,19 @@
     align-items: center;
     color: var(--note-fg);
     display: flex;
-    font-family: var(--font-display);
-    font-size: var(--text-sm);
-    font-weight: 700;
+    font-family: var(--font-text);
+    font-size: var(--text-base);
+    font-weight: 600;
     gap: var(--space-2);
-    letter-spacing: var(--tracking-wide);
     margin: 0 0 var(--space-2);
-    text-transform: uppercase;
   }
 
-  /* An identifier keeps its own casing — `MoneyColumn` is not MONEYCOLUMN. */
   .aside-title code {
     background: none;
     border: 0;
     color: inherit;
     font-size: var(--text-sm);
-    letter-spacing: 0;
     padding: 0;
-    text-transform: none;
   }
 
   .aside-body > :first-child {
@@ -899,12 +873,14 @@
     counter-reset: step;
     display: grid;
     gap: var(--space-6);
+    grid-template-columns: minmax(0, 1fr);
     list-style: none;
     margin-block: var(--space-6);
     padding: 0;
   }
 
   .steps > li {
+    min-width: 0;
     border-left: 1px solid var(--border);
     counter-increment: step;
     padding-bottom: var(--space-1);
@@ -917,10 +893,10 @@
   }
 
   .steps > li::before {
-    background: var(--surface);
-    border: 1px solid var(--accent-border);
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-full);
-    color: var(--accent);
+    color: var(--text-muted);
     content: counter(step);
     display: grid;
     font-family: var(--font-mono);
@@ -987,12 +963,10 @@
 
   .tab-panel-label {
     color: var(--text-subtle);
-    font-family: var(--font-display);
+    font-family: var(--font-text);
     font-size: var(--text-sm);
-    font-weight: 700;
-    letter-spacing: var(--tracking-wide);
+    font-weight: 600;
     margin: 0 0 var(--space-3);
-    text-transform: uppercase;
   }
 
   .tab-panel > :first-child,
@@ -1031,22 +1005,16 @@
     vertical-align: top;
   }
 
-  /* The frozen header row: it keeps its own ground while the body stays plain. */
   .table-scroll thead th {
-    background: var(--header-freeze);
+    background: var(--surface-sunken);
     color: var(--text);
-    font-family: var(--font-display);
-    font-weight: 700;
+    font-family: var(--font-text);
+    font-weight: 600;
     white-space: nowrap;
   }
 
   .table-scroll tbody th {
     font-weight: 600;
-  }
-
-  /* Zebra on hover only: the row under the pointer is the one being read. */
-  .table-scroll tbody tr:hover {
-    background: var(--row-hover);
   }
 
   .table-scroll tbody tr:last-child :is(td, th) {

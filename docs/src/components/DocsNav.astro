@@ -8,25 +8,28 @@ interface Props {
 }
 
 const { currentSlug, label = 'Documentation navigation', id } = Astro.props
+const currentSection = currentSlug?.split('/')[0]
 const groups = await getDocsNavSections()
 ---
 
 <nav class="docs-nav" aria-label={label} id={id}>
   {groups.map((group) => {
     // `recipes` and `extensions` are authored hub pages living at the section
-    // URL: the heading already links to them, so they must not repeat below it.
+    // URL, so the section index link below already covers them.
     const items = group.items.filter((item) => item.slug !== group.section.id)
 
     return (
-      <div class="docs-nav-group">
-        <a
-          class="docs-nav-heading"
-          href={withBase(`${group.section.id}/`)}
-          aria-current={group.section.id === currentSlug ? 'page' : undefined}
-        >
-          {group.section.title}
-        </a>
+      <details class="docs-nav-group" open={group.section.id === currentSection}>
+        <summary class="docs-nav-heading">{group.section.title}</summary>
         <ul>
+          <li>
+            <a
+              href={withBase(`${group.section.id}/`)}
+              aria-current={group.section.id === currentSlug ? 'page' : undefined}
+            >
+              Section index
+            </a>
+          </li>
           {items.map((item) => (
             <li>
               <a
@@ -38,7 +41,19 @@ const groups = await getDocsNavSections()
             </li>
           ))}
         </ul>
-      </div>
+      </details>
     )
   })}
 </nav>
+
+<script>
+  // The sidebar scrolls on its own, so a page deep in a long section would
+  // otherwise open with its link below the fold.
+  document.querySelectorAll<HTMLElement>('.doc-sidebar').forEach((sidebar) => {
+    const current = sidebar.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!current) return
+
+    const offset = current.getBoundingClientRect().top - sidebar.getBoundingClientRect().top
+    if (offset > sidebar.clientHeight - 80) sidebar.scrollTop += offset - sidebar.clientHeight / 2
+  })
+</script>

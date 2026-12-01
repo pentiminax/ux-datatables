@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro'
 import { withBase } from '../nav'
+import { homeSlug } from '../site'
 
 interface Props {
   trail: { label: string; href?: string }[]
@@ -12,7 +13,7 @@ const { trail } = Astro.props
 <nav class="breadcrumb" aria-label="Breadcrumb">
   <ol>
     <li>
-      <a href={withBase()}>Docs</a>
+      <a href={withBase(`${homeSlug}/`)}>Docs</a>
     </li>
     {trail.map((crumb, index) => (
       <li>
