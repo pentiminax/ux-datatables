@@ -130,8 +130,10 @@ callouts, pager), `--radius-lg` 0.75rem (search dialog).
   page path in that version (a missing page lands on the 404). The current one has
   `aria-current` and a check; versions flagged `dev` carry a "dev" tag. Escape or a click outside
   closes it.
-- **Dev banner** (`.version-banner`): a slim accent-surface strip under the header on every page of
-  a version flagged `dev` in `src/versions.ts`. It links to the same page in the default version.
+- **Version banner** (`.version-banner`): a slim accent-surface strip under the header on every page
+  (404 included) of a version flagged `dev` in `src/versions.ts` ("in development") or of any older
+  release that is not the default ("a previous version"). It links to the same page in the default
+  version.
   Stable versions render nothing.
 - **Theme toggle**: persists `light` or `dark` in `localStorage` (access wrapped in `try/catch`).
   An inline script in `<head>` applies the stored choice before first paint.

@@ -28,6 +28,7 @@ const versionPath = isNotFound
 const isDev =
   versions.find((version) => version.id === currentVersion)?.dev &&
   !versions.find((version) => version.id === defaultVersion)?.dev
+const isPrevious = !isDev && currentVersion !== defaultVersion
 ---
 
 <!doctype html>
@@ -109,12 +110,16 @@ const isDev =
       </div>
     </header>
 
-    {isDev && (
+    {(isDev || isPrevious) && (
       <div class="version-banner" role="note">
         <p>
-          You are reading the docs for {currentVersion}, which is in development.{' '}
+          {isDev
+            ? `You are reading the docs for ${currentVersion}, which is in development. `
+            : `You’re reading UX DataTables ${currentVersion}, a previous version. `}
           <a href={`${siteBase}/${defaultVersion}/${versionPath}`}>
-            Switch to the stable {defaultVersion} docs.
+            {isDev
+              ? `Switch to the stable ${defaultVersion} docs.`
+              : `View ${defaultVersion} of this page.`}
           </a>
         </p>
       </div>

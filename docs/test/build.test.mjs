@@ -285,10 +285,24 @@ test('the version switcher links to the same page in every version', async () =>
   )
 })
 
-test('only a development version carries the banner', async () => {
+test('only a development or previous version carries the banner', async () => {
   const page = await readDistFile('columns/money-column/index.html')
 
-  if (!isDev) return assert.doesNotMatch(page, /version-banner/)
+  if (!isDev && version === defaultVersion) return assert.doesNotMatch(page, /version-banner/)
+
+  if (!isDev) {
+    assert.match(
+      page,
+      new RegExp(
+        `You’re reading UX DataTables ${version.replace('.', '\\.')}, a previous version\\.`
+      )
+    )
+    assert.ok(page.includes(`href="/ux-datatables/${defaultVersion}/columns/money-column/"`))
+    return assert.match(
+      page,
+      new RegExp(`View ${defaultVersion.replace('.', '\\.')} of this page\\.`)
+    )
+  }
 
   assert.match(page, /You are reading the docs for 2\.x, which is in development\./)
   assert.ok(page.includes(`href="/ux-datatables/${defaultVersion}/columns/money-column/"`))
