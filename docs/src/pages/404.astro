@@ -1,7 +1,11 @@
 ---
 import Icon from '../components/Icon.astro'
 import Layout from '../layouts/Layout.astro'
-import { sections, withBase } from '../nav'
+import { sections } from '../nav'
+import { siteBase } from '../site'
+import { currentVersion, versions } from '../versions'
+
+const other = versions.find((version) => version.id !== currentVersion) ?? versions[0]
 ---
 
 <Layout
@@ -9,12 +13,19 @@ import { sections, withBase } from '../nav'
   description="This UX DataTables documentation page does not exist."
   wide
 >
-  <section class="not-found">
+  <section
+    class="not-found"
+    data-not-found
+    data-site-base={siteBase}
+    data-default-version={currentVersion}
+    data-versions={JSON.stringify(versions.map((version) => version.id))}
+  >
     <p class="not-found-code">404</p>
     <h1>This page moved or never existed</h1>
     <p class="not-found-lede">
-      Nothing is indexed at this address. Pick a section below, or search for the column, filter, or
-      option you were looking for.
+      Nothing is indexed at this address. It may exist in another version of the docs, or have been
+      renamed. Pick a section below, or search for the column, filter, or option you were looking
+      for.
     </p>
 
     <p>
@@ -24,9 +35,19 @@ import { sections, withBase } from '../nav'
       </button>
     </p>
 
+    <p>
+      <a data-version-link="current" href={`${siteBase}/${currentVersion}/`}>
+        Go to the {currentVersion} home
+      </a>
+      ·
+      <a data-version-link="other" href={`${siteBase}/${other.id}/`}>
+        Switch to the {other.id} docs
+      </a>
+    </p>
+
     <nav class="section-jump" aria-label="Documentation sections">
       {sections.map((section) => (
-        <a href={withBase(`${section.id}/`)}>
+        <a href={`${siteBase}/${currentVersion}/${section.id}/`} data-rel={`${section.id}/`}>
           <span class="section-jump-title">{section.title}</span>
           <span class="section-jump-description">{section.description}</span>
         </a>
@@ -34,3 +55,33 @@ import { sections, withBase } from '../nav'
     </nav>
   </section>
 </Layout>
+
+<script>
+  // GitHub Pages serves one 404.html for the whole site, built for the default
+  // version. Re-aim its links at whichever version the missing URL belonged to.
+  const root = document.querySelector<HTMLElement>('[data-not-found]')
+
+  if (root) {
+    const siteBase = root.dataset.siteBase ?? ''
+    const ids: string[] = JSON.parse(root.dataset.versions ?? '[]')
+    const segment = location.pathname.startsWith(`${siteBase}/`)
+      ? location.pathname.slice(siteBase.length + 1).split('/')[0]
+      : ''
+    const current = ids.includes(segment) ? segment : (root.dataset.defaultVersion ?? ids[0])
+    const other = ids.find((id) => id !== current) ?? current
+
+    const link = (kind: string, version: string, label: string) => {
+      const anchor = root.querySelector<HTMLAnchorElement>(`[data-version-link="${kind}"]`)
+      if (!anchor) return
+      anchor.href = `${siteBase}/${version}/`
+      anchor.textContent = label
+    }
+
+    link('current', current, `Go to the ${current} home`)
+    link('other', other, `Switch to the ${other} docs`)
+
+    root.querySelectorAll<HTMLAnchorElement>('[data-rel]').forEach((anchor) => {
+      anchor.href = `${siteBase}/${current}/${anchor.dataset.rel}`
+    })
+  }
+</script>

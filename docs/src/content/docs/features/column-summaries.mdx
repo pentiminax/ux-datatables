@@ -1,7 +1,7 @@
 ---
 title: Column Summaries
 description: Show totals, averages, minimums, maximums, and counts in the table footer
-order: 35
+order: 30
 navTitle: Column Summaries
 ---
 
@@ -45,12 +45,12 @@ final class OrdersDataTable extends AbstractDataTable
 }
 ```
 
-| Summarizer | Result | Column |
-| --- | --- | --- |
-| `Sum` | Total of the values | Numeric |
-| `Average` | Mean of the values | Numeric |
-| `Min` / `Max` | Smallest and largest value | Numeric |
-| `Count` | Number of non-null values (empty strings included) | Any |
+| Summarizer    | Result                                             | Column  |
+| ------------- | -------------------------------------------------- | ------- |
+| `Sum`         | Total of the values                                | Numeric |
+| `Average`     | Mean of the values                                 | Numeric |
+| `Min` / `Max` | Smallest and largest value                         | Numeric |
+| `Count`       | Number of non-null values (empty strings included) | Any     |
 
 Each summarizer takes an optional label (`Sum::new('Revenue')`). Without one, the translated default
 is used (`summary.sum`, `summary.avg`, and so on, in the `DataTables` domain). A column holds one

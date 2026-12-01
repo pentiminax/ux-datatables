@@ -8,8 +8,8 @@ Let's create a simple users table in under 5 minutes.
 
 <Aside type="tip">
   New application? Run `php bin/console ux-datatables:install` first, so the page loads only the
-  DataTables packages it uses. See
-  [Loading only the extensions you use](/guide/package-loading/).
+  DataTables packages it uses. See [Loading only the extensions you
+  use](/build-tables/package-loading/).
 </Aside>
 
 <Steps>
@@ -162,8 +162,7 @@ $emailColumn = EmailColumn::new('email', 'Email')
 
 Add the `#[AsDataTable]` attribute to let the bundle query your entity and map its rows:
 
-```php
-// src/DataTables/UsersDataTable.php
+```php title="src/DataTables/UsersDataTable.php"
 namespace App\DataTables;
 
 use App\Entity\User;
@@ -193,7 +192,8 @@ a cell.
 <Aside type="caution" title="Edit, delete and detail actions need a voter">
   Row actions that change or reveal data ask Symfony Security first: `DT_EDIT_ROW`, `DT_DELETE_ROW`
   and `DT_VIEW_ROW_DETAILS`. With the SecurityBundle and a firewall, the endpoints answer `403`
-  unless a voter grants them on your entity. See [Authorization and Voters](/guide/security/).
+  unless a voter grants them on your entity. See [Authorization and
+  Voters](/getting-started/security/).
 </Aside>
 
 Then in your controller:
@@ -219,5 +219,5 @@ public function index(UsersDataTable $table, DataTableResponder $responder, Requ
 ```
 
 <Aside type="tip">
-  Learn more about all available options in the [Usage](/guide/usage/) guide.
+  Learn more about all available options in the [Usage](/build-tables/usage/) guide.
 </Aside>

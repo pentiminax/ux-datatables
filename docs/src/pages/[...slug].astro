@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content'
 import Aside from '../components/Aside.astro'
-import Breadcrumb from '../components/Breadcrumb.astro'
 import DocsDrawer from '../components/DocsDrawer.astro'
 import DocsNav from '../components/DocsNav.astro'
 import Icon from '../components/Icon.astro'
@@ -12,7 +11,8 @@ import Table from '../components/Table.astro'
 import Tabs from '../components/Tabs.astro'
 import Toc from '../components/Toc.astro'
 import Layout from '../layouts/Layout.astro'
-import { getDocsNav, withBase } from '../nav'
+import { getDocsNav } from '../nav'
+import { editUrl, lastUpdated } from '../site'
 
 export async function getStaticPaths() {
   const entries = await getCollection('docs')
@@ -33,8 +33,7 @@ const current = nav[index]
 const previous = nav[index - 1]
 const next = nav[index + 1]
 
-const editUrl = `https://github.com/pentiminax/ux-datatables/edit/main/docs/src/content/docs/${entry.id}.mdx`
-const isSectionHub = !entry.id.includes('/')
+const updated = lastUpdated(entry.filePath!)
 ---
 
 <Layout title={`${entry.data.title} | UX DataTables`} description={entry.data.description}>
@@ -51,16 +50,6 @@ const isSectionHub = !entry.id.includes('/')
 
     <article class="doc-article" data-pagefind-body>
       <header class="doc-header">
-        <Breadcrumb
-          trail={
-            isSectionHub
-              ? [{ label: current.section.title }]
-              : [
-                  { label: current.section.title, href: withBase(`${current.section.id}/`) },
-                  { label: entry.data.title },
-                ]
-          }
-        />
         <h1>{entry.data.title}</h1>
         <p class="doc-lede">{entry.data.description}</p>
       </header>
@@ -68,10 +57,23 @@ const isSectionHub = !entry.id.includes('/')
       <Content components={{ Aside, Steps, TabItem, Table, Tabs }} />
 
       <footer class="doc-footer">
-        <a class="edit-link" href={editUrl}>
-          <Icon name="pencil" size={16} />
-          Edit this page on GitHub
-        </a>
+        <div class="doc-meta">
+          <a class="edit-link" href={editUrl(entry.filePath!)}>
+            <Icon name="pencil" size={16} />
+            Edit this page on GitHub
+          </a>
+          {updated && (
+            <p>
+              Last updated{' '}
+              <time datetime={updated}>
+                {new Date(updated).toLocaleDateString('en-US', {
+                  dateStyle: 'long',
+                  timeZone: 'UTC',
+                })}
+              </time>
+            </p>
+          )}
+        </div>
         <Pager previous={previous} next={next} />
       </footer>
     </article>

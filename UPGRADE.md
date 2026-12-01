@@ -1186,7 +1186,7 @@ data_tables:
   `@hotwired/stimulus`. Your application registers the packages it uses.
 
 To switch to `registered`, run the command below and clear the cache. Packages and styles are
-described in [Loading only the extensions you use](https://pentiminax.github.io/ux-datatables/guide/package-loading/).
+described in [Loading only the extensions you use](https://pentiminax.github.io/ux-datatables/2.x/build-tables/package-loading/).
 
 ```bash
 php bin/console ux-datatables:install --style=tailwind buttons responsive select

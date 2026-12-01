@@ -13,51 +13,31 @@
     --indigo-500: #5b5bd6;
     --indigo-600: #4a46c4;
     --indigo-700: #3c39a3;
-    --indigo-800: #2e2c7c;
-    --indigo-900: #23225e;
-    --indigo-950: #1a1944;
 
-    --amber-50: #fdf9e9;
-    --amber-100: #fbf1c9;
+    /* Callout tones only: the reading surface itself stays neutral. */
     --amber-300: #f8e39b;
-    --amber-500: #f4d35e;
-    --amber-600: #d9b02f;
     --amber-700: #a17c11;
     --amber-800: #6f550a;
-
-    --crimson-50: #fdedee;
-    --crimson-100: #fbdadd;
     --crimson-300: #f19aa1;
-    --crimson-500: #e23845;
-    --crimson-600: #c62734;
     --crimson-700: #9c1d28;
-    --crimson-800: #6f141c;
-
-    --teal-50: #e6f6f1;
-    --teal-100: #cbeade;
     --teal-300: #7fd0b8;
-    --teal-500: #109e7a;
-    --teal-600: #0d8265;
     --teal-700: #0a6350;
-    --teal-800: #07463a;
 
-    --slate-0: #ffffff;
-    --slate-25: #f7f9fc;
-    --slate-50: #eff3f9;
-    --slate-100: #e3e9f2;
-    --slate-200: #cbd4e3;
-    --slate-300: #a6b2c8;
-    --slate-400: #7b8aa5;
-    --slate-500: #5a6880;
-    --slate-600: #414d63;
-    --slate-700: #2b3549;
-    --slate-800: #1a2233;
-    --slate-850: #141b2a;
-    --slate-900: #0f1524;
-    --slate-950: #0b1020;
+    --gray-0: #ffffff;
+    --gray-25: #fafafa;
+    --gray-50: #f4f4f5;
+    --gray-200: #e0e0e3;
+    --gray-300: #c9c9ce;
+    --gray-400: #8b8b94;
+    --gray-500: #686870;
+    --gray-600: #52525a;
+    --gray-700: #3f3f46;
+    --gray-800: #27272a;
+    --gray-900: #18181b;
+    --gray-925: #141416;
+    --gray-950: #0e0e10;
 
-    /* Type */
-    --font-display: 'Familjen Grotesk', ui-sans-serif, system-ui, sans-serif;
+    /* Type: one text family, one mono. */
     --font-text: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
 
@@ -67,19 +47,15 @@
     --text-base: 1rem;
     --text-md: 1.0625rem;
     --text-lg: 1.1875rem;
-    --text-xl: clamp(1.25rem, 1.19rem + 0.3vw, 1.4rem);
-    --text-2xl: clamp(1.5rem, 1.34rem + 0.8vw, 1.9rem);
-    --text-3xl: clamp(1.9rem, 1.6rem + 1.5vw, 2.6rem);
-    --text-4xl: clamp(2.4rem, 1.7rem + 3.4vw, 4rem);
+    --text-xl: 1.3125rem;
+    --text-2xl: 1.625rem;
+    --text-3xl: clamp(1.9rem, 1.7rem + 1vw, 2.375rem);
 
-    --leading-tight: 1.08;
     --leading-snug: 1.3;
     --leading-normal: 1.5;
-    --leading-prose: 1.72;
+    --leading-prose: 1.7;
 
-    --tracking-tight: -0.022em;
     --tracking-snug: -0.012em;
-    --tracking-normal: 0;
     --tracking-wide: 0.06em;
 
     /* Space — 4px base */
@@ -94,204 +70,154 @@
     --space-12: 3rem;
     --space-16: 4rem;
     --space-20: 5rem;
-    --space-24: 6rem;
 
-    --radius-sm: 0.375rem;
-    --radius-md: 0.625rem;
-    --radius-lg: 1rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
     --radius-full: 999px;
 
-    /* Layout */
-    --layout-max: 82rem;
-    --prose-max: 46rem;
-    --sidebar-w: 16rem;
-    --toc-w: 14rem;
-    --header-h: 4rem;
+    /* Layout: the shell spans the whole viewport; only the reading column is capped. */
+    --prose-max: 50rem;
+    --sidebar-w: 17rem;
+    --toc-w: 15rem;
+    --header-h: 3.5rem;
+    --gutter: var(--space-4);
 
-    /* Motion */
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
     --duration-fast: 120ms;
     --duration-base: 220ms;
-    --duration-slow: 520ms;
   }
 
   /* ---- Light theme (default) ---------------------------------------- */
   :root {
     color-scheme: light;
 
-    --bg: var(--slate-25);
-    --bg-subtle: var(--slate-50);
-    --surface: var(--slate-0);
-    --surface-raised: var(--slate-0);
-    --surface-sunken: var(--slate-50);
-    --surface-inverse: var(--slate-950);
-    --text-inverse: var(--slate-25);
+    --bg: var(--gray-0);
+    --surface: var(--gray-0);
+    --surface-sunken: var(--gray-50);
 
-    --border: var(--slate-100);
-    --border-strong: var(--slate-200);
+    --border: var(--gray-200);
+    --border-strong: var(--gray-300);
 
-    /* Table grid: the site borrows the vocabulary of the thing it documents. */
-    --rule: var(--slate-100);
-    --row-hover: var(--indigo-50);
-    --header-freeze: var(--slate-50);
-
-    --text: var(--slate-800);
-    --text-muted: var(--slate-500);
-    --text-subtle: var(--slate-400);
+    --text: var(--gray-900);
+    --text-muted: var(--gray-600);
+    --text-subtle: var(--gray-500);
 
     --accent: var(--indigo-600);
     --accent-hover: var(--indigo-700);
     --accent-surface: var(--indigo-50);
     --accent-border: var(--indigo-200);
-    --accent-contrast: var(--slate-0);
-
-    --brand-warm: var(--amber-700);
-    --brand-warm-surface: var(--amber-50);
-    --brand-symfony: var(--crimson-600);
+    --accent-contrast: var(--gray-0);
 
     --focus: var(--indigo-500);
-    --focus-halo: color-mix(in srgb, var(--amber-500) 55%, transparent);
 
-    --shadow-1: 0 1px 2px rgb(15 21 36 / 0.06), 0 1px 3px rgb(15 21 36 / 0.05);
-    --shadow-2: 0 2px 4px rgb(15 21 36 / 0.05), 0 8px 18px -6px rgb(15 21 36 / 0.12);
-    --shadow-3: 0 4px 8px rgb(15 21 36 / 0.06), 0 22px 48px -12px rgb(15 21 36 / 0.22);
+    --shadow-popover: 0 1px 2px rgb(0 0 0 / 0.04), 0 16px 40px -16px rgb(0 0 0 / 0.25);
+    --scrim: rgb(14 14 16 / 0.4);
 
-    --code-bg: var(--slate-950);
-    --code-text: var(--slate-50);
-    --code-chrome: color-mix(in srgb, var(--slate-25) 12%, transparent);
+    --code-bg: var(--gray-25);
+    --code-text: var(--gray-900);
 
     --note-fg: var(--indigo-700);
     --note-bg: var(--indigo-50);
     --note-border: var(--indigo-200);
     --tip-fg: var(--teal-700);
-    --tip-bg: var(--teal-50);
-    --tip-border: var(--teal-300);
+    --tip-bg: #effaf6;
+    --tip-border: #cbeade;
     --warning-fg: var(--amber-800);
-    --warning-bg: var(--amber-50);
-    --warning-border: var(--amber-600);
+    --warning-bg: #fdf9e9;
+    --warning-border: #f0deb2;
     --danger-fg: var(--crimson-700);
-    --danger-bg: var(--crimson-50);
-    --danger-border: var(--crimson-300);
+    --danger-bg: #fdf0f1;
+    --danger-border: #f5c9cd;
   }
 
   /* ---- Dark theme ----------------------------------------------------
-     Declared twice on purpose: the media query serves visitors before the
-     inline theme script runs (and with JS disabled), the attribute serves the
-     explicit toggle and must win in both directions. */
+     Declared twice on purpose: the media query serves visitors who never touched
+     the toggle (and runs before any script), the attribute serves the explicit
+     choice and must win in both directions. Keep the two blocks identical. */
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) {
       color-scheme: dark;
 
-      --bg: var(--slate-950);
-      --bg-subtle: var(--slate-900);
-      --surface: var(--slate-850);
-      --surface-raised: var(--slate-800);
-      --surface-sunken: var(--slate-900);
-      --surface-inverse: var(--slate-25);
-      --text-inverse: var(--slate-950);
+      --bg: var(--gray-950);
+      --surface: var(--gray-900);
+      --surface-sunken: var(--gray-925);
 
-      --border: #232d42;
-      --border-strong: var(--slate-600);
+      --border: var(--gray-800);
+      --border-strong: var(--gray-700);
 
-      --rule: #1c2437;
-      --row-hover: #1b1e3a;
-      --header-freeze: var(--slate-900);
-
-      --text: #e8ecf5;
-      --text-muted: var(--slate-300);
-      --text-subtle: var(--slate-400);
+      --text: #ececef;
+      --text-muted: #a8a8b1;
+      --text-subtle: var(--gray-400);
 
       --accent: var(--indigo-300);
       --accent-hover: var(--indigo-200);
-      --accent-surface: #1d1e40;
+      --accent-surface: #1c1d3b;
       --accent-border: #34357a;
-      --accent-contrast: var(--slate-950);
+      --accent-contrast: var(--gray-950);
 
-      --brand-warm: var(--amber-500);
-      --brand-warm-surface: #2c2411;
-      --brand-symfony: #f4737d;
+      --focus: var(--indigo-300);
 
-      --focus: var(--amber-500);
-      --focus-halo: color-mix(in srgb, var(--indigo-400) 55%, transparent);
+      --shadow-popover: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.7);
+      --scrim: rgb(0 0 0 / 0.6);
 
-      --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
-      --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 10px 22px -8px rgb(0 0 0 / 0.6);
-      --shadow-3: 0 4px 10px rgb(0 0 0 / 0.45), 0 26px 56px -14px rgb(0 0 0 / 0.7);
-
-      --code-bg: #0d1322;
-      --code-text: var(--slate-100);
-      --code-chrome: color-mix(in srgb, var(--slate-25) 10%, transparent);
+      --code-bg: var(--gray-925);
+      --code-text: #ececef;
 
       --note-fg: var(--indigo-200);
-      --note-bg: #1a1b3c;
-      --note-border: #383a80;
+      --note-bg: #17182f;
+      --note-border: #2e3068;
       --tip-fg: var(--teal-300);
-      --tip-bg: #0b2c25;
-      --tip-border: #16604d;
+      --tip-bg: #0c211c;
+      --tip-border: #174d3f;
       --warning-fg: var(--amber-300);
-      --warning-bg: #2b2310;
-      --warning-border: var(--amber-700);
+      --warning-bg: #231d0e;
+      --warning-border: #4d3c14;
       --danger-fg: #f8a3aa;
-      --danger-bg: #33151a;
-      --danger-border: var(--crimson-700);
+      --danger-bg: #2a1215;
+      --danger-border: #5c2329;
     }
   }
 
   :root[data-theme='dark'] {
     color-scheme: dark;
 
-    --rule: #1c2437;
-    --row-hover: #1b1e3a;
-    --header-freeze: var(--slate-900);
+    --bg: var(--gray-950);
+    --surface: var(--gray-900);
+    --surface-sunken: var(--gray-925);
 
-    --bg: var(--slate-950);
-    --bg-subtle: var(--slate-900);
-    --surface: var(--slate-850);
-    --surface-raised: var(--slate-800);
-    --surface-sunken: var(--slate-900);
-    --surface-inverse: var(--slate-25);
-    --text-inverse: var(--slate-950);
+    --border: var(--gray-800);
+    --border-strong: var(--gray-700);
 
-    --border: #232d42;
-    --border-strong: var(--slate-600);
-
-    --text: #e8ecf5;
-    --text-muted: var(--slate-300);
-    --text-subtle: var(--slate-400);
+    --text: #ececef;
+    --text-muted: #a8a8b1;
+    --text-subtle: var(--gray-400);
 
     --accent: var(--indigo-300);
     --accent-hover: var(--indigo-200);
-    --accent-surface: #1d1e40;
+    --accent-surface: #1c1d3b;
     --accent-border: #34357a;
-    --accent-contrast: var(--slate-950);
+    --accent-contrast: var(--gray-950);
 
-    --brand-warm: var(--amber-500);
-    --brand-warm-surface: #2c2411;
-    --brand-symfony: #f4737d;
+    --focus: var(--indigo-300);
 
-    --focus: var(--amber-500);
-    --focus-halo: color-mix(in srgb, var(--indigo-400) 55%, transparent);
+    --shadow-popover: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.7);
+    --scrim: rgb(0 0 0 / 0.6);
 
-    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
-    --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 10px 22px -8px rgb(0 0 0 / 0.6);
-    --shadow-3: 0 4px 10px rgb(0 0 0 / 0.45), 0 26px 56px -14px rgb(0 0 0 / 0.7);
-
-    --code-bg: #0d1322;
-    --code-text: var(--slate-100);
-    --code-chrome: color-mix(in srgb, var(--slate-25) 10%, transparent);
+    --code-bg: var(--gray-925);
+    --code-text: #ececef;
 
     --note-fg: var(--indigo-200);
-    --note-bg: #1a1b3c;
-    --note-border: #383a80;
+    --note-bg: #17182f;
+    --note-border: #2e3068;
     --tip-fg: var(--teal-300);
-    --tip-bg: #0b2c25;
-    --tip-border: #16604d;
+    --tip-bg: #0c211c;
+    --tip-border: #174d3f;
     --warning-fg: var(--amber-300);
-    --warning-bg: #2b2310;
-    --warning-border: var(--amber-700);
+    --warning-bg: #231d0e;
+    --warning-border: #4d3c14;
     --danger-fg: #f8a3aa;
-    --danger-bg: #33151a;
-    --danger-border: var(--crimson-700);
+    --danger-bg: #2a1215;
+    --danger-border: #5c2329;
   }
 }
