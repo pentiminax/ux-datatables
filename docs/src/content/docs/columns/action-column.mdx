@@ -561,7 +561,7 @@ Access is checked before the template renders. The endpoint always requires
 a configured permission — there is no fallback. If the action also declares a `permission()`, that
 permission is checked in addition: a per-row resolver receives the located entity (never a raw array
 row, even if the table's provider hydrates arrays elsewhere — see
-[`Action::permission()`](/guide/security/) for the full contract), and a
+[`Action::permission()`](/getting-started/security/) for the full contract), and a
 static permission is evaluated as-is. An action the user cannot see is an action they cannot fetch.
 
 <Aside type="note">
@@ -576,6 +576,6 @@ static permission is evaluated as-is. An action the user cannot see is an action
 
 - [Edit Modal](/reference/edit-modal/)
 - [Securing Ajax Routes](/getting-started/security/)
-- [Authorization and Voters](/guide/security/)
+- [Authorization and Voters](/getting-started/security/)
 - [Recipe: Actions with CSRF and voter](/recipes/actions-csrf-voter/)
 - [Columns Overview](/columns/overview/)

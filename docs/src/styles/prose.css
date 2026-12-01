@@ -11,23 +11,13 @@
   }
 
   .doc-article h2 {
-    border-top: 1px solid var(--border);
     font-size: var(--text-2xl);
-    margin: var(--space-16) 0 var(--space-4);
-    padding-top: var(--space-8);
-  }
-
-  /* The header already closes with a rule, so the first section must not stack
-     a second one under it with an empty band in between. */
-  .doc-header + h2 {
-    border-top: 0;
-    margin-top: var(--space-8);
-    padding-top: 0;
+    margin: var(--space-12) 0 var(--space-4);
   }
 
   .doc-article h3 {
     font-size: var(--text-xl);
-    margin: var(--space-10) 0 var(--space-3);
+    margin: var(--space-8) 0 var(--space-3);
   }
 
   .doc-article h4 {
@@ -59,7 +49,7 @@
 
   .doc-article strong {
     color: var(--text);
-    font-weight: 700;
+    font-weight: 600;
   }
 
   .doc-article :not(pre) > code {

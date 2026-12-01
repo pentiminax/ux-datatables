@@ -1,7 +1,7 @@
 ---
 title: Styling
 description: Use Bootstrap or the default DataTables theme
-order: 40
+order: 70
 ---
 
 The bundle styles DataTables for the DataTables.net theme (`dt`, which the Tailwind theme builds on) and for Bootstrap 5 (`bs5`). Declare which one you use in the bundle config. `bin/console ux-datatables:install` writes it for you.
@@ -9,10 +9,10 @@ The bundle styles DataTables for the DataTables.net theme (`dt`, which the Tailw
 ```yaml
 # config/packages/data_tables.yaml
 data_tables:
-    style_framework: dt # dt | bs5
+  style_framework: dt # dt | bs5
 ```
 
-A single table overrides it with `styleFramework()`. See [styleFramework](/guide/options/#styleframework).
+A single table overrides it with `styleFramework()`. See [styleFramework](/build-tables/options/#styleframework).
 
 <Aside type="caution" title="Bootstrap 3 and 4 are removed">
   Bootstrap 3 and 4 (`bs`, `bs4`) are not supported since 2.0. Use `bs5` for Bootstrap 5 or `dt`
@@ -21,7 +21,7 @@ A single table overrides it with `styleFramework()`. See [styleFramework](/guide
 
 ## How It Works
 
-The controller uses the framework your config or the table declares, and `dt` when none is declared. It does not inspect the page stylesheets. The framework must have its packages registered (see [Frontend packages](/guide/package-loading/)), and a table that requests a style with no registered adapter fails with a message naming the missing registration.
+The controller uses the framework your config or the table declares, and `dt` when none is declared. It does not inspect the page stylesheets. The framework must have its packages registered (see [Frontend packages](/build-tables/package-loading/)), and a table that requests a style with no registered adapter fails with a message naming the missing registration.
 
 ## Switching Frameworks
 
@@ -92,7 +92,7 @@ import 'datatables.net-dt/css/dataTables.dataTables.min.css'
 
 ## Framework Setup
 
-The install command registers and installs the packages of your kit (see [Frontend packages](/guide/package-loading/)).
+The install command registers and installs the packages of your kit (see [Frontend packages](/build-tables/package-loading/)).
 
 ### DataTables Default
 

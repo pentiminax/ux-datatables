@@ -21,24 +21,18 @@ export interface NavItem {
 export const sections: NavSection[] = [
   {
     id: 'getting-started',
-    title: 'Getting started',
+    title: 'Get started',
     description: 'Install the bundle, render a first table, and secure the Ajax routes it exposes.',
+  },
+  {
+    id: 'build-tables',
+    title: 'Build tables',
+    description: 'Configuration, options, styling, filters, and the two processing modes in depth.',
   },
   {
     id: 'features',
     title: 'Features',
     description: 'What the bundle does, and which processing mode a given table should use.',
-  },
-  {
-    id: 'recipes',
-    title: 'Recipes',
-    description:
-      'Complete tables you can paste into a project — entity, table class, controller, template.',
-  },
-  {
-    id: 'guide',
-    title: 'Guide',
-    description: 'Configuration, options, styling, filters, and the two processing modes in depth.',
   },
   {
     id: 'columns',
@@ -54,6 +48,12 @@ export const sections: NavSection[] = [
     id: 'integrations',
     title: 'Integrations',
     description: 'API Platform column discovery and live updates over Mercure.',
+  },
+  {
+    id: 'recipes',
+    title: 'Recipes',
+    description:
+      'Complete tables you can paste into a project — entity, table class, controller, template.',
   },
   {
     id: 'reference',

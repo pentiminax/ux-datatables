@@ -4,8 +4,11 @@ import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeSlug from 'rehype-slug'
+import { siteBase } from './src/site.ts'
+import { redirects } from './src/redirects.ts'
+import { currentVersion } from './src/versions.ts'
 
-const base = '/ux-datatables'
+const base = `${siteBase}/${currentVersion}`
 
 /** Depth-first map over every element node, replacing whatever the visitor returns. */
 function mapElements(tree, visit) {
@@ -68,6 +71,46 @@ function rehypeBaseLinks() {
     })
 }
 
+const element = (tagName, properties, children = []) => ({
+  type: 'element',
+  tagName,
+  properties,
+  children,
+})
+
+/**
+ * Wraps every highlighted block in a frame carrying the copy button and, when
+ * the fence meta has one, a title bar: ```php title="src/DataTable/UserTable.php"
+ */
+const codeBlockTransformer = {
+  name: 'code-block-frame',
+  root(root) {
+    const pre = root.children[0]
+    if (pre?.type !== 'element') return
+
+    const meta = this.options.meta
+    const raw = typeof meta === 'string' ? meta : (meta?.__raw ?? '')
+    const match = /\btitle=(?:"([^"]*)"|'([^']*)')/.exec(raw)
+    const title = match ? (match[1] ?? match[2]) : ''
+
+    root.children = [
+      element('div', { className: ['code-block'] }, [
+        ...(title
+          ? [element('div', { className: ['code-title'] }, [{ type: 'text', value: title }])]
+          : []),
+        pre,
+        element('button', {
+          className: ['copy-code'],
+          type: 'button',
+          ariaLabel: 'Copy code',
+          hidden: true,
+        }),
+        element('span', { className: ['copy-status'], role: 'status' }),
+      ]),
+    ]
+  },
+}
+
 const rehypePlugins = [
   rehypeSlug,
   [
@@ -91,7 +134,11 @@ export default defineConfig({
   site: 'https://pentiminax.github.io',
   base,
   output: 'static',
+  outDir: process.env.DOCS_OUT_DIR ?? 'dist',
   trailingSlash: 'always',
+  redirects: {
+    ...Object.fromEntries(Object.entries(redirects).map(([from, to]) => [from, `${base}${to}`])),
+  },
   integrations: [mdx(), sitemap()],
   markdown: {
     shikiConfig: {
@@ -100,6 +147,7 @@ export default defineConfig({
         dark: 'github-dark',
       },
       defaultColor: false,
+      transformers: [codeBlockTransformer],
     },
     processor: unified({
       rehypePlugins,

@@ -92,7 +92,7 @@ Exports are not affected: they read every filtered row by design.
 
 Row count above which a table that embeds its rows in the page is reported. An entity table that
 does not call `serverSide()` reads every matching row at render time and embeds it in the HTML (see
-[Client-side Processing](/guide/client-side-processing/)). Past the threshold, the bundle logs a
+[Client-side Processing](/build-tables/client-side-processing/)). Past the threshold, the bundle logs a
 warning through the `logger` service naming the table class, the row count and the fix, and the
 [profiler panel](/reference/profiler/) highlights the table.
 
