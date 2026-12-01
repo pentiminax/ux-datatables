@@ -5,12 +5,12 @@
  *
  * Writes <outDir>/<version>/ for each build, the root redirect to the default
  * version, the root 404.html, a sitemap index, and one redirect stub per page
- * of the default version at its old, unversioned URL.
+ * of the legacy version at its old, unversioned URL.
  */
 import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { siteBase } from '../src/site.ts'
-import { defaultVersion } from '../src/versions.ts'
+import { defaultVersion, legacyVersion } from '../src/versions.ts'
 
 export const siteOrigin = 'https://pentiminax.github.io'
 
@@ -56,8 +56,11 @@ function write(file, contents) {
 export function assemble(out, builds) {
   const dists = Object.fromEntries(builds)
 
-  if (!dists[defaultVersion]) {
-    throw new Error(`The default version ${defaultVersion} has no build to assemble.`)
+  for (const [role, version] of [
+    ['default', defaultVersion],
+    ['legacy', legacyVersion],
+  ]) {
+    if (!dists[version]) throw new Error(`The ${role} version ${version} has no build to assemble.`)
   }
 
   rmSync(out, { recursive: true, force: true })
@@ -85,8 +88,8 @@ ${builds
 `
   )
 
-  for (const path of pagePaths(dists[defaultVersion])) {
-    write(join(out, path, 'index.html'), redirectPage(`${siteBase}/${defaultVersion}/${path}`))
+  for (const path of pagePaths(dists[legacyVersion])) {
+    write(join(out, path, 'index.html'), redirectPage(`${siteBase}/${legacyVersion}/${path}`))
   }
 }
 

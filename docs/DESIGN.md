@@ -172,13 +172,16 @@ The site serves several documentation versions, listed in `src/versions.ts` (`ve
 `defaultVersion`). Each version's content lives on the git branch of the same name (`1.x`, `2.x`);
 the shell code is identical on every branch.
 
-- **Build one version locally.** `DOCS_VERSION=2.x npm run build` (default `1.x`) builds with base
-  `/ux-datatables/2.x`. `DOCS_OUT_DIR=dist-2x` writes it elsewhere, and the same variables apply to
+- **Build one version locally.** `DOCS_VERSION=1.x npm run build` (default `2.x`) builds with base
+  `/ux-datatables/1.x`. `DOCS_OUT_DIR=dist-1x` writes it elsewhere, and the same variables apply to
   `npm run test:build`. `npm run dev` also honors `DOCS_VERSION`.
 - **Deploy.** `.github/workflows/docs.yaml` builds every version from its branch and runs
   `scripts/assemble.mjs`, which copies each build under `<version>/`, adds the root redirect to the
   default version's home, the root `404.html` (which picks the version from the URL), a root
   `sitemap-index.xml`, and a redirect stub for every old unversioned URL.
-- **Flip the default at 2.0.** In `src/versions.ts`, set `defaultVersion = '2.x'` and remove the
-  `dev` flag from `2.x`. The root redirect, the 404, the legacy stubs, and the banner follow.
-  The legacy stubs are built from the default version's pages, so they then point at `2.x`.
+- **Default and legacy versions.** `defaultVersion` (`2.x`) is served at the root and carries no
+  banner. `legacyVersion` (`1.x`) is the version the site served before URLs were versioned: the
+  stubs for old unversioned URLs are built from its pages and point at it.
+- **Add a future 3.x as dev.** Add `{ id: '3.x', dev: true }` to `versions` (the switcher lists them
+  in order) and add the `3.x` branch to the docs workflow. Its pages get the dev banner linking to
+  the default version. At its release, move it to the default and drop its `dev` flag.

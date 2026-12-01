@@ -24,15 +24,15 @@ function fakeBuild(root, version, pages) {
 test('assembling two builds serves both, redirects the root and the legacy URLs', () => {
   const root = mkdtempSync(join(tmpdir(), 'assemble-'))
   const out = join(root, 'site')
-  const stable = fakeBuild(root, '1.x', ['build-tables/filters/', 'guide/filters/'])
-  const dev = fakeBuild(root, '2.x', ['build-tables/filters/'])
+  const legacy = fakeBuild(root, '1.x', ['build-tables/filters/', 'guide/filters/'])
+  const current = fakeBuild(root, '2.x', ['build-tables/filters/'])
 
-  execFileSync('node', [script, out, `1.x=${stable}`, `2.x=${dev}`])
+  execFileSync('node', [script, out, `1.x=${legacy}`, `2.x=${current}`])
 
   const read = (path) => readFileSync(join(out, path), 'utf8')
 
-  assert.match(read('index.html'), /url=\/ux-datatables\/1\.x\//)
-  assert.match(read('404.html'), /1\.x 404\.html/)
+  assert.match(read('index.html'), /url=\/ux-datatables\/2\.x\//)
+  assert.match(read('404.html'), /2\.x 404\.html/)
   assert.match(read('1.x/build-tables/filters/index.html'), /1\.x/)
   assert.match(read('2.x/build-tables/filters/index.html'), /2\.x/)
 
@@ -51,11 +51,20 @@ test('assembling two builds serves both, redirects the root and the legacy URLs'
   assert.match(read('sitemap-index.xml'), /ux-datatables\/2\.x\/sitemap-index\.xml/)
 })
 
-test('assembling without the default version fails', () => {
+test('assembling without the default or the legacy version fails', () => {
   const root = mkdtempSync(join(tmpdir(), 'assemble-'))
-  const dev = fakeBuild(root, '2.x', [])
+  const builds = { '1.x': fakeBuild(root, '1.x', []), '2.x': fakeBuild(root, '2.x', []) }
 
-  assert.throws(() =>
-    execFileSync('node', [script, join(root, 'site'), `2.x=${dev}`], { stdio: 'pipe' })
-  )
+  for (const [missing, kept] of [
+    ['2.x', '1.x'],
+    ['1.x', '2.x'],
+  ]) {
+    assert.throws(
+      () =>
+        execFileSync('node', [script, join(root, 'site'), `${kept}=${builds[kept]}`], {
+          stdio: 'pipe',
+        }),
+      missing
+    )
+  }
 })
