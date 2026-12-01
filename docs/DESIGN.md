@@ -89,12 +89,12 @@ One family for every piece of text, headings included: **Source Sans 3** (400, 6
 The shell uses the whole viewport width; there is no centered container around it.
 
 - **Home** (`src/pages/index.astro`): the version root, in the same shell but splash-style like nod's
-  docs home. No sidebar, table of contents, breadcrumb, or pager; `.home` is centered at 72rem. It
+  docs home. No sidebar, table of contents, or pager; `.home` is centered at 72rem. It
   holds a hero (title, one-line tagline, Install and "What is UX DataTables?" buttons), a titled PHP
   example (no screenshot exists, so no image), a "Start here" 2x2 grid of hand-picked links
   (`.home-card`), and an "Explore the docs" grid generated from `sections` in `src/nav.ts`
   (`.home-link-card`, real links with the global focus ring). Below 900px the docs bar and drawer
-  still give access to the full navigation. The logo and the breadcrumb root link here.
+  still give access to the full navigation. The logo links to the docs root.
 - **Header** (`.site-header`): sticky, full width, 3.5rem. A three-column grid so the search trigger
   stays centered: logo plus the version switcher (`.header-version`) on
   the left, the search trigger (`⌘K` on Apple platforms, `Ctrl K` elsewhere) in the middle, the

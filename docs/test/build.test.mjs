@@ -137,7 +137,6 @@ test('every documentation page carries the reading chrome', async () => {
   for (const [i, page] of pages.entries()) {
     const route = docRoutes[i]
 
-    assert.match(page, /aria-label="Breadcrumb"/, `${route} has no breadcrumb`)
     assert.match(page, /<dialog class="docs-drawer"/, `${route} has no mobile drawer`)
     assert.match(page, /aria-label="Documentation navigation"/, `${route} has no nav`)
     assert.match(page, /aria-label="Previous and next pages"/, `${route} has no pager`)
@@ -188,10 +187,7 @@ test('the version root is the docs home, not a redirect', async () => {
   assert.match(home, new RegExp(`class="button" href="${base}getting-started/installation/"`))
   assert.match(home, new RegExp(`href="${base}getting-started/introduction/"`))
   assert.match(home, /<dialog class="docs-drawer"/)
-  assert.doesNotMatch(
-    home,
-    /class="doc-(sidebar|toc)"|aria-label="Breadcrumb"|pager-|Edit this page/
-  )
+  assert.doesNotMatch(home, /class="doc-(sidebar|toc)"|pager-|Edit this page/)
 
   const startHere = home.match(/id="start-here">[\s\S]*?id="explore">/)[0]
 
