@@ -42,7 +42,7 @@ final class InstallCommand extends Command
     {
         $this
             ->addArgument('extensions', InputArgument::IS_ARRAY, 'Extensions to install: '.implode(', ', PackageCatalog::selectable()))
-            ->addOption('style', null, InputOption::VALUE_REQUIRED, 'Kit: tailwind, dt or bs5 (default: inferred from your assets/datatables.js, config and controllers.json, tailwind on a fresh project)')
+            ->addOption('style', null, InputOption::VALUE_REQUIRED, 'Kit: tailwind, dt or bs5 (default: inferred from your assets/datatables.js or .ts, config and controllers.json, tailwind on a fresh project)')
             ->addOption('all', null, InputOption::VALUE_NONE, 'Install every extension')
             ->addOption('no-detect', null, InputOption::VALUE_NONE, 'Do not scan your DataTable classes for the extensions they use')
         ;
@@ -51,13 +51,14 @@ final class InstallCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io      = new SymfonyStyle($input, $output);
-        $loaders = $this->projectDir.'/assets/datatables.js';
+        $loader  = $this->loaderFile();
+        $loaders = $this->projectDir.'/'.$loader;
         $current = is_file($loaders) ? (string) file_get_contents($loaders) : null;
         $given   = $input->getOption('style');
         $style   = null === $given ? $this->inferStyle($current) : InstallStyle::tryFrom((string) $given);
 
         if (null === $given && null === $style) {
-            $io->error('The kit of this project is ambiguous: assets/datatables.js, "style_framework" and assets/controllers.json disagree. Pass --style=tailwind, --style=dt or --style=bs5.');
+            $io->error('The kit of this project is ambiguous: '.$loader.', "style_framework" and assets/controllers.json disagree. Pass --style=tailwind, --style=dt or --style=bs5.');
 
             return Command::INVALID;
         }
@@ -105,7 +106,7 @@ final class InstallCommand extends Command
         $written = ['assets/controllers.json'];
         $kept    = [];
 
-        $files = ['assets/datatables.js' => [PackageCatalog::render($packages, $style, self::HEADER), $untouched]];
+        $files = [$loader => [PackageCatalog::render($packages, $style, self::HEADER), $untouched]];
 
         if (InstallStyle::Bootstrap5 === $style) {
             $files[self::MODAL_FILE] = [(string) file_get_contents(__DIR__.'/../Install/stubs/bootstrapModalAdapter.js'), false];
@@ -121,14 +122,14 @@ final class InstallCommand extends Command
             }
         }
 
-        $bootstrapImport = $this->addBootstrapImport();
+        $bootstrapImport = $this->addBootstrapImport($loader);
         if (null !== $bootstrapImport) {
             $written[] = $bootstrapImport;
         }
 
         $config = $this->writeConfig(['style_framework' => $style->framework()->value]);
         if (null === $config) {
-            $io->warning(\sprintf('Could not edit the "data_tables" config automatically. Set "style_framework: %s" under "data_tables:" and remove "package_loading" yourself.', $style->framework()->value));
+            $io->warning(\sprintf('Could not edit the "data_tables" config automatically (check config/packages). Set "style_framework: %s" under "data_tables:" and remove "package_loading" yourself.', $style->framework()->value));
         } else {
             $written[] = $config;
         }
@@ -140,12 +141,12 @@ final class InstallCommand extends Command
             $io->warning(\sprintf('Kept as is because they differ from what the command would write: %s. Run the command interactively to review the diff, or delete a file to have it generated again.', implode(', ', $kept)));
         }
 
-        if (InstallStyle::Bootstrap5 === $style && \in_array('assets/datatables.js', $kept, true) && !str_contains((string) file_get_contents($loaders), 'datatables_bootstrap_modal.js')) {
-            $io->warning("Your assets/datatables.js does not register the Bootstrap modal adapter. Add this line after its core import: import './datatables_bootstrap_modal.js'. Also pass 'bs5' as the third argument of its dataTables and extension register() calls, for example .register('select', loader, 'bs5').");
+        if (InstallStyle::Bootstrap5 === $style && \in_array($loader, $kept, true) && !str_contains((string) file_get_contents($loaders), 'datatables_bootstrap_modal.js')) {
+            $io->warning("Your $loader does not register the Bootstrap modal adapter. Add this line after its core import: import './datatables_bootstrap_modal.js'. Also pass 'bs5' as the third argument of its dataTables and extension register() calls, for example .register('select', loader, 'bs5').");
         }
 
         if (null === $bootstrapImport && !$this->hasBootstrapImport()) {
-            $io->warning('Neither assets/stimulus_bootstrap.js nor assets/bootstrap.js exists. Add this line before startStimulusApp(): '.self::IMPORT_LINE);
+            $io->warning('Neither assets/stimulus_bootstrap.js nor assets/bootstrap.js exists. Add this line before startStimulusApp(): '.$this->importLine($loader));
         }
 
         $specifiers  = $this->specifiers($packages, $style);
@@ -284,10 +285,16 @@ final class InstallCommand extends Command
             $families[] = $this->styleOf($loaders);
         }
 
-        foreach (glob($this->projectDir.'/config/packages/*.yaml') ?: [] as $file) {
+        foreach ($this->configFiles('yaml', 'yml') as $file) {
             $yaml = (string) file_get_contents($file);
 
             if (1 === preg_match('/^data_tables:/m', $yaml) && 1 === preg_match('/^\s+style_framework:\s*[\'"]?(\w+)/m', $yaml, $match)) {
+                $families[] = $match[1];
+            }
+        }
+
+        foreach ($this->phpConfigFiles() as $file) {
+            if (1 === preg_match('/style_framework[\'"]?\s*(?:=>|:)\s*[\'"](\w+)/', (string) file_get_contents($file), $match)) {
                 $families[] = $match[1];
             }
         }
@@ -441,12 +448,22 @@ final class InstallCommand extends Command
         return implode("\n", $lines);
     }
 
+    private function loaderFile(): string
+    {
+        return !is_file($this->projectDir.'/assets/datatables.js') && is_file($this->projectDir.'/assets/datatables.ts') ? 'assets/datatables.ts' : 'assets/datatables.js';
+    }
+
+    private function importLine(string $loader): string
+    {
+        return 'assets/datatables.ts' === $loader ? "import './datatables.ts';" : self::IMPORT_LINE;
+    }
+
     private function hasBootstrapImport(): bool
     {
         foreach (self::BOOTSTRAP_FILES as $file) {
             $path = $this->projectDir.'/assets/'.$file;
 
-            if (is_file($path) && 1 === preg_match('/import\s+[\'"]\.\/datatables\.js[\'"]/', (string) file_get_contents($path))) {
+            if (is_file($path) && 1 === preg_match('/import\s+[\'"]\.\/datatables(?:\.js|\.ts)?[\'"]/', (string) file_get_contents($path))) {
                 return true;
             }
         }
@@ -457,7 +474,7 @@ final class InstallCommand extends Command
     /**
      * @return string|null the file changed, null when nothing was written
      */
-    private function addBootstrapImport(): ?string
+    private function addBootstrapImport(string $loader): ?string
     {
         if ($this->hasBootstrapImport()) {
             return null;
@@ -467,13 +484,38 @@ final class InstallCommand extends Command
             $path = $this->projectDir.'/assets/'.$file;
 
             if (is_file($path)) {
-                $this->write($path, self::IMPORT_LINE."\n".file_get_contents($path));
+                $this->write($path, $this->importLine($loader)."\n".file_get_contents($path));
 
                 return 'assets/'.$file;
             }
         }
 
         return null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function configFiles(string ...$extensions): array
+    {
+        $files = [];
+
+        foreach ($extensions as $extension) {
+            array_push($files, ...(glob($this->projectDir.'/config/packages/*.'.$extension) ?: []));
+        }
+
+        return $files;
+    }
+
+    /**
+     * @return list<string> the PHP config files that configure data_tables
+     */
+    private function phpConfigFiles(): array
+    {
+        return array_values(array_filter(
+            $this->configFiles('php'),
+            static fn (string $file): bool => 'data_tables.php' === basename($file) || 1 === preg_match('/[\'"]data_tables[\'"]/', (string) file_get_contents($file)),
+        ));
     }
 
     private function updateControllers(string $file, InstallStyle $style): void
@@ -520,7 +562,7 @@ final class InstallCommand extends Command
     {
         $dir     = $this->projectDir.'/config/packages';
         $default = $dir.'/data_tables.yaml';
-        $files   = array_unique([$default, ...(glob($dir.'/*.yaml') ?: [])]);
+        $files   = array_unique([$default, ...$this->configFiles('yaml', 'yml')]);
         $target  = $default;
 
         foreach ($files as $file) {
@@ -528,6 +570,10 @@ final class InstallCommand extends Command
                 $target = $file;
                 break;
             }
+        }
+
+        if ($target === $default && !is_file($default) && [] !== $this->phpConfigFiles()) {
+            return null;
         }
 
         $relative = 'config/packages/'.basename($target);
