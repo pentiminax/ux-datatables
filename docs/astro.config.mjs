@@ -4,10 +4,11 @@ import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeSlug from 'rehype-slug'
-import { homeSlug } from './src/site.ts'
+import { homeSlug, siteBase } from './src/site.ts'
 import { redirects } from './src/redirects.ts'
+import { currentVersion } from './src/versions.ts'
 
-const base = '/ux-datatables'
+const base = `${siteBase}/${currentVersion}`
 
 /** Depth-first map over every element node, replacing whatever the visitor returns. */
 function mapElements(tree, visit) {
@@ -133,6 +134,7 @@ export default defineConfig({
   site: 'https://pentiminax.github.io',
   base,
   output: 'static',
+  outDir: process.env.DOCS_OUT_DIR ?? 'dist',
   trailingSlash: 'always',
   redirects: {
     '/': `${base}/${homeSlug}/`,

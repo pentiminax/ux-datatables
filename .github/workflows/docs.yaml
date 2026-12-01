@@ -2,7 +2,7 @@ name: Deploy Documentation
 
 on:
   push:
-    branches: [1.x]
+    branches: [1.x, 2.x]
     paths:
       - 'docs/**'
       - '.github/workflows/docs.yaml'
@@ -24,7 +24,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          # "Last updated" is read from git history, which a shallow clone lacks.
+          # "Last updated" is read from git history, which a shallow clone lacks,
+          # and the other version's branch has to be available as well.
           fetch-depth: 0
 
       - name: Setup Node
@@ -34,31 +35,42 @@ jobs:
           cache: 'npm'
           cache-dependency-path: docs/package-lock.json
 
-      - name: Cache Astro incremental build
-        uses: actions/cache@v6
-        with:
-          path: docs/node_modules/.astro
-          key: astro-incremental-${{ hashFiles('docs/package-lock.json') }}-${{ hashFiles('docs/src/**', 'docs/astro.config.mjs', 'docs/src/content.config.*') }}
-          restore-keys: |
-            astro-incremental-${{ hashFiles('docs/package-lock.json') }}-
-            astro-incremental-
+      - name: Build every version and assemble the site
+        run: |
+          set -euo pipefail
 
-      - name: Install dependencies
-        run: npm ci
-        working-directory: ./docs
+          # The version list lives in the shell code, which is the same on every branch.
+          versions=$(node -e "import('./docs/src/versions.ts').then((m) => console.log(m.versions.map((v) => v.id).join(' ')))")
+          builds=()
 
-      - name: Build Astro site
-        run: npm run build
-        working-directory: ./docs
+          for id in $versions; do
+            if [ "$id" = "$GITHUB_REF_NAME" ]; then
+              dir="$GITHUB_WORKSPACE"
+            else
+              dir="$RUNNER_TEMP/docs-$id"
+              git worktree add --detach "$dir" "origin/$id"
+            fi
 
-      - name: Assert the built site
-        run: npm run test:build
-        working-directory: ./docs
+            if [ ! -f "$dir/docs/src/versions.ts" ]; then
+              echo "::warning::Skipping $id: its docs/ does not support versioned builds yet."
+              continue
+            fi
+
+            (
+              cd "$dir/docs"
+              npm ci
+              DOCS_VERSION="$id" npm run build
+              DOCS_VERSION="$id" npm run test:build
+            )
+            builds+=("$id=$dir/docs/dist")
+          done
+
+          node docs/scripts/assemble.mjs "$RUNNER_TEMP/site" "${builds[@]}"
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ./docs/dist
+          path: ${{ runner.temp }}/site
 
   deploy:
     environment:

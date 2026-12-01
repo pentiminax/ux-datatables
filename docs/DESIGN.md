@@ -89,7 +89,7 @@ One family for every piece of text, headings included: **Source Sans 3** (400, 6
 The shell uses the whole viewport width; there is no centered container around it.
 
 - **Header** (`.site-header`): sticky, full width, 3.5rem. A three-column grid so the search trigger
-  stays centered: logo plus an empty `.header-version` slot (reserved for a version switcher) on
+  stays centered: logo plus the version switcher (`.header-version`) on
   the left, the search trigger (`⌘K` on Apple platforms, `Ctrl K` elsewhere) in the middle, the
   GitHub link and the theme toggle on the right. No section links.
 - **Sidebar** (`.doc-sidebar`): fixed to the left edge, 17rem, scrolls independently, shown from
@@ -118,6 +118,14 @@ callouts, pager), `--radius-lg` 0.75rem (search dialog).
 
 - **Header search trigger**: a sunken, bordered button with a magnifier, the word "Search", and a
   `<kbd>`. It opens the Pagefind `SearchDialog`; below 900px it collapses to an icon.
+- **Version switcher** (`VersionSwitcher`): a native `<details>` next to the logo, labelled with the
+  current version. The menu lists every version from `src/versions.ts`, each linking to the same
+  page path in that version (a missing page lands on the 404). The current one has
+  `aria-current` and a check; versions flagged `dev` carry a "dev" tag. Escape or a click outside
+  closes it.
+- **Dev banner** (`.version-banner`): a slim accent-surface strip under the header on every page of
+  a version flagged `dev` in `src/versions.ts`. It links to the same page in the default version.
+  Stable versions render nothing.
 - **Theme toggle**: persists `light` or `dark` in `localStorage` (access wrapped in `try/catch`).
   An inline script in `<head>` applies the stored choice before first paint.
 - **Sidebar (`DocsNav`)**: one native `<details>` per section from `src/nav.ts`; only the section
@@ -132,7 +140,7 @@ callouts, pager), `--radius-lg` 0.75rem (search dialog).
   properties and picked per theme; the ground is `--code-bg`.
 - **Pager**: bordered previous/next links; the border turns accent on hover.
 - **Edit link and last updated**: `src/site.ts` holds the repository URL and the edit branch
-  (`editBranch`, currently `1.x`). The date is `git log -1 --format=%cI` per source file at build
+  (`editBranch`, the version being built, since each version's content lives on its own branch). The date is `git log -1 --format=%cI` per source file at build
   time and is omitted when git is unavailable or the clone is shallow.
 - **Asides**: tinted surface, 1px border, icon, and a sentence-case title.
 - **Tables, tabs, steps**: neutral borders; table header row on `--surface-sunken`; no zebra.
@@ -150,3 +158,20 @@ callouts, pager), `--radius-lg` 0.75rem (search dialog).
 - Add a second typeface, a second accent, gradients, or decorative motion.
 - Hand-edit colors outside `tokens.css`.
 - Wrap the shell in a max-width container; only the reading column is capped.
+
+## Versions
+
+The site serves several documentation versions, listed in `src/versions.ts` (`versions`,
+`defaultVersion`). Each version's content lives on the git branch of the same name (`1.x`, `2.x`);
+the shell code is identical on every branch.
+
+- **Build one version locally.** `DOCS_VERSION=2.x npm run build` (default `1.x`) builds with base
+  `/ux-datatables/2.x`. `DOCS_OUT_DIR=dist-2x` writes it elsewhere, and the same variables apply to
+  `npm run test:build`. `npm run dev` also honors `DOCS_VERSION`.
+- **Deploy.** `.github/workflows/docs.yaml` builds every version from its branch and runs
+  `scripts/assemble.mjs`, which copies each build under `<version>/`, adds the root redirect to the
+  default version, the root `404.html` (which picks the version from the URL), a root
+  `sitemap-index.xml`, and a redirect stub for every old unversioned URL.
+- **Flip the default at 2.0.** In `src/versions.ts`, set `defaultVersion = '2.x'` and remove the
+  `dev` flag from `2.x`. The root redirect, the 404, the legacy stubs, and the banner follow.
+  The legacy stubs are built from the default version's pages, so they then point at `2.x`.

@@ -26,7 +26,6 @@
     min-width: 0;
   }
 
-  /* Reserved for the version switcher; empty until one exists. */
   .header-version {
     align-items: center;
     display: flex;

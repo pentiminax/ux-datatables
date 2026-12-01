@@ -1,9 +1,13 @@
 import { execFileSync } from 'node:child_process'
+import { currentVersion } from './versions.ts'
 
 export const repoUrl = 'https://github.com/pentiminax/ux-datatables'
 
-/** Branch the "Edit this page" links point at. */
-export const editBranch = '1.x'
+/** Where the whole site is served from; each version lives one level below. */
+export const siteBase = '/ux-datatables'
+
+/** Branch the "Edit this page" links point at: each version's content lives on its own branch. */
+export const editBranch = currentVersion
 
 /** Where the site root lands; `astro.config.mjs` redirects `/` here. */
 export const homeSlug = 'getting-started/introduction'

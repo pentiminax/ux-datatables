@@ -655,6 +655,96 @@
     font-size: var(--text-sm);
   }
 
+  /* ---- Version switcher and dev banner ---------------------------------- */
+  .version-switcher {
+    position: relative;
+  }
+
+  .version-switcher summary {
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    gap: var(--space-1);
+    height: 2rem;
+    list-style: none;
+    padding-inline: var(--space-2) var(--space-2);
+  }
+
+  .version-switcher summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .version-switcher summary:hover,
+  .version-switcher[open] summary {
+    background: var(--surface-sunken);
+    color: var(--text);
+  }
+
+  .version-menu {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-popover);
+    list-style: none;
+    margin: var(--space-1) 0 0;
+    min-width: 8rem;
+    padding: var(--space-1);
+    position: absolute;
+    top: 100%;
+    z-index: 30;
+  }
+
+  .version-menu a {
+    align-items: center;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    display: flex;
+    font-size: var(--text-sm);
+    gap: var(--space-2);
+    padding: var(--space-2);
+    text-decoration: none;
+  }
+
+  .version-menu a:hover {
+    background: var(--surface-sunken);
+  }
+
+  .version-menu a[aria-current='true'] {
+    background: var(--accent-surface);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .version-menu a svg:last-child {
+    margin-left: auto;
+  }
+
+  .version-tag {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: var(--text-2xs);
+    padding-inline: var(--space-1);
+    text-transform: uppercase;
+  }
+
+  .version-banner {
+    background: var(--accent-surface);
+    border-bottom: 1px solid var(--accent-border);
+    font-size: var(--text-sm);
+    padding: var(--space-2) var(--space-5);
+    text-align: center;
+  }
+
+  .version-banner p {
+    margin: 0;
+  }
+
   /* ---- 404 -------------------------------------------------------------- */
   .not-found {
     margin-inline: auto;

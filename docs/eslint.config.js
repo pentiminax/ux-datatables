@@ -4,7 +4,7 @@ import eslintConfigPrettier from 'eslint-config-prettier'
 
 export default [
   {
-    ignores: ['.astro/**', 'dist/**', 'node_modules/**'],
+    ignores: ['.astro/**', 'dist/**', 'dist-*/**', 'node_modules/**'],
   },
   // add more generic rules
   ...tseslint.configs.recommended,

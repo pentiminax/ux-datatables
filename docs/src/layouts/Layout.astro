@@ -3,8 +3,10 @@ import '../styles/global.css'
 import Icon from '../components/Icon.astro'
 import SearchDialog from '../components/SearchDialog.astro'
 import BrandMark from '../components/BrandMark.astro'
-import { homeSlug, repoUrl } from '../site'
+import VersionSwitcher from '../components/VersionSwitcher.astro'
+import { homeSlug, repoUrl, siteBase } from '../site'
 import { withBase } from '../nav'
+import { currentVersion, defaultVersion, versions } from '../versions'
 
 interface Props {
   title: string
@@ -15,6 +17,15 @@ interface Props {
 
 const { title, description, wide = false } = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site)
+
+// The same page in another version; the 404 has no counterpart, so it offers the introduction.
+const isNotFound = /\/404(\.html|\/)?$/.test(Astro.url.pathname)
+const versionPath = isNotFound
+  ? `${homeSlug}/`
+  : Astro.url.pathname.slice(`${siteBase}/${currentVersion}/`.length)
+const isDev =
+  versions.find((version) => version.id === currentVersion)?.dev &&
+  !versions.find((version) => version.id === defaultVersion)?.dev
 ---
 
 <!doctype html>
@@ -66,8 +77,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
             <BrandMark />
             <span>UX DataTables</span>
           </a>
-          <div class="header-version" data-slot="version-switcher">
-            <slot name="version-switcher" />
+          <div class="header-version">
+            <VersionSwitcher path={versionPath} />
           </div>
         </div>
 
@@ -95,6 +106,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
         </div>
       </div>
     </header>
+
+    {isDev && (
+      <div class="version-banner" role="note">
+        <p>
+          You are reading the docs for {currentVersion}, which is in development.{' '}
+          <a href={`${siteBase}/${defaultVersion}/${versionPath}`}>
+            Switch to the stable {defaultVersion} docs.
+          </a>
+        </p>
+      </div>
+    )}
 
     <SearchDialog />
 

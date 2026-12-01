@@ -1,0 +1,50 @@
+---
+import Icon from './Icon.astro'
+import { siteBase } from '../site'
+import { currentVersion, versions } from '../versions'
+
+interface Props {
+  /** Page path inside a version, without the version: `columns/money-column/`. */
+  path: string
+}
+
+const { path } = Astro.props
+---
+
+<details class="version-switcher" data-version-switcher>
+  <summary aria-label={`Documentation version ${currentVersion}. Change version`}>
+    <span>{currentVersion}</span>
+    <Icon name="chevron-down" size={14} />
+  </summary>
+  <ul class="version-menu">
+    {versions.map((version) => (
+      <li>
+        <a
+          href={`${siteBase}/${version.id}/${path}`}
+          aria-current={version.id === currentVersion ? 'true' : undefined}
+        >
+          <span>{version.id}</span>
+          {version.dev && <span class="version-tag">dev</span>}
+          {version.id === currentVersion && <Icon name="check" size={14} />}
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>
+
+<script>
+  const switcher = document.querySelector<HTMLDetailsElement>('[data-version-switcher]')
+
+  if (switcher) {
+    document.addEventListener('click', (event) => {
+      if (!switcher.contains(event.target as Node)) switcher.open = false
+    })
+
+    switcher.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !switcher.open) return
+
+      switcher.open = false
+      switcher.querySelector('summary')?.focus()
+    })
+  }
+</script>
