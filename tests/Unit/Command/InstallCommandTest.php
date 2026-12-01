@@ -452,6 +452,99 @@ final class InstallCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_updates_an_existing_typescript_loader_file_instead_of_creating_a_js_one(): void
+    {
+        $this->install(['extensions' => ['select']]);
+        rename($this->dir.'/assets/datatables.js', $this->dir.'/assets/datatables.ts');
+        file_put_contents($this->dir.'/assets/stimulus_bootstrap.js', str_replace('datatables.js', 'datatables.ts', $this->read('assets/stimulus_bootstrap.js')));
+
+        $tester = $this->install(['extensions' => ['buttons']]);
+
+        $this->assertFileDoesNotExist($this->dir.'/assets/datatables.js');
+        $this->assertStringContainsString(".register('buttons'", $this->read('assets/datatables.ts'));
+        $this->assertStringNotContainsString("import './datatables.js'", $this->read('assets/stimulus_bootstrap.js'));
+        $this->assertSame(0, $tester->getStatusCode());
+    }
+
+    #[Test]
+    public function it_imports_a_typescript_loader_file_with_its_extension(): void
+    {
+        file_put_contents($this->dir.'/assets/datatables.ts', "// mine\n");
+
+        $this->install([]);
+
+        $this->assertStringStartsWith("import './datatables.ts';", $this->read('assets/stimulus_bootstrap.js'));
+    }
+
+    #[Test]
+    public function it_does_not_create_a_yaml_config_next_to_a_php_one(): void
+    {
+        $this->writeConfig('data_tables.php', "<?php\n\nreturn static function (\\Symfony\\Config\\DataTablesConfig \$config): void {\n    \$config->styleFramework('dt');\n};\n");
+
+        $tester = $this->install([]);
+
+        $this->assertFileDoesNotExist($this->dir.'/config/packages/data_tables.yaml');
+        $this->assertStringContainsString('Could not edit the "data_tables" config automatically', $tester->getDisplay());
+    }
+
+    #[Test]
+    public function it_infers_the_style_from_a_php_config(): void
+    {
+        $this->writeConfig('data_tables.php', "<?php\nreturn ['data_tables' => ['style_framework' => 'bs5']];\n");
+
+        $this->install([]);
+
+        $this->assertStringContainsString("import('datatables.net-bs5')", $this->read('assets/datatables.js'));
+    }
+
+    #[Test]
+    public function it_infers_the_style_from_the_fluent_php_config(): void
+    {
+        $this->writeConfig('data_tables.php', "<?php\n\nreturn static function (\\Symfony\\Config\\DataTablesConfig \$config): void {\n    \$config->styleFramework('bs5');\n};\n");
+
+        $this->install([]);
+
+        $this->assertStringContainsString("import('datatables.net-bs5')", $this->read('assets/datatables.js'));
+    }
+
+    #[Test]
+    public function it_leaves_a_yaml_without_root_alone_when_a_php_config_exists(): void
+    {
+        $this->writeConfig('data_tables.yaml', '');
+        $this->writeConfig('data_tables.php', "<?php\nreturn ['data_tables' => ['style_framework' => 'dt']];\n");
+
+        $tester = $this->install([]);
+
+        $this->assertSame('', $this->read('config/packages/data_tables.yaml'));
+        $this->assertStringContainsString('config/packages/data_tables.php', $tester->getDisplay());
+    }
+
+    #[Test]
+    public function it_imports_into_a_typescript_bootstrap_file(): void
+    {
+        unlink($this->dir.'/assets/stimulus_bootstrap.js');
+        file_put_contents($this->dir.'/assets/bootstrap.ts', "import { startStimulusApp } from '@symfony/stimulus-bundle';\n");
+
+        $this->install([]);
+
+        $this->assertStringStartsWith("import './datatables.js';", $this->read('assets/bootstrap.ts'));
+    }
+
+    #[Test]
+    public function it_edits_an_existing_yml_config_in_place(): void
+    {
+        $this->writeConfig('data_tables.yml', 'data_tables:
+    options:
+        stateSave: true
+');
+
+        $this->install([]);
+
+        $this->assertSame("data_tables:\n    style_framework: dt\n    options:\n        stateSave: true\n", $this->read('config/packages/data_tables.yml'));
+        $this->assertFileDoesNotExist($this->dir.'/config/packages/data_tables.yaml');
+    }
+
+    #[Test]
     public function it_requires_the_packages_with_assetmapper(): void
     {
         file_put_contents($this->dir.'/importmap.php', "<?php\n\nreturn [\n    'datatables.net-dt' => ['version' => '3.1.2'],\n];\n");
