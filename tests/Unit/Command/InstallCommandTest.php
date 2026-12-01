@@ -498,6 +498,39 @@ final class InstallCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_infers_the_style_from_the_fluent_php_config(): void
+    {
+        $this->writeConfig('data_tables.php', "<?php\n\nreturn static function (\\Symfony\\Config\\DataTablesConfig \$config): void {\n    \$config->styleFramework('bs5');\n};\n");
+
+        $this->install([]);
+
+        $this->assertStringContainsString("import('datatables.net-bs5')", $this->read('assets/datatables.js'));
+    }
+
+    #[Test]
+    public function it_leaves_a_yaml_without_root_alone_when_a_php_config_exists(): void
+    {
+        $this->writeConfig('data_tables.yaml', '');
+        $this->writeConfig('data_tables.php', "<?php\nreturn ['data_tables' => ['style_framework' => 'dt']];\n");
+
+        $tester = $this->install([]);
+
+        $this->assertSame('', $this->read('config/packages/data_tables.yaml'));
+        $this->assertStringContainsString('config/packages/data_tables.php', $tester->getDisplay());
+    }
+
+    #[Test]
+    public function it_imports_into_a_typescript_bootstrap_file(): void
+    {
+        unlink($this->dir.'/assets/stimulus_bootstrap.js');
+        file_put_contents($this->dir.'/assets/bootstrap.ts', "import { startStimulusApp } from '@symfony/stimulus-bundle';\n");
+
+        $this->install([]);
+
+        $this->assertStringStartsWith("import './datatables.js';", $this->read('assets/bootstrap.ts'));
+    }
+
+    #[Test]
     public function it_edits_an_existing_yml_config_in_place(): void
     {
         $this->writeConfig('data_tables.yml', 'data_tables:
