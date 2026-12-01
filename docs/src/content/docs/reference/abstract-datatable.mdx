@@ -109,6 +109,7 @@ is not exposed in the browser URL or payload:
 
 ```php
 use App\DataTables\UsersDataTable;
+use Pentiminax\UX\DataTables\Runtime\DataTableResponder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -129,6 +130,7 @@ When you configure the table to use the same route as its Ajax endpoint, handle 
 
 ```php
 use App\DataTables\UsersDataTable;
+use Pentiminax\UX\DataTables\Runtime\DataTableResponder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -137,13 +139,11 @@ use Symfony\Component\Routing\Attribute\Route;
 class UsersController extends AbstractController
 {
     #[Route('/users', name: 'app_users')]
-    public function index(UsersDataTable $table, Request $request): Response
+    public function index(UsersDataTable $table, DataTableResponder $responder, Request $request): Response
     {
         // Needed only when this controller is also the configured Ajax endpoint.
-        $table->handleRequest($request);
-
-        if ($table->isRequestHandled()) {
-            return $table->getResponse();
+        if ($response = $responder->respond($table, $request)) {
+            return $response;
         }
 
         return $this->render('users/index.html.twig', [
@@ -306,9 +306,9 @@ the table declaratively and let the request-scoped boundaries do the rest:
 
 - `permission()` on columns and actions for authorization -- it is evaluated per
   request, per row, at the output boundary.
-- `customizeQueryBuilder()` and `getRequest()` for anything that depends on the
+- `customizeQueryBuilder()` and `getCurrentRequest()` for anything that depends on the
   incoming request.
-- `rows()` for data resolved by the controller.
+- the `rows` argument of `render_datatable()` for data resolved by the controller.
 
 ### Data Methods
 
@@ -316,14 +316,15 @@ the table declaratively and let the request-scoped boundaries do the rest:
   headers={['Method', 'Description']}
   rows={[
     ['`createDataProvider()`', 'Protected hook for manual DataProvider instances'],
-    ['`getDataProvider()`', 'Public façade returning the resolved provider'],
-    ['`fetchData(DataTableRequest $request)`', 'Fetch data using the provider'],
-    ['`getRequest()`', 'Get the parsed DataTables request'],
-    ['`getHttpRequest()`', 'Get the current Symfony HTTP request after `handleRequest()`'],
+    ['`getDataProvider()`', 'Deprecated since 1.7, no replacement: 2.0 moves it to the bundle runtime'],
+    ['`fetchData(DataTableRequest $request)`', 'Deprecated since 1.7, no replacement: 2.0 moves it to the bundle runtime'],
+    ['`getCurrentRequest()`', 'Protected, final: the DataTableRequest being handled, for hooks such as `mapRow()`'],
+    ['`getRequest()`', 'Deprecated since 1.7, use `getCurrentRequest()` inside the table'],
+    ['`getHttpRequest()`', 'Get the current Symfony HTTP request while a DataTables request is handled'],
     ['`mapRow(mixed $row)`', 'Map a single row to array'],
     [
       '`rows(array $data)`',
-      'Set inline data through the same row-processing pipeline used by providers',
+      'Deprecated since 1.8, use the `rows` argument of `render_datatable()`. Sets inline data through the row-processing pipeline',
     ],
     ['`createRowMapper()`', 'Final protected helper returning the internal row-processing mapper'],
     [
@@ -350,16 +351,14 @@ the table declaratively and let the request-scoped boundaries do the rest:
 <Table
   headers={['Method', 'Description']}
   rows={[
-    ['`handleRequest(Request $request)`', 'Handle Ajax requests'],
-    ['`isRequestHandled()`', 'Check if request was handled'],
     [
-      '`getResponse()`',
-      'Get JsonResponse for Ajax; returns an empty dataset when no provider is available',
+      '`DataTableResponder::respond(AbstractDataTable $table, Request $request)`',
+      'Get the JsonResponse for a DataTables request, or `null` when the request carries no DataTables payload',
     ],
-    [
-      '`getDataTable()`',
-      'Deprecated since 1.6: use `getConfiguredDataTable()` to read or `render_datatable()` to render',
-    ],
+    ['`handleRequest(Request $request)`', 'Deprecated since 1.7: use `DataTableResponder::respond()`'],
+    ['`isRequestHandled()`', 'Deprecated since 1.7: use `DataTableResponder::respond()`'],
+    ['`getResponse()`', 'Deprecated since 1.7: use `DataTableResponder::respond()`'],
+    ['`getDataTable()`', 'Deprecated since 1.6: use `getConfiguredDataTable()` to read or `render_datatable()` to render'],
     [
       '`getConfiguredDataTable()`',
       'Read the configured DataTable without rendering preparation or data hydration',
@@ -401,12 +400,12 @@ final class CustomUsersDataTable extends AbstractDataTable
 }
 ```
 
-`createRowMapper()` and `rows()` both run the built-in row-processing pipeline. That means
+`createRowMapper()` and the `rows` argument both run the built-in row-processing pipeline. That means
 template columns and action URLs are resolved before the rows are stored for inline rendering.
 
-## Inline Data with `rows()`
+## Inline Data with the `rows` Argument
 
-When you already have rows in memory, `rows()` is the simplest way to populate an
+When you already have rows in memory, the `rows` argument of `render_datatable()` is the simplest way to populate an
 `AbstractDataTable` without building a custom provider:
 
 ```php
@@ -430,18 +429,21 @@ final class UsersDataTable extends AbstractDataTable
 }
 ```
 
-```php
-$table->rows($users);
+```twig
+{{ render_datatable(table, rows: users) }}
+{{ render_datatable(table, {class: 'table'}, users) }}
 ```
 
-Use `rows()` when your rows are domain objects or preloaded arrays and you still want
+`rows: null` (the default) renders the configured source. `rows: []` renders an empty inline table and never falls back to the entity source.
+
+Use it when your rows are domain objects or preloaded arrays and you still want
 `mapRow()`, template columns, and typed action callables to work consistently.
 
-`rows()` fills the DataTables.net [`data`](https://datatables.net/reference/option/data) option
+The rows fill the DataTables.net [`data`](https://datatables.net/reference/option/data) option
 after mapping each row through the pipeline. `DataTable::data()` sets that option directly, with
 rows that are already arrays.
 
-If an Ajax request is handled and the resolved provider is `null`, `getResponse()` returns an
+If an Ajax request is handled and the resolved provider is `null`, the response is an
 empty DataTables payload using the current `draw` value:
 
 ```json
