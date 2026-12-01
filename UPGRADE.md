@@ -38,9 +38,10 @@ With AssetMapper the command runs `importmap:require` itself; with a bundler it 
 - **Kits.** `dt`, `bs5` and Tailwind (`--style=tailwind`, which is `dt` plus the bundled Tailwind
   theme). The `bs5` kit also copies the Bootstrap modal adapter to
   `assets/datatables_bootstrap_modal.js`.
-- **`datatable` is the core controller.** It imports only `@hotwired/stimulus`, and the base style,
-  the `dt` CSS and the Tailwind theme are autoimported. `datatable_core` stays as a deprecated alias
-  until 3.0; the install command leaves its `controllers.json` entry as it is. The Stimulus identifier is `pentiminax--ux-datatables--datatable`; anything that looks up
+- **`datatable` is the core controller.** It imports only `@hotwired/stimulus`, and the base style
+  and the Tailwind theme are autoimported. The `dt` CSS is autoimported once `ux-datatables:install`
+  enables it, since a fresh install has no `datatables.net-dt` in its importmap. `datatable_core`
+  stays as a deprecated alias until 3.0; the install command leaves its `controllers.json` entry as it is. The Stimulus identifier is `pentiminax--ux-datatables--datatable`; anything that looks up
   `pentiminax--ux-datatables--datatable-core` (code, test selectors, CSS or JS selectors such as
   `[data-controller~="pentiminax--ux-datatables--datatable-core"]`) keeps working only while the alias is enabled.
   Grep `datatable-core` and `CORE_VIEW_ATTRIBUTE` across `src/`, `templates/`, `assets/` and `tests/`; once
