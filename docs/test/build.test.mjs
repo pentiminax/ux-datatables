@@ -99,12 +99,10 @@ test('every route is built', async () => {
 })
 
 test('the site is addressed from its GitHub Pages sub-path', async () => {
-  const index = await readDistFile('index.html')
   const sitemap = await readDistFile('sitemap-index.xml')
   const pages = await Promise.all(docRoutes.map((route) => readDistFile(`${route}index.html`)))
-  const output = [index, ...pages].join('\n')
+  const output = pages.join('\n')
 
-  assert.match(index, /href="\/ux-datatables\/getting-started\/quick-start\/"/)
   assert.match(sitemap, /https:\/\/pentiminax\.github\.io\/ux-datatables\//)
 
   // MDX authors link root-relative; rehypeBaseLinks adds the base at build time.
@@ -175,23 +173,66 @@ test('section index pages list their own pages', async () => {
   assert.match(columns, /href="\/ux-datatables\/columns\/action-column\/"/)
 })
 
-test('the home page states what the bundle is', async () => {
+test('the site root lands on the introduction', async () => {
   const index = await readDistFile('index.html')
 
-  assert.match(index, /UX DataTables/)
-  assert.match(index, /<h1>Declare the table\. Ship the grid\.<\/h1>/)
-  assert.match(index, /composer require pentiminax\/ux-datatables/)
-  // The sample table must read as a table with JavaScript disabled.
-  assert.match(index, /<table class="mock-table"[\s\S]*<th scope="col">Reference<\/th>/)
-  // The home page is the only entry point to the sections for a first-time reader.
-  assert.match(index, /href="\/ux-datatables\/guide\/server-side-processing\/"/)
+  assert.match(index, /url=\/ux-datatables\/getting-started\/introduction\//)
+  assert.match(
+    index,
+    /rel="canonical" href="https:\/\/pentiminax\.github\.io\/ux-datatables\/getting-started\/introduction\/"/
+  )
+})
+
+test('the header carries the logo, search, GitHub and the theme toggle', async () => {
+  const page = await readDistFile('guide/usage/index.html')
+  const header = page.match(/<header class="site-header">[\s\S]*?<\/header>/)[0]
+
+  assert.match(header, /class="brand" href="\/ux-datatables\/getting-started\/introduction\/"/)
+  assert.match(header, /<button class="search-trigger"[^>]*data-search-trigger/)
+  assert.match(header, /data-search-shortcut/)
+  assert.match(header, /href="https:\/\/github\.com\/pentiminax\/ux-datatables"/)
+  assert.match(header, /data-theme-toggle/)
+  assert.match(header, /class="header-version"/)
+  assert.doesNotMatch(header, /top-nav/)
+})
+
+test('the sidebar opens only the section holding the current page', async () => {
+  const page = await readDistFile('guide/usage/index.html')
+  const open = [
+    ...page.matchAll(/<details class="docs-nav-group" open>\s*<summary[^>]*>([^<]+)</g),
+  ].map((match) => match[1])
+
+  // The sidebar and the mobile drawer render the same navigation.
+  assert.deepEqual(open, ['Guide', 'Guide'])
+  assert.match(page, /aria-current="page"[^>]*>Usage</)
+})
+
+test('code blocks get a copy button and an optional title bar', async () => {
+  const page = await readDistFile('getting-started/quick-start/index.html')
+
+  assert.match(page, /<button class="copy-code" type="button" aria-label="Copy code"/)
+  assert.match(page, /<div class="code-title">src\/DataTables\/UsersDataTable\.php<\/div><pre/)
+  // Every block is framed, titled or not.
+  assert.equal(page.match(/<pre /g).length, page.match(/<div class="code-block">/g).length)
+})
+
+test('pages link to their source and show when it last changed', async () => {
+  const page = await readDistFile('guide/usage/index.html')
+
+  assert.match(
+    page,
+    /href="https:\/\/github\.com\/pentiminax\/ux-datatables\/edit\/1\.x\/docs\/src\/content\/docs\/guide\/usage\.mdx"/
+  )
+  // Only asserted where git history exists: a shallow clone must print nothing.
+  if (!page.includes('Last updated')) return
+  assert.match(page, /Last updated <time datetime="\d{4}-\d{2}-\d{2}T/)
 })
 
 test('the 404 page is a real page', async () => {
   const notFound = await readDistFile('404.html')
 
   assert.match(notFound, /<h1>/)
-  assert.match(notFound, /href="\/ux-datatables\/getting-started\/installation\/"/)
+  assert.match(notFound, /href="\/ux-datatables\/getting-started\/"/)
 })
 
 test('the design tokens ship and no sibling UX package leaked in', async () => {

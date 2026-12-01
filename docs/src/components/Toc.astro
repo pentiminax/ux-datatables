@@ -11,39 +11,22 @@ const items = headings.filter((heading) => heading.depth > 1 && heading.depth < 
 
 {items.length > 1 && (
   <nav class="toc" aria-label="On this page" data-toc>
-    {/* Open on desktop, where it is a sidebar; the script folds it on narrow
-          screens so it never stands between the reader and the page title. */}
-    <details class="toc-panel" open data-toc-panel>
-      <summary class="toc-heading">On this page</summary>
-      <ul>
-        {items.map((heading) => (
-          <li class:list={['toc-item', `toc-depth-${heading.depth}`]}>
-            <a href={`#${heading.slug}`} data-toc-link={heading.slug}>
-              {heading.text}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </details>
+    <p class="toc-heading">On this page</p>
+    <ul>
+      {items.map((heading) => (
+        <li class:list={['toc-item', `toc-depth-${heading.depth}`]}>
+          <a href={`#${heading.slug}`} data-toc-link={heading.slug}>
+            {heading.text}
+          </a>
+        </li>
+      ))}
+    </ul>
   </nav>
 )}
 
 <script>
   const toc = document.querySelector('[data-toc]')
   if (toc) {
-    const panel = toc.querySelector<HTMLDetailsElement>('[data-toc-panel]')
-    const narrow = window.matchMedia('(max-width: 1179px)')
-    const fold = () => {
-      if (panel) panel.open = !narrow.matches
-    }
-    fold()
-    narrow.addEventListener('change', fold)
-
-    toc.addEventListener('click', (event) => {
-      if (narrow.matches && panel && (event.target as HTMLElement).closest('[data-toc-link]'))
-        panel.open = false
-    })
-
     const links = new Map<string, HTMLAnchorElement>()
     toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]').forEach((link) => {
       links.set(link.dataset.tocLink!, link)
@@ -78,7 +61,7 @@ const items = headings.filter((heading) => heading.depth > 1 && heading.depth < 
       },
       // Track a band just under the sticky header so a heading counts as "current"
       // from the moment it reaches the top of the reading area.
-      { rootMargin: '-88px 0px -70% 0px', threshold: 0 }
+      { rootMargin: '-72px 0px -70% 0px', threshold: 0 }
     )
 
     headings.forEach((heading) => observer.observe(heading))
