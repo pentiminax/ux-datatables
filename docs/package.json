@@ -5,12 +5,12 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build && pagefind --site ${DOCS_OUT_DIR:-dist}",
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test:build": "node --test test/build.test.mjs"
+    "test:build": "node --test test/build.test.mjs test/assemble.test.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.0",

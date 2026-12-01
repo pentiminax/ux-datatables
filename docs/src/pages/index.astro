@@ -1,0 +1,127 @@
+---
+import { Code } from 'astro:components'
+import DocsDrawer from '../components/DocsDrawer.astro'
+import Icon from '../components/Icon.astro'
+import Layout from '../layouts/Layout.astro'
+import { sections, withBase } from '../nav'
+
+const startHere = [
+  {
+    title: 'Get set up',
+    links: [
+      ['Installation', 'getting-started/installation/'],
+      ['Quick start', 'getting-started/quick-start/'],
+      ['First server-side table', 'getting-started/first-server-side-table/'],
+      ['Security', 'getting-started/security/'],
+    ],
+  },
+  {
+    title: 'Build tables',
+    links: [
+      ['Columns overview', 'columns/overview/'],
+      ['Filters', 'build-tables/filters/'],
+      ['Server-side processing', 'build-tables/server-side-processing/'],
+      ['Styling', 'build-tables/styling/'],
+    ],
+  },
+  {
+    title: 'Go further',
+    links: [
+      ['Extensions', 'extensions/'],
+      ['Bulk actions', 'features/bulk-actions/'],
+      ['Mercure live updates', 'integrations/mercure/'],
+      ['API Platform', 'integrations/api-platform/'],
+    ],
+  },
+  {
+    title: 'Reference',
+    links: [
+      ['AbstractDataTable', 'reference/abstract-datatable/'],
+      ['Attributes', 'reference/attributes/'],
+      ['Maker', 'reference/maker/'],
+      ['Profiler', 'reference/profiler/'],
+    ],
+  },
+]
+
+const example = `#[AsDataTable(name: 'orders')]
+final class OrderTable extends AbstractDataTable
+{
+    public function configureColumns(): iterable
+    {
+        yield TextColumn::new('reference');
+        yield TextColumn::new('customer.name')->title('Customer');
+        yield MoneyColumn::new('total')->currency('EUR');
+        yield ChoiceColumn::new('status')->choices(Status::class);
+    }
+}`
+---
+
+<Layout
+  title="UX DataTables docs"
+  description="A Symfony bundle that renders DataTables.net grids from a PHP class: typed columns, Doctrine server-side processing, filters, and Ajax actions."
+  splash
+>
+  <DocsDrawer currentSlug="" currentTitle="Home" sectionTitle="Documentation" />
+
+  <div class="home">
+    <header class="home-hero">
+      <h1>UX DataTables docs</h1>
+      <p class="home-tagline">
+        Render <a href="https://datatables.net">DataTables.net</a> grids in Symfony from a PHP
+        class: typed columns, Doctrine server-side processing, filters, and Ajax actions.
+      </p>
+      <div class="home-actions">
+        <a class="button" href={withBase('getting-started/installation/')}>
+          Install
+        </a>
+        <a class="button button-secondary" href={withBase('getting-started/introduction/')}>
+          What is UX DataTables?
+        </a>
+      </div>
+    </header>
+
+    <div class="code-block home-code">
+      <div class="code-title">src/DataTables/OrderTable.php</div>
+      <Code
+        code={example}
+        lang="php"
+        themes={{ light: 'github-light', dark: 'github-dark' }}
+        defaultColor={false}
+      />
+    </div>
+
+    <section class="home-section" aria-labelledby="start-here">
+      <h2 id="start-here">Start here</h2>
+      <div class="home-grid">
+        {startHere.map((group) => (
+          <section class="home-card" aria-labelledby={`start-${group.title}`.replace(/\W+/g, '-')}>
+            <h3 id={`start-${group.title}`.replace(/\W+/g, '-')}>{group.title}</h3>
+            <ul>
+              {group.links.map(([label, slug]) => (
+                <li>
+                  <a href={withBase(slug)}>{label}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="explore">
+      <h2 id="explore">Explore the docs</h2>
+      <div class="home-grid home-grid-links">
+        {sections.map((section) => (
+          <a class="home-link-card" href={withBase(`${section.id}/`)}>
+            <span class="home-link-title">
+              {section.title}
+              <Icon name="arrow-right" size={16} />
+            </span>
+            <span class="home-link-description">{section.description}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>

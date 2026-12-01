@@ -471,44 +471,6 @@
     padding-left: var(--space-6);
   }
 
-  /* ---- Breadcrumb ------------------------------------------------------ */
-  .breadcrumb ol {
-    align-items: center;
-    color: var(--text-subtle);
-    display: flex;
-    flex-wrap: wrap;
-    font-size: var(--text-sm);
-    gap: var(--space-1);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .breadcrumb li {
-    align-items: center;
-    display: flex;
-    gap: var(--space-1);
-  }
-
-  /* Centering the boxes puts the caret on the line box center, which sits below
-     the center of a line with no descenders — so the caret has to come back up. */
-  .breadcrumb-sep {
-    transform: translateY(-1px);
-  }
-
-  .breadcrumb a {
-    color: var(--text-muted);
-    text-decoration: none;
-  }
-
-  .breadcrumb a:hover {
-    color: var(--accent);
-  }
-
-  .breadcrumb [aria-current] {
-    color: var(--text);
-  }
-
   /* ---- Pager ----------------------------------------------------------- */
   .pager {
     display: grid;
@@ -651,6 +613,196 @@
   }
 
   .section-jump-description {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* ---- Version switcher and dev banner ---------------------------------- */
+  .version-switcher {
+    position: relative;
+  }
+
+  .version-switcher summary {
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    gap: var(--space-1);
+    height: 2rem;
+    list-style: none;
+    padding-inline: var(--space-2) var(--space-2);
+  }
+
+  .version-switcher summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .version-switcher summary:hover,
+  .version-switcher[open] summary {
+    background: var(--surface-sunken);
+    color: var(--text);
+  }
+
+  .version-menu {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-popover);
+    list-style: none;
+    margin: var(--space-1) 0 0;
+    min-width: 8rem;
+    padding: var(--space-1);
+    position: absolute;
+    top: 100%;
+    z-index: 30;
+  }
+
+  .version-menu a {
+    align-items: center;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    display: flex;
+    font-size: var(--text-sm);
+    gap: var(--space-2);
+    padding: var(--space-2);
+    text-decoration: none;
+  }
+
+  .version-menu a:hover {
+    background: var(--surface-sunken);
+  }
+
+  .version-menu a[aria-current='true'] {
+    background: var(--accent-surface);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .version-menu a svg:last-child {
+    margin-left: auto;
+  }
+
+  .version-tag {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: var(--text-2xs);
+    padding-inline: var(--space-1);
+    text-transform: uppercase;
+  }
+
+  .version-banner {
+    background: var(--accent-surface);
+    border-bottom: 1px solid var(--accent-border);
+    font-size: var(--text-sm);
+    padding: var(--space-2) var(--space-5);
+    text-align: center;
+  }
+
+  .version-banner p {
+    margin: 0;
+  }
+
+  /* ---- Home -------------------------------------------------------------
+     The version root: centered and wider than a reading page, no sidebar. */
+  .home {
+    margin-inline: auto;
+    max-width: 72rem;
+    padding-block: var(--space-12) var(--space-16);
+  }
+
+  .home-hero h1 {
+    font-size: clamp(2.25rem, 1.8rem + 2vw, 3.25rem);
+    letter-spacing: var(--tracking-snug);
+    margin: 0 0 var(--space-3);
+  }
+
+  .home-tagline {
+    color: var(--text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+    margin: 0;
+    max-width: 40rem;
+    text-wrap: pretty;
+  }
+
+  .home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .home-code {
+    margin-block: var(--space-10) 0;
+    max-width: 44rem;
+  }
+
+  .home-section {
+    margin-top: var(--space-16);
+  }
+
+  .home-section h2 {
+    font-size: var(--text-2xl);
+    letter-spacing: var(--tracking-snug);
+    margin: 0 0 var(--space-5);
+  }
+
+  .home-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+
+  .home-card,
+  .home-link-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-5);
+  }
+
+  .home-card h3 {
+    font-size: var(--text-lg);
+    margin: 0 0 var(--space-3);
+  }
+
+  .home-card ul {
+    display: grid;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .home-link-card {
+    color: var(--text);
+    display: grid;
+    gap: var(--space-2);
+    text-decoration: none;
+  }
+
+  .home-link-card:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .home-link-title {
+    align-items: center;
+    display: flex;
+    font-weight: 600;
+    justify-content: space-between;
+  }
+
+  .home-link-card:hover .home-link-title {
+    color: var(--accent);
+  }
+
+  .home-link-description {
     color: var(--text-muted);
     font-size: var(--text-sm);
   }

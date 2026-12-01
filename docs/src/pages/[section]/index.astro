@@ -1,5 +1,4 @@
 ---
-import Breadcrumb from '../../components/Breadcrumb.astro'
 import DocsDrawer from '../../components/DocsDrawer.astro'
 import DocsNav from '../../components/DocsNav.astro'
 import Icon from '../../components/Icon.astro'
@@ -33,7 +32,6 @@ const { section, items } = group
 
     <article class="doc-article" data-pagefind-body>
       <header class="doc-header">
-        <Breadcrumb trail={[{ label: section.title }]} />
         <h1>{section.title}</h1>
         <p class="doc-lede">{section.description}</p>
       </header>

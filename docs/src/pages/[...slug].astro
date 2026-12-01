@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content'
 import Aside from '../components/Aside.astro'
-import Breadcrumb from '../components/Breadcrumb.astro'
 import DocsDrawer from '../components/DocsDrawer.astro'
 import DocsNav from '../components/DocsNav.astro'
 import Icon from '../components/Icon.astro'
@@ -12,7 +11,7 @@ import Table from '../components/Table.astro'
 import Tabs from '../components/Tabs.astro'
 import Toc from '../components/Toc.astro'
 import Layout from '../layouts/Layout.astro'
-import { getDocsNav, withBase } from '../nav'
+import { getDocsNav } from '../nav'
 import { editUrl, lastUpdated } from '../site'
 
 export async function getStaticPaths() {
@@ -35,7 +34,6 @@ const previous = nav[index - 1]
 const next = nav[index + 1]
 
 const updated = lastUpdated(entry.filePath!)
-const isSectionHub = !entry.id.includes('/')
 ---
 
 <Layout title={`${entry.data.title} | UX DataTables`} description={entry.data.description}>
@@ -52,16 +50,6 @@ const isSectionHub = !entry.id.includes('/')
 
     <article class="doc-article" data-pagefind-body>
       <header class="doc-header">
-        <Breadcrumb
-          trail={
-            isSectionHub
-              ? [{ label: current.section.title }]
-              : [
-                  { label: current.section.title, href: withBase(`${current.section.id}/`) },
-                  { label: entry.data.title },
-                ]
-          }
-        />
         <h1>{entry.data.title}</h1>
         <p class="doc-lede">{entry.data.description}</p>
       </header>

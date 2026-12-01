@@ -26,7 +26,6 @@
     min-width: 0;
   }
 
-  /* Reserved for the version switcher; empty until one exists. */
   .header-version {
     align-items: center;
     display: flex;
@@ -133,7 +132,7 @@
   .doc-header h1 {
     font-size: var(--text-3xl);
     letter-spacing: var(--tracking-snug);
-    margin: var(--space-4) 0 var(--space-3);
+    margin: 0 0 var(--space-3);
   }
 
   .doc-lede {

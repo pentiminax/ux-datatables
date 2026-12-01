@@ -3,18 +3,31 @@ import '../styles/global.css'
 import Icon from '../components/Icon.astro'
 import SearchDialog from '../components/SearchDialog.astro'
 import BrandMark from '../components/BrandMark.astro'
-import { homeSlug, repoUrl } from '../site'
+import VersionSwitcher from '../components/VersionSwitcher.astro'
+import { repoUrl, siteBase } from '../site'
 import { withBase } from '../nav'
+import { currentVersion, defaultVersion, versions } from '../versions'
 
 interface Props {
   title: string
   description: string
   /** Pages outside the documentation shell (404) get a plain gutter instead of its columns. */
   wide?: boolean
+  /** The version home: a centered, wider column with no sidebar or table of contents. */
+  splash?: boolean
 }
 
-const { title, description, wide = false } = Astro.props
+const { title, description, wide = false, splash = false } = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site)
+
+// The same page in another version; the 404 has no counterpart, so it offers the home.
+const isNotFound = /\/404(\.html|\/)?$/.test(Astro.url.pathname)
+const versionPath = isNotFound
+  ? ''
+  : Astro.url.pathname.slice(`${siteBase}/${currentVersion}/`.length)
+const isDev =
+  versions.find((version) => version.id === currentVersion)?.dev &&
+  !versions.find((version) => version.id === defaultVersion)?.dev
 ---
 
 <!doctype html>
@@ -62,12 +75,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
     <header class="site-header">
       <div class="site-header-inner">
         <div class="header-start">
-          <a class="brand" href={withBase(`${homeSlug}/`)} aria-label="UX DataTables home">
+          <a class="brand" href={withBase()} aria-label="UX DataTables home">
             <BrandMark />
             <span>UX DataTables</span>
           </a>
-          <div class="header-version" data-slot="version-switcher">
-            <slot name="version-switcher" />
+          <div class="header-version">
+            <VersionSwitcher path={versionPath} />
           </div>
         </div>
 
@@ -96,9 +109,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
       </div>
     </header>
 
+    {isDev && (
+      <div class="version-banner" role="note">
+        <p>
+          You are reading the docs for {currentVersion}, which is in development.{' '}
+          <a href={`${siteBase}/${defaultVersion}/${versionPath}`}>
+            Switch to the stable {defaultVersion} docs.
+          </a>
+        </p>
+      </div>
+    )}
+
     <SearchDialog />
 
-    <main id="main" class:list={['site-main', wide && 'site-main-wide']}>
+    <main id="main" class:list={['site-main', (wide || splash) && 'site-main-wide']}>
       <slot />
     </main>
 

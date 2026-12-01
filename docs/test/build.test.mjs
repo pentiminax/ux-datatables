@@ -3,7 +3,12 @@ import { readFile, readdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import test from 'node:test'
 
-const dist = new URL('../dist/', import.meta.url)
+import { defaultVersion, versions } from '../src/versions.ts'
+
+const version = process.env.DOCS_VERSION ?? defaultVersion
+const isDev = versions.find((candidate) => candidate.id === version).dev === true
+const base = `/ux-datatables/${version}/`
+const dist = new URL(`../${process.env.DOCS_OUT_DIR ?? 'dist'}/`, import.meta.url)
 
 async function readDistFile(path) {
   return readFile(new URL(path, dist), 'utf8')
@@ -104,7 +109,7 @@ test('the site is addressed from its GitHub Pages sub-path', async () => {
   const pages = await Promise.all(docRoutes.map((route) => readDistFile(`${route}index.html`)))
   const output = pages.join('\n')
 
-  assert.match(sitemap, /https:\/\/pentiminax\.github\.io\/ux-datatables\//)
+  assert.ok(sitemap.includes(`https://pentiminax.github.io${base}`))
 
   // MDX authors link root-relative; rehypeBaseLinks adds the base at build time.
   assert.doesNotMatch(
@@ -132,7 +137,6 @@ test('every documentation page carries the reading chrome', async () => {
   for (const [i, page] of pages.entries()) {
     const route = docRoutes[i]
 
-    assert.match(page, /aria-label="Breadcrumb"/, `${route} has no breadcrumb`)
     assert.match(page, /<dialog class="docs-drawer"/, `${route} has no mobile drawer`)
     assert.match(page, /aria-label="Documentation navigation"/, `${route} has no nav`)
     assert.match(page, /aria-label="Previous and next pages"/, `${route} has no pager`)
@@ -170,25 +174,43 @@ test('section index pages list their own pages', async () => {
   const columns = await readDistFile('columns/index.html')
 
   assert.match(columns, /<h1>Columns<\/h1>/)
-  assert.match(columns, /href="\/ux-datatables\/columns\/money-column\/"/)
-  assert.match(columns, /href="\/ux-datatables\/columns\/action-column\/"/)
+  assert.match(columns, new RegExp(`href="${base}columns/money-column/"`))
+  assert.match(columns, new RegExp(`href="${base}columns/action-column/"`))
 })
 
-test('the site root lands on the introduction', async () => {
-  const index = await readDistFile('index.html')
+test('the version root is the docs home, not a redirect', async () => {
+  const home = await readDistFile('index.html')
 
-  assert.match(index, /url=\/ux-datatables\/getting-started\/introduction\//)
-  assert.match(
-    index,
-    /rel="canonical" href="https:\/\/pentiminax\.github\.io\/ux-datatables\/getting-started\/introduction\/"/
-  )
+  assert.doesNotMatch(home, /http-equiv="refresh"/)
+  assert.equal(home.match(/<h1[\s>]/g).length, 1)
+  assert.match(home, /<h1>UX DataTables docs<\/h1>/)
+  assert.match(home, new RegExp(`class="button" href="${base}getting-started/installation/"`))
+  assert.match(home, new RegExp(`href="${base}getting-started/introduction/"`))
+  assert.match(home, /<dialog class="docs-drawer"/)
+  assert.doesNotMatch(home, /class="doc-(sidebar|toc)"|pager-|Edit this page/)
+
+  const startHere = home.match(/id="start-here">[\s\S]*?id="explore">/)[0]
+
+  for (const slug of [
+    'getting-started/quick-start/',
+    'build-tables/filters/',
+    'reference/maker/',
+  ]) {
+    assert.ok(startHere.includes(`href="${base}${slug}"`), `start here lacks ${slug}`)
+  }
+
+  const explore = home.slice(home.indexOf('id="explore">'))
+
+  for (const id of [...sectionRoutes, 'recipes/', 'extensions/']) {
+    assert.ok(explore.includes(`href="${base}${id}"`), `no card for ${id}`)
+  }
 })
 
 test('the header carries the logo, search, GitHub and the theme toggle', async () => {
   const page = await readDistFile('build-tables/usage/index.html')
   const header = page.match(/<header class="site-header">[\s\S]*?<\/header>/)[0]
 
-  assert.match(header, /class="brand" href="\/ux-datatables\/getting-started\/introduction\/"/)
+  assert.ok(header.includes(`class="brand" href="${base}"`))
   assert.match(header, /<button class="search-trigger"[^>]*data-search-trigger/)
   assert.match(header, /data-search-shortcut/)
   assert.match(header, /href="https:\/\/github\.com\/pentiminax\/ux-datatables"/)
@@ -220,9 +242,10 @@ test('code blocks get a copy button and an optional title bar', async () => {
 test('pages link to their source and show when it last changed', async () => {
   const page = await readDistFile('build-tables/usage/index.html')
 
-  assert.match(
-    page,
-    /href="https:\/\/github\.com\/pentiminax\/ux-datatables\/edit\/1\.x\/docs\/src\/content\/docs\/build-tables\/usage\.mdx"/
+  assert.ok(
+    page.includes(
+      `href="https://github.com/pentiminax/ux-datatables/edit/${version}/docs/src/content/docs/build-tables/usage.mdx"`
+    )
   )
   // Only asserted where git history exists: a shallow clone must print nothing.
   if (!page.includes('Last updated')) return
@@ -233,7 +256,66 @@ test('the 404 page is a real page', async () => {
   const notFound = await readDistFile('404.html')
 
   assert.match(notFound, /<h1>/)
-  assert.match(notFound, /href="\/ux-datatables\/getting-started\/"/)
+  assert.ok(notFound.includes(`href="${base}getting-started/"`))
+  assert.match(notFound, new RegExp(`data-version-link="current" href="${base}"`))
+  // GitHub Pages serves this one file for every version, so it re-aims its links itself.
+  assert.match(notFound, /data-version-link="current"/)
+  assert.match(notFound, /data-version-link="other"/)
+})
+
+test('the version switcher links to the same page in every version', async () => {
+  const page = await readDistFile('columns/money-column/index.html')
+  const menu = page.match(/<ul class="version-menu">[\s\S]*?<\/ul>/)[0]
+
+  for (const { id, dev } of versions) {
+    assert.ok(
+      menu.includes(`href="/ux-datatables/${id}/columns/money-column/"`),
+      `no link to ${id}`
+    )
+    if (dev)
+      assert.match(
+        menu,
+        new RegExp(`${id.replace('.', '\\.')}</span><span class="version-tag">dev`)
+      )
+  }
+
+  assert.match(
+    menu,
+    new RegExp(`aria-current="true"[^>]*><span>${version.replace('.', '\\.')}</span>`)
+  )
+})
+
+test('only a development version carries the banner', async () => {
+  const page = await readDistFile('columns/money-column/index.html')
+
+  if (!isDev) return assert.doesNotMatch(page, /version-banner/)
+
+  assert.match(page, /You are reading the docs for 2\.x, which is in development\./)
+  assert.ok(page.includes(`href="/ux-datatables/${defaultVersion}/columns/money-column/"`))
+  assert.match(
+    page,
+    new RegExp(`Switch to the stable ${defaultVersion.replace('.', '\\.')} docs\\.`)
+  )
+})
+
+test('llms.txt lists every page with its absolute URL', async () => {
+  const llms = await readDistFile('llms.txt')
+  const origin = `https://pentiminax.github.io${base}`
+
+  assert.match(llms, /^# UX DataTables\n\n> /)
+  assert.match(llms, /^## Get started$/m)
+  assert.ok(llms.match(/^- \[/gm).length >= docRoutes.length)
+  assert.match(llms, new RegExp(`^- \\[[^\\]]+\\]\\(${origin}columns/money-column/\\): .+$`, 'm'))
+})
+
+test('search is indexed under the versioned base', async () => {
+  const entries = await readdir(new URL('pagefind/fragment/', dist))
+
+  assert.ok(entries.length > 0)
+  assert.match(
+    await readDistFile('columns/money-column/index.html'),
+    new RegExp(`data-base-url="${base}"`)
+  )
 })
 
 test('the design tokens ship and no sibling UX package leaked in', async () => {
@@ -274,7 +356,6 @@ test('every internal link and anchor resolves, and none goes through a redirect'
     pages.set(file.pathname, await readFile(file, 'utf8'))
   }
 
-  const base = '/ux-datatables/'
   const problems = []
   let checked = 0
 
@@ -326,7 +407,7 @@ test('moved pages keep redirecting from their old URL', async () => {
   const security = await readDistFile('guide/security/index.html')
   const filtersRecipe = await readDistFile('recipes/filters/index.html')
 
-  assert.match(guide, /url=\/ux-datatables\/build-tables\//)
-  assert.match(security, /url=\/ux-datatables\/getting-started\/security\//)
-  assert.match(filtersRecipe, /url=\/ux-datatables\/build-tables\/filters\//)
+  assert.ok(guide.includes(`url=${base}build-tables/`))
+  assert.ok(security.includes(`url=${base}getting-started/security/`))
+  assert.ok(filtersRecipe.includes(`url=${base}build-tables/filters/`))
 })
