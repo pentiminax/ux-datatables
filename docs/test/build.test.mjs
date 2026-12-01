@@ -23,17 +23,18 @@ const docRoutes = [
   'recipes/',
   'recipes/client-side-inline/',
   'recipes/doctrine-server-side/',
-  'recipes/filters/',
   'recipes/actions-csrf-voter/',
   'recipes/money-column/',
   'recipes/mercure-live-update/',
-  'guide/usage/',
-  'guide/configuration/',
-  'guide/options/',
-  'guide/styling/',
-  'guide/filters/',
-  'guide/client-side-processing/',
-  'guide/server-side-processing/',
+  'build-tables/usage/',
+  'build-tables/configuration/',
+  'build-tables/options/',
+  'build-tables/styling/',
+  'build-tables/filters/',
+  'build-tables/client-side-processing/',
+  'build-tables/server-side-processing/',
+  'build-tables/testing/',
+  'build-tables/package-loading/',
   'columns/overview/',
   'columns/text-column/',
   'columns/number-column/',
@@ -81,7 +82,7 @@ const docRoutes = [
 const sectionRoutes = [
   'getting-started/',
   'features/',
-  'guide/',
+  'build-tables/',
   'columns/',
   'integrations/',
   'reference/',
@@ -89,7 +90,7 @@ const sectionRoutes = [
 
 test('every route is built', async () => {
   assert.equal(existsSync(dist), true, 'run npm run build before npm run test:build')
-  assert.equal(docRoutes.length, 64)
+  assert.equal(docRoutes.length, 65)
 
   for (const route of [...docRoutes, ...sectionRoutes]) {
     assert.equal(existsSync(new URL(`${route}index.html`, dist)), true, `missing ${route}`)
@@ -108,7 +109,7 @@ test('the site is addressed from its GitHub Pages sub-path', async () => {
   // MDX authors link root-relative; rehypeBaseLinks adds the base at build time.
   assert.doesNotMatch(
     output,
-    /href="\/(getting-started|features|recipes|guide|columns|extensions|integrations|reference)\//
+    /href="\/(getting-started|features|recipes|build-tables|columns|extensions|integrations|reference)\//
   )
 })
 
@@ -184,7 +185,7 @@ test('the site root lands on the introduction', async () => {
 })
 
 test('the header carries the logo, search, GitHub and the theme toggle', async () => {
-  const page = await readDistFile('guide/usage/index.html')
+  const page = await readDistFile('build-tables/usage/index.html')
   const header = page.match(/<header class="site-header">[\s\S]*?<\/header>/)[0]
 
   assert.match(header, /class="brand" href="\/ux-datatables\/getting-started\/introduction\/"/)
@@ -197,13 +198,13 @@ test('the header carries the logo, search, GitHub and the theme toggle', async (
 })
 
 test('the sidebar opens only the section holding the current page', async () => {
-  const page = await readDistFile('guide/usage/index.html')
+  const page = await readDistFile('build-tables/usage/index.html')
   const open = [
     ...page.matchAll(/<details class="docs-nav-group" open>\s*<summary[^>]*>([^<]+)</g),
   ].map((match) => match[1])
 
   // The sidebar and the mobile drawer render the same navigation.
-  assert.deepEqual(open, ['Guide', 'Guide'])
+  assert.deepEqual(open, ['Build tables', 'Build tables'])
   assert.match(page, /aria-current="page"[^>]*>Usage</)
 })
 
@@ -217,11 +218,11 @@ test('code blocks get a copy button and an optional title bar', async () => {
 })
 
 test('pages link to their source and show when it last changed', async () => {
-  const page = await readDistFile('guide/usage/index.html')
+  const page = await readDistFile('build-tables/usage/index.html')
 
   assert.match(
     page,
-    /href="https:\/\/github\.com\/pentiminax\/ux-datatables\/edit\/1\.x\/docs\/src\/content\/docs\/guide\/usage\.mdx"/
+    /href="https:\/\/github\.com\/pentiminax\/ux-datatables\/edit\/1\.x\/docs\/src\/content\/docs\/build-tables\/usage\.mdx"/
   )
   // Only asserted where git history exists: a shallow clone must print nothing.
   if (!page.includes('Last updated')) return
@@ -249,4 +250,83 @@ test('the design tokens ship and no sibling UX package leaked in', async () => {
   // Tailwind is gone: no utility layer, and colors come from tokens only.
   assert.doesNotMatch(css, /--tw-/)
   assert.doesNotMatch(css, /ux-driver|ux-sweet-alert/)
+})
+
+async function htmlFiles(directory = dist) {
+  const found = []
+
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const path = new URL(entry.name + (entry.isDirectory() ? '/' : ''), directory)
+
+    if (entry.isDirectory()) found.push(...(await htmlFiles(path)))
+    else if (entry.name.endsWith('.html')) found.push(path)
+  }
+
+  return found
+}
+
+const isRedirectStub = (html) => /http-equiv="refresh"/.test(html)
+
+test('every internal link and anchor resolves, and none goes through a redirect', async () => {
+  const pages = new Map()
+
+  for (const file of await htmlFiles()) {
+    pages.set(file.pathname, await readFile(file, 'utf8'))
+  }
+
+  const base = '/ux-datatables/'
+  const problems = []
+  let checked = 0
+
+  const resolve = (path) => {
+    const candidates = path.endsWith('/') ? [`${path}index.html`] : [path, `${path}/index.html`]
+
+    return candidates.map((candidate) => new URL(candidate.slice(base.length), dist).pathname)
+  }
+
+  for (const [file, html] of pages) {
+    if (isRedirectStub(html)) continue
+
+    for (const [, href] of html.matchAll(/\shref="([^"]*)"/g)) {
+      const isSamePage = href.startsWith('#') && href.length > 1
+      if (!isSamePage && !href.startsWith(base)) continue
+
+      checked++
+      if (/\.[a-z0-9]+$/i.test(href.split(/[?#]/)[0]) && !href.includes('.html')) {
+        if (!existsSync(new URL(href.split(/[?#]/)[0].slice(base.length), dist))) {
+          problems.push(`${file.slice(dist.pathname.length)}: ${href} does not exist`)
+        }
+        continue
+      }
+      const [target, fragment] = href.replace(/\?[^#]*/, '').split('#')
+      const targetFile = isSamePage ? file : resolve(target).find((path) => pages.has(path))
+      const from = file.slice(dist.pathname.length)
+
+      if (!targetFile) {
+        problems.push(`${from}: ${href} does not exist`)
+        continue
+      }
+
+      const targetHtml = pages.get(targetFile)
+
+      if (isRedirectStub(targetHtml)) {
+        problems.push(`${from}: ${href} is a redirect`)
+      } else if (fragment && !targetHtml.includes(`id="${decodeURIComponent(fragment)}"`)) {
+        problems.push(`${from}: ${href} has no matching anchor`)
+      }
+    }
+  }
+
+  assert.ok(checked > 500, `only ${checked} links checked`)
+  assert.deepEqual(problems, [])
+})
+
+test('moved pages keep redirecting from their old URL', async () => {
+  const guide = await readDistFile('guide/index.html')
+  const security = await readDistFile('guide/security/index.html')
+  const filtersRecipe = await readDistFile('recipes/filters/index.html')
+
+  assert.match(guide, /url=\/ux-datatables\/build-tables\//)
+  assert.match(security, /url=\/ux-datatables\/getting-started\/security\//)
+  assert.match(filtersRecipe, /url=\/ux-datatables\/build-tables\/filters\//)
 })

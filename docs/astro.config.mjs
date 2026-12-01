@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeSlug from 'rehype-slug'
 import { homeSlug } from './src/site.ts'
+import { redirects } from './src/redirects.ts'
 
 const base = '/ux-datatables'
 
@@ -133,7 +134,10 @@ export default defineConfig({
   base,
   output: 'static',
   trailingSlash: 'always',
-  redirects: { '/': `${base}/${homeSlug}/` },
+  redirects: {
+    '/': `${base}/${homeSlug}/`,
+    ...Object.fromEntries(Object.entries(redirects).map(([from, to]) => [from, `${base}${to}`])),
+  },
   integrations: [mdx(), sitemap()],
   markdown: {
     shikiConfig: {
