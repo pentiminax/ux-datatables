@@ -19,10 +19,11 @@ function walkLayout(layout, visitor) {
                 visitor.name(value, true);
             }
             else {
-                if (BUTTON_LIST_KEYS.has(key)) {
+                const isButtonList = BUTTON_LIST_KEYS.has(key) && typeof value === 'object' && value !== null;
+                if (isButtonList) {
                     visitor.list();
                 }
-                walk(value, BUTTON_LIST_KEYS.has(key));
+                walk(value, isButtonList);
             }
         }
     };
