@@ -222,6 +222,11 @@ describe('hasButtonsInLayout', () => {
         ['nested in features', { topStart: { features: [{ buttons: ['copy'] }] } }, true],
         ['no buttons', { topStart: 'search', bottom: { features: ['info'] } }, false],
         ['no layout', undefined, false],
+        [
+            'paging page-button count',
+            { bottomEnd: { paging: { boundaryNumbers: true, buttons: 4 } } },
+            false,
+        ],
     ])('%s', (_name, layout, expected) => {
         expect(hasButtonsInLayout(layout)).toBe(expected)
     })

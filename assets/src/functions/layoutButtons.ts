@@ -31,11 +31,15 @@ function walkLayout(layout: unknown, visitor: LayoutVisitor): void {
             if (key === 'extend' && typeof value === 'string') {
                 visitor.name(value, true)
             } else {
-                if (BUTTON_LIST_KEYS.has(key)) {
+                // `paging.buttons` is a page-button count, not a Buttons list.
+                const isButtonList =
+                    BUTTON_LIST_KEYS.has(key) && typeof value === 'object' && value !== null
+
+                if (isButtonList) {
                     visitor.list()
                 }
 
-                walk(value, BUTTON_LIST_KEYS.has(key))
+                walk(value, isButtonList)
             }
         }
     }
