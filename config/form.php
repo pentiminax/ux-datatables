@@ -9,7 +9,6 @@ use Pentiminax\UX\DataTables\Form\EditFormBuilder;
 use Pentiminax\UX\DataTables\Form\EditFormService;
 use Pentiminax\UX\DataTables\Form\EditModalRenderer;
 use Pentiminax\UX\DataTables\Form\EditModalTemplateResolver;
-use Pentiminax\UX\DataTables\Contracts\MercurePublisherInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
@@ -42,10 +41,9 @@ return static function (ContainerConfigurator $container): void {
         ->arg(0, service('datatables.form.edit_form_builder'))
         ->arg(1, service('datatables.form.edit_modal_renderer'))
         ->arg(2, service('datatables.form.edit_modal_template_resolver'))
-        ->arg(3, service(MercurePublisherInterface::class))
-        ->arg(4, service('datatables.mercure.topic_resolver'))
-        ->arg(5, service('datatables.mutation.flusher'))
-        ->arg(6, service('datatables.column.resolver'))
+        ->arg(3, service('datatables.mutation.notifier'))
+        ->arg(4, service('datatables.mutation.flusher'))
+        ->arg(5, service('datatables.column.resolver'))
         ->private();
 
     $services->set('datatables.controller.ajax_edit_form', AjaxEditFormController::class)

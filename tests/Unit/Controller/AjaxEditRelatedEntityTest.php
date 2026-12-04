@@ -20,8 +20,6 @@ use Pentiminax\UX\DataTables\Controller\AjaxEditController;
 use Pentiminax\UX\DataTables\Controller\AjaxEditRequestDto;
 use Pentiminax\UX\DataTables\DataProvider\DoctrineDataProvider;
 use Pentiminax\UX\DataTables\Exception\EntityNotFoundException;
-use Pentiminax\UX\DataTables\Mercure\MercureTopicResolver;
-use Pentiminax\UX\DataTables\Mercure\NullMercurePublisher;
 use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use Pentiminax\UX\DataTables\Model\DataTable;
 use Pentiminax\UX\DataTables\Mutation\BooleanMutationContextResolver;
@@ -38,6 +36,7 @@ use Pentiminax\UX\DataTables\Tests\Fixtures\Count\RelatedToggleOrder;
 use Pentiminax\UX\DataTables\Tests\Fixtures\Security\TestAuthorizationChecker;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsEntityManager;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsRuntime;
+use Pentiminax\UX\DataTables\Tests\Support\TestMutationNotifier;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -165,7 +164,7 @@ final class AjaxEditRelatedEntityTest extends TestCase
         $permissions = new AuthorizationChecker(new TestAuthorizationChecker());
 
         return new AjaxEditController(
-            new EntityMutator(PropertyAccess::createPropertyAccessor(), new NullMercurePublisher(), new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make()), new MutationFlusher()),
+            new EntityMutator(PropertyAccess::createPropertyAccessor(), TestMutationNotifier::make(), new MutationFlusher()),
             new RowActionGate($this->tokenValidator(), $registry, new BooleanMutationContextResolver($registry, new AuthorizationChecker()), new RowScopeGuard($locator, self::buildRuntime()), $locator, $permissions, self::buildRuntime()),
         );
     }

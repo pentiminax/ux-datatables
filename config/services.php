@@ -39,6 +39,7 @@ use Pentiminax\UX\DataTables\Mutation\BulkActionRunner;
 use Pentiminax\UX\DataTables\Mutation\EntityMutator;
 use Pentiminax\UX\DataTables\Mutation\RowScopeGuard;
 use Pentiminax\UX\DataTables\Mutation\MutationFlusher;
+use Pentiminax\UX\DataTables\Mutation\MutationNotifier;
 use Pentiminax\UX\DataTables\Query\Builder\QueryFilterPipeline;
 use Pentiminax\UX\DataTables\Query\Intent\DefaultDataTableQueryIntentFactory;
 use Pentiminax\UX\DataTables\Runtime\RenderingPreparer;
@@ -171,6 +172,12 @@ return static function (ContainerConfigurator $container): void {
     $services->set('datatables.mutation.flusher', MutationFlusher::class)
         ->private();
 
+    $services->set('datatables.mutation.notifier', MutationNotifier::class)
+        ->arg(0, service(MercurePublisherInterface::class))
+        ->arg(1, service('datatables.mercure.topic_resolver'))
+        ->arg(2, service('event_dispatcher'))
+        ->private();
+
     $services->set('datatables.mutation.row_scope_guard', RowScopeGuard::class)
         ->arg(0, service('datatables.mutation.locator'))
         ->arg(1, service('datatables.runtime'))
@@ -188,18 +195,16 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set('datatables.mutation.mutator', EntityMutator::class)
         ->arg(0, service('property_accessor'))
-        ->arg(1, service(MercurePublisherInterface::class))
-        ->arg(2, service('datatables.mercure.topic_resolver'))
-        ->arg(3, service('datatables.mutation.flusher'))
+        ->arg(1, service('datatables.mutation.notifier'))
+        ->arg(2, service('datatables.mutation.flusher'))
         ->private();
 
     $services->set('datatables.mutation.bulk_action_runner', BulkActionRunner::class)
         ->arg(0, service('datatables.mutation.locator'))
         ->arg(1, service('datatables.security.authorization_checker'))
         ->arg(2, service('datatables.mutation.flusher'))
-        ->arg(3, service(MercurePublisherInterface::class))
-        ->arg(4, service('datatables.mercure.topic_resolver'))
-        ->arg(5, service('datatables.mutation.row_scope_guard'))
+        ->arg(3, service('datatables.mutation.notifier'))
+        ->arg(4, service('datatables.mutation.row_scope_guard'))
         ->private();
 
     $services->alias(BulkActionRunner::class, 'datatables.mutation.bulk_action_runner')

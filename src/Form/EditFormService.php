@@ -8,13 +8,12 @@ use Pentiminax\UX\DataTables\Ajax\AjaxActionResult;
 use Pentiminax\UX\DataTables\Ajax\AuthorizedRow;
 use Pentiminax\UX\DataTables\Ajax\ResolvedDataTable;
 use Pentiminax\UX\DataTables\Column\ColumnResolver;
-use Pentiminax\UX\DataTables\Contracts\MercurePublisherInterface;
+use Pentiminax\UX\DataTables\Event\RowMutatedEvent;
 use Pentiminax\UX\DataTables\Exception\MutationPersistenceException;
-use Pentiminax\UX\DataTables\Mercure\MercureTopicResolver;
-use Pentiminax\UX\DataTables\Mercure\MutationUpdatePublisher;
 use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use Pentiminax\UX\DataTables\Mutation\MutationContext;
 use Pentiminax\UX\DataTables\Mutation\MutationFlusher;
+use Pentiminax\UX\DataTables\Mutation\MutationNotifier;
 use Symfony\Component\Form\FormInterface;
 
 final class EditFormService
@@ -23,8 +22,7 @@ final class EditFormService
         private readonly EditFormBuilder $builder,
         private readonly EditModalRenderer $renderer,
         private readonly EditModalTemplateResolver $templateResolver,
-        private readonly MercurePublisherInterface $publisher,
-        private readonly MercureTopicResolver $topicResolver,
+        private readonly MutationNotifier $notifier,
         private readonly MutationFlusher $flusher,
         private readonly ColumnResolver $columnResolver,
     ) {
@@ -80,10 +78,21 @@ final class EditFormService
 
         $this->flusher->flush($context->manager);
 
-        MutationUpdatePublisher::publish($this->publisher, $this->topicResolver, $dataTable->requireEntityClass(), $dataTable->table, [
-            'type' => 'edit',
-            'id'   => $id,
-        ]);
+        $event = RowMutatedEvent::edit(
+            dataTableClass: $dataTable->dataTableClass,
+            entity: $context->entity,
+            id: $id,
+        );
+
+        $this->notifier->rowMutated(
+            event: $event,
+            entityClass: $dataTable->requireEntityClass(),
+            table: $dataTable->table,
+            data: [
+                'type' => 'edit',
+                'id'   => $id,
+            ],
+        );
 
         return AjaxActionResult::success();
     }

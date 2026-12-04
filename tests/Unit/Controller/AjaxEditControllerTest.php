@@ -23,7 +23,6 @@ use Pentiminax\UX\DataTables\Mercure\MercureConfigResolver;
 use Pentiminax\UX\DataTables\Mercure\MercureHubUrlResolver;
 use Pentiminax\UX\DataTables\Mercure\MercureTableConfigResolver;
 use Pentiminax\UX\DataTables\Mercure\MercureTopicResolver;
-use Pentiminax\UX\DataTables\Mercure\NullMercurePublisher;
 use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use Pentiminax\UX\DataTables\Model\DataTable;
 use Pentiminax\UX\DataTables\Mutation\EntityMutator;
@@ -34,6 +33,7 @@ use Pentiminax\UX\DataTables\Security\MutationTokenValidator;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsRowActionGate;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsRuntime;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsUnscopedRowScopeGuard;
+use Pentiminax\UX\DataTables\Tests\Support\TestMutationNotifier;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -157,8 +157,7 @@ final class AjaxEditControllerTest extends TestCase
 
         $mutator = new EntityMutator(
             $this->writableAccessor($entity, true),
-            $publisher,
-            new MercureTopicResolver($runtime, $resolver),
+            TestMutationNotifier::make($publisher, new MercureTopicResolver($runtime, $resolver)),
             new MutationFlusher(),
         );
 
@@ -181,8 +180,7 @@ final class AjaxEditControllerTest extends TestCase
 
         $mutator = new EntityMutator(
             $accessor,
-            new NullMercurePublisher(),
-            new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make()),
+            TestMutationNotifier::make(),
             new MutationFlusher(),
         );
 
