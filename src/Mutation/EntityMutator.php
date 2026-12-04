@@ -34,13 +34,15 @@ final class EntityMutator
         $row->context->manager->remove($row->context->entity);
         $this->flusher->flush($row->context->manager);
 
+        $event = new RowMutatedEvent(
+            dataTableClass: $row->table->dataTableClass,
+            entity: $row->context->entity,
+            id: $row->id,
+            type: RowMutationType::Delete,
+        );
+
         $this->notifier->rowMutated(
-            event: new RowMutatedEvent(
-                dataTableClass: $row->table->dataTableClass,
-                entity: $row->context->entity,
-                id: $row->id,
-                type: RowMutationType::Delete,
-            ),
+            event: $event,
             entityClass: $row->table->requireEntityClass(),
             table: $row->table->table,
             data: [
@@ -77,14 +79,16 @@ final class EntityMutator
         $this->propertyAccessor->setValue($context->entity, $field, $value);
         $this->flusher->flush($context->manager);
 
+        $event = new RowMutatedEvent(
+            dataTableClass: $row->table->dataTableClass,
+            entity: $context->entity,
+            id: $row->id,
+            type: RowMutationType::Toggle,
+            field: $field,
+        );
+
         $this->notifier->rowMutated(
-            event: new RowMutatedEvent(
-                dataTableClass: $row->table->dataTableClass,
-                entity: $context->entity,
-                id: $row->id,
-                type: RowMutationType::Toggle,
-                field: $field,
-            ),
+            event: $event,
             entityClass: $entityClass,
             table: $row->table->table,
             data: [

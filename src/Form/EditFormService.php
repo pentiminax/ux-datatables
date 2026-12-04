@@ -79,13 +79,15 @@ final class EditFormService
 
         $this->flusher->flush($context->manager);
 
+        $event = new RowMutatedEvent(
+            dataTableClass: $dataTable->dataTableClass,
+            entity: $context->entity,
+            id: $id,
+            type: RowMutationType::Edit,
+        );
+
         $this->notifier->rowMutated(
-            event: new RowMutatedEvent(
-                dataTableClass: $dataTable->dataTableClass,
-                entity: $context->entity,
-                id: $id,
-                type: RowMutationType::Edit,
-            ),
+            event: $event,
             entityClass: $dataTable->requireEntityClass(),
             table: $dataTable->table,
             data: [
