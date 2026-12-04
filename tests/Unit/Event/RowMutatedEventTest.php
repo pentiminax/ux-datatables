@@ -7,14 +7,18 @@ namespace Pentiminax\UX\DataTables\Tests\Unit\Event;
 use Pentiminax\UX\DataTables\Event\RowMutatedEvent;
 use Pentiminax\UX\DataTables\Event\RowMutationType;
 use Pentiminax\UX\DataTables\Model\AbstractDataTable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
  */
+#[CoversClass(RowMutatedEvent::class)]
 final class RowMutatedEventTest extends TestCase
 {
-    public function test_edit_has_no_field(): void
+    #[Test]
+    public function it_builds_an_edit_event_without_field(): void
     {
         $event = RowMutatedEvent::edit(dataTableClass: AbstractDataTable::class, entity: new \stdClass(), id: 1);
 
@@ -22,7 +26,8 @@ final class RowMutatedEventTest extends TestCase
         $this->assertNull($event->field);
     }
 
-    public function test_toggle_sets_field(): void
+    #[Test]
+    public function it_builds_a_toggle_event_with_its_field(): void
     {
         $event = RowMutatedEvent::toggle(dataTableClass: AbstractDataTable::class, entity: new \stdClass(), id: 'a', field: 'active');
 
@@ -30,7 +35,8 @@ final class RowMutatedEventTest extends TestCase
         $this->assertSame('active', $event->field);
     }
 
-    public function test_delete_has_no_field(): void
+    #[Test]
+    public function it_builds_a_delete_event_without_field(): void
     {
         $event = RowMutatedEvent::delete(dataTableClass: AbstractDataTable::class, entity: new \stdClass(), id: 1);
 
