@@ -9,7 +9,6 @@ use Pentiminax\UX\DataTables\Ajax\AuthorizedRow;
 use Pentiminax\UX\DataTables\Ajax\ResolvedDataTable;
 use Pentiminax\UX\DataTables\Column\ColumnResolver;
 use Pentiminax\UX\DataTables\Event\RowMutatedEvent;
-use Pentiminax\UX\DataTables\Event\RowMutationType;
 use Pentiminax\UX\DataTables\Exception\MutationPersistenceException;
 use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use Pentiminax\UX\DataTables\Mutation\MutationContext;
@@ -79,11 +78,10 @@ final class EditFormService
 
         $this->flusher->flush($context->manager);
 
-        $event = new RowMutatedEvent(
+        $event = RowMutatedEvent::edit(
             dataTableClass: $dataTable->dataTableClass,
             entity: $context->entity,
             id: $id,
-            type: RowMutationType::Edit,
         );
 
         $this->notifier->rowMutated(

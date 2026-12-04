@@ -7,7 +7,6 @@ namespace Pentiminax\UX\DataTables\Mutation;
 use Pentiminax\UX\DataTables\Ajax\AuthorizedRow;
 use Pentiminax\UX\DataTables\Ajax\RowActionGate;
 use Pentiminax\UX\DataTables\Event\RowMutatedEvent;
-use Pentiminax\UX\DataTables\Event\RowMutationType;
 use Pentiminax\UX\DataTables\Exception\FieldNotToggleableException;
 use Pentiminax\UX\DataTables\Exception\MutationPersistenceException;
 use Pentiminax\UX\DataTables\Exception\PropertyNotWritableException;
@@ -34,11 +33,10 @@ final class EntityMutator
         $row->context->manager->remove($row->context->entity);
         $this->flusher->flush($row->context->manager);
 
-        $event = new RowMutatedEvent(
+        $event = RowMutatedEvent::delete(
             dataTableClass: $row->table->dataTableClass,
             entity: $row->context->entity,
             id: $row->id,
-            type: RowMutationType::Delete,
         );
 
         $this->notifier->rowMutated(
@@ -79,11 +77,10 @@ final class EntityMutator
         $this->propertyAccessor->setValue($context->entity, $field, $value);
         $this->flusher->flush($context->manager);
 
-        $event = new RowMutatedEvent(
+        $event = RowMutatedEvent::toggle(
             dataTableClass: $row->table->dataTableClass,
             entity: $context->entity,
             id: $row->id,
-            type: RowMutationType::Toggle,
             field: $field,
         );
 

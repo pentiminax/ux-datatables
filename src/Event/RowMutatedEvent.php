@@ -9,20 +9,42 @@ use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 /**
  * Dispatched after a row mutation was flushed successfully.
  *
+ * $field is set only for {@see RowMutationType::Toggle}.
+ *
  * On Delete the entity is detached and its generated identifier may be null, so $id is the source of truth.
  */
 final class RowMutatedEvent
 {
-    /**
-     * @param class-string<AbstractDataTable> $dataTableClass
-     * @param string|null                     $field          the toggled field; set only for {@see RowMutationType::Toggle}
-     */
-    public function __construct(
+    private function __construct(
         public readonly string $dataTableClass,
         public readonly object $entity,
         public readonly int|string $id,
         public readonly RowMutationType $type,
         public readonly ?string $field = null,
     ) {
+    }
+
+    /**
+     * @param class-string<AbstractDataTable> $dataTableClass
+     */
+    public static function edit(string $dataTableClass, object $entity, int|string $id): self
+    {
+        return new self($dataTableClass, $entity, $id, RowMutationType::Edit);
+    }
+
+    /**
+     * @param class-string<AbstractDataTable> $dataTableClass
+     */
+    public static function toggle(string $dataTableClass, object $entity, int|string $id, string $field): self
+    {
+        return new self($dataTableClass, $entity, $id, RowMutationType::Toggle, $field);
+    }
+
+    /**
+     * @param class-string<AbstractDataTable> $dataTableClass
+     */
+    public static function delete(string $dataTableClass, object $entity, int|string $id): self
+    {
+        return new self($dataTableClass, $entity, $id, RowMutationType::Delete);
     }
 }
