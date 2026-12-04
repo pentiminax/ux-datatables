@@ -15,7 +15,6 @@ use Pentiminax\UX\DataTables\Attribute\AsDataTable;
 use Pentiminax\UX\DataTables\Column\ColumnResolver;
 use Pentiminax\UX\DataTables\Column\TextColumn;
 use Pentiminax\UX\DataTables\Contracts\MercurePublisherInterface;
-use Pentiminax\UX\DataTables\Event\RowMutatedEvent;
 use Pentiminax\UX\DataTables\Event\RowMutationType;
 use Pentiminax\UX\DataTables\Exception\MutationPersistenceException;
 use Pentiminax\UX\DataTables\Form\ColumnToFormTypeMapper;
@@ -44,7 +43,6 @@ use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -122,7 +120,7 @@ final class EditFormServiceTest extends TestCase
             new EditFormBuilder($this->createFormFactory($form, $entity), new ColumnToFormTypeMapper()),
             $renderer,
             $this->createRenderingTemplateResolver(EditFormServiceFixtureDataTable::class),
-            TestMutationNotifier::make(eventDispatcher: $this->collecting($events)),
+            TestMutationNotifier::make(eventDispatcher: TestMutationNotifier::collecting($events)),
             new MutationFlusher(),
             new ColumnResolver(new AuthorizationChecker(new TestAuthorizationChecker())),
         );
@@ -160,7 +158,7 @@ final class EditFormServiceTest extends TestCase
     {
         $events = [];
 
-        $this->handleValidSubmit(new NullMercurePublisher(), eventDispatcher: $this->collecting($events));
+        $this->handleValidSubmit(new NullMercurePublisher(), eventDispatcher: TestMutationNotifier::collecting($events));
 
         $this->assertCount(1, $events);
         $this->assertSame(EditFormServiceFixtureDataTable::class, $events[0]->dataTableClass);
@@ -209,7 +207,7 @@ final class EditFormServiceTest extends TestCase
         $events = [];
 
         try {
-            $this->handleValidSubmit(new NullMercurePublisher(), $previous, $this->collecting($events));
+            $this->handleValidSubmit(new NullMercurePublisher(), $previous, TestMutationNotifier::collecting($events));
         } catch (MutationPersistenceException $exception) {
             $caught = $exception;
         }
@@ -218,19 +216,6 @@ final class EditFormServiceTest extends TestCase
         $this->assertSame(409, $caught->getStatusCode());
         $this->assertSame($previous, $caught->getPrevious());
         $this->assertSame([], $events);
-    }
-
-    /**
-     * @param list<RowMutatedEvent> $events
-     */
-    private function collecting(array &$events): EventDispatcher
-    {
-        $dispatcher = new EventDispatcher();
-        $dispatcher->addListener(RowMutatedEvent::class, static function (RowMutatedEvent $event) use (&$events): void {
-            $events[] = $event;
-        });
-
-        return $dispatcher;
     }
 
     private function row(object $entity, EntityManagerInterface $entityManager): AuthorizedRow

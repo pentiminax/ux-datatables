@@ -13,7 +13,6 @@ use Doctrine\ORM\OptimisticLockException;
 use Pentiminax\UX\DataTables\Ajax\AuthorizedRow;
 use Pentiminax\UX\DataTables\Ajax\ResolvedDataTable;
 use Pentiminax\UX\DataTables\Contracts\MercurePublisherInterface;
-use Pentiminax\UX\DataTables\Event\RowMutatedEvent;
 use Pentiminax\UX\DataTables\Event\RowMutationType;
 use Pentiminax\UX\DataTables\Exception\FieldNotToggleableException;
 use Pentiminax\UX\DataTables\Exception\MutationPersistenceException;
@@ -35,7 +34,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
-use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 
 /**
@@ -122,7 +120,7 @@ final class EntityMutatorTest extends TestCase
 
         $events = [];
 
-        $this->mutator($manager, new NullMercurePublisher(), accessor: $accessor, eventDispatcher: $this->collecting($events))
+        $this->mutator($manager, new NullMercurePublisher(), accessor: $accessor, eventDispatcher: TestMutationNotifier::collecting($events))
             ->toggleRow($this->row($manager, $entity, 5, 'enabled'), true);
 
         $this->assertCount(1, $events);
@@ -141,7 +139,7 @@ final class EntityMutatorTest extends TestCase
         $manager = $this->managerReturning();
         $events  = [];
 
-        $this->mutator($manager, new NullMercurePublisher(), eventDispatcher: $this->collecting($events))
+        $this->mutator($manager, new NullMercurePublisher(), eventDispatcher: TestMutationNotifier::collecting($events))
             ->deleteRow($this->row($manager, $entity, 5));
 
         $this->assertCount(1, $events);
@@ -207,7 +205,7 @@ final class EntityMutatorTest extends TestCase
         $publisher->expects($this->never())->method('publish');
 
         $events  = [];
-        $mutator = $this->mutator($manager, $publisher, topicResolver: $this->topicResolverReturning(self::RESOLVED_TOPICS), eventDispatcher: $this->collecting($events));
+        $mutator = $this->mutator($manager, $publisher, topicResolver: $this->topicResolverReturning(self::RESOLVED_TOPICS), eventDispatcher: TestMutationNotifier::collecting($events));
 
         $this->assertMapsToPersistenceException(
             fn () => $mutator->deleteRow($this->row($manager, $entity, 5)),
@@ -296,19 +294,6 @@ final class EntityMutatorTest extends TestCase
         $this->assertSame(409, $caught->getStatusCode());
         $this->assertSame('The operation could not be completed due to a data conflict.', $caught->getClientMessage());
         $this->assertSame($expectedPrevious, $caught->getPrevious());
-    }
-
-    /**
-     * @param list<RowMutatedEvent> $events
-     */
-    private function collecting(array &$events): EventDispatcher
-    {
-        $dispatcher = new EventDispatcher();
-        $dispatcher->addListener(RowMutatedEvent::class, static function (RowMutatedEvent $event) use (&$events): void {
-            $events[] = $event;
-        });
-
-        return $dispatcher;
     }
 
     private function mutator(
