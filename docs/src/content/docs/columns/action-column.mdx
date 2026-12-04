@@ -572,6 +572,63 @@ static permission is evaluated as-is. An action the user cannot see is an action
   [Securing Ajax Routes](/getting-started/security/).
 </Aside>
 
+## Reacting to row mutations
+
+<Aside type="note" title="Available since 2.1">
+  `RowMutatedEvent` is available since 2.1.
+</Aside>
+
+To know when a row was changed through the built-in UI (for an audit log, for example), listen to
+`RowMutatedEvent`. It is dispatched after the change was flushed successfully, and only for the edit
+modal, the boolean toggle, and the delete action. Bulk actions and exports do not dispatch it.
+
+```php
+<?php
+
+namespace App\EventListener;
+
+use App\DataTable\UserDataTable;
+use App\Entity\AuditLog;
+use Doctrine\ORM\EntityManagerInterface;
+use Pentiminax\UX\DataTables\Event\RowMutatedEvent;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+final class UserAuditListener
+{
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager,
+        private readonly Security $security,
+    ) {
+    }
+
+    public function __invoke(RowMutatedEvent $event): void
+    {
+        if (UserDataTable::class !== $event->dataTableClass) {
+            return;
+        }
+
+        $this->entityManager->persist(new AuditLog(
+            user: $this->security->getUser()?->getUserIdentifier(),
+            action: $event->type->value,
+            target: (string) $event->id,
+            field: $event->field,
+        ));
+        $this->entityManager->flush();
+    }
+}
+```
+
+The event carries the table class (`dataTableClass`), the `entity`, the row `id`, the mutation `type`
+(`RowMutationType::Edit`, `Toggle`, or `Delete`), and the toggled `field` for a toggle only.
+
+- On a delete, the entity is detached and its generated identifier may be `null`: use `$event->id`.
+- Listeners run after the data is saved, so throwing from one cannot undo the change and turns the
+  response into an error. Do not throw from a listener; hand heavy or fragile work to
+  [Symfony Messenger](https://symfony.com/doc/current/messenger.html) instead.
+- When Mercure is enabled for the table, the update is published before the event is dispatched.
+
 ## Related
 
 - [Edit Modal](/reference/edit-modal/)
