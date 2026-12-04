@@ -55,6 +55,7 @@ use Pentiminax\UX\DataTables\Tests\Support\BuildsEntityManager;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsRuntime;
 use Pentiminax\UX\DataTables\Tests\Support\CollectsDeprecations;
 use Pentiminax\UX\DataTables\Tests\Support\ConfigurableDataTable;
+use Pentiminax\UX\DataTables\Tests\Support\TestMutationNotifier;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -1033,8 +1034,10 @@ final class BulkActionRunnerTest extends TestCase
                 new EntityLocator($registry),
                 $permissionChecker ?? new AuthorizationChecker(),
                 $flusher           ?? new MutationFlusher(),
-                $publisher         ?? $this->createStub(MercurePublisherInterface::class),
-                $topicResolver     ?? $this->createStub(MercureTopicResolver::class),
+                TestMutationNotifier::make(
+                    $publisher     ?? $this->createStub(MercurePublisherInterface::class),
+                    $topicResolver ?? $this->createStub(MercureTopicResolver::class),
+                ),
                 $guard,
             ),
             $guard,

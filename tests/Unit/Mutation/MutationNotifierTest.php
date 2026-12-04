@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Pentiminax\UX\DataTables\Tests\Unit\Mercure;
+namespace Pentiminax\UX\DataTables\Tests\Unit\Mutation;
 
 use Pentiminax\UX\DataTables\Attribute\AsDataTable;
 use Pentiminax\UX\DataTables\Column\TextColumn;
@@ -12,22 +12,23 @@ use Pentiminax\UX\DataTables\Mercure\MercureConfigResolver;
 use Pentiminax\UX\DataTables\Mercure\MercureHubUrlResolver;
 use Pentiminax\UX\DataTables\Mercure\MercureTableConfigResolver;
 use Pentiminax\UX\DataTables\Mercure\MercureTopicResolver;
-use Pentiminax\UX\DataTables\Mercure\MutationUpdatePublisher;
 use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use Pentiminax\UX\DataTables\Model\DataTable;
+use Pentiminax\UX\DataTables\Mutation\MutationNotifier;
 use Pentiminax\UX\DataTables\Runtime\DataTableRuntime;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsRuntime;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 /**
  * @internal
  */
-#[CoversClass(MutationUpdatePublisher::class)]
+#[CoversClass(MutationNotifier::class)]
 #[CoversClass(MercureTopicResolver::class)]
-final class MutationUpdatePublisherTest extends TestCase
+final class MutationNotifierTest extends TestCase
 {
     use BuildsRuntime;
 
@@ -93,7 +94,7 @@ final class MutationUpdatePublisherTest extends TestCase
 
         $resolver = new MercureTopicResolver($this->runtime('https://hub.example/.well-known/mercure'), $configResolver);
 
-        MutationUpdatePublisher::publish($publisher, $resolver, self::class, new MutationPublicTable(), self::DATA);
+        (new MutationNotifier($publisher, $resolver, new EventDispatcher()))->publish(self::class, new MutationPublicTable(), self::DATA);
 
         $this->assertSame([], $publisher->calls);
     }
@@ -108,7 +109,7 @@ final class MutationUpdatePublisherTest extends TestCase
 
         $resolver = new MercureTopicResolver(self::buildRuntime(), $configResolver);
 
-        MutationUpdatePublisher::publish($publisher, $resolver, \stdClass::class, null, self::DATA);
+        (new MutationNotifier($publisher, $resolver, new EventDispatcher()))->publish(\stdClass::class, null, self::DATA);
 
         $this->assertSame([['public', ['/entity/{id}']]], $publisher->calls);
     }
@@ -122,7 +123,7 @@ final class MutationUpdatePublisherTest extends TestCase
 
         $resolver = new MercureTopicResolver($this->runtime(null), logger: $logger);
 
-        MutationUpdatePublisher::publish($publisher, $resolver, \stdClass::class, new MutationCredentialedTable(), self::DATA);
+        (new MutationNotifier($publisher, $resolver, new EventDispatcher()))->publish(\stdClass::class, new MutationCredentialedTable(), self::DATA);
 
         $this->assertSame([], $publisher->calls);
     }
@@ -134,7 +135,7 @@ final class MutationUpdatePublisherTest extends TestCase
 
         $resolver = new MercureTopicResolver($this->runtime('https://hub.example/.well-known/mercure'), $configResolver);
 
-        MutationUpdatePublisher::publish($publisher, $resolver, \stdClass::class, $table, self::DATA);
+        (new MutationNotifier($publisher, $resolver, new EventDispatcher()))->publish(\stdClass::class, $table, self::DATA);
     }
 
     private function runtime(?string $hubUrl): DataTableRuntime

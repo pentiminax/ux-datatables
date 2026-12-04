@@ -25,7 +25,6 @@ use Pentiminax\UX\DataTables\Mercure\MercureHubUrlResolver;
 use Pentiminax\UX\DataTables\Mercure\MercureTableConfigResolver;
 use Pentiminax\UX\DataTables\Mercure\MercureTopicResolver;
 use Pentiminax\UX\DataTables\Mercure\MercureUpdatePublisher;
-use Pentiminax\UX\DataTables\Mercure\NullMercurePublisher;
 use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use Pentiminax\UX\DataTables\Model\Action;
 use Pentiminax\UX\DataTables\Model\Actions;
@@ -38,6 +37,7 @@ use Pentiminax\UX\DataTables\Security\Permission;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsRowActionGate;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsRuntime;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsUnscopedRowScopeGuard;
+use Pentiminax\UX\DataTables\Tests\Support\TestMutationNotifier;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -86,8 +86,7 @@ final class AjaxEditFormSubmitControllerTest extends TestCase
             new EditFormBuilder($formFactory, new ColumnToFormTypeMapper()),
             $renderer,
             $templateResolver,
-            new NullMercurePublisher(),
-            new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make()),
+            TestMutationNotifier::make(),
             new MutationFlusher(),
             new ColumnResolver($this->permissionCheckerGranting(true)),
         ), doctrine: $doctrine);
@@ -138,8 +137,7 @@ final class AjaxEditFormSubmitControllerTest extends TestCase
             new EditFormBuilder($formFactory, new ColumnToFormTypeMapper()),
             $renderer,
             $templateResolver,
-            new NullMercurePublisher(),
-            new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make()),
+            TestMutationNotifier::make(),
             new MutationFlusher(),
             new ColumnResolver(new AuthorizationChecker($authorizationChecker)),
         ), doctrine: $doctrine, permissionChecker: new AuthorizationChecker($authorizationChecker));
@@ -199,8 +197,7 @@ final class AjaxEditFormSubmitControllerTest extends TestCase
             new EditFormBuilder($formFactory, new ColumnToFormTypeMapper()),
             $renderer,
             $templateResolver,
-            new MercureUpdatePublisher($hub, $runtime),
-            new MercureTopicResolver($runtime),
+            TestMutationNotifier::make(new MercureUpdatePublisher($hub, $runtime), new MercureTopicResolver($runtime)),
             new MutationFlusher(),
             new ColumnResolver($this->permissionCheckerGranting(true)),
         ), doctrine: $doctrine);

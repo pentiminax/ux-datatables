@@ -21,7 +21,6 @@ use Pentiminax\UX\DataTables\Mercure\MercureConfigResolver;
 use Pentiminax\UX\DataTables\Mercure\MercureHubUrlResolver;
 use Pentiminax\UX\DataTables\Mercure\MercureTableConfigResolver;
 use Pentiminax\UX\DataTables\Mercure\MercureTopicResolver;
-use Pentiminax\UX\DataTables\Mercure\NullMercurePublisher;
 use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use Pentiminax\UX\DataTables\Model\Action;
 use Pentiminax\UX\DataTables\Model\Actions;
@@ -36,6 +35,7 @@ use Pentiminax\UX\DataTables\Tests\Fixtures\Security\TestAuthorizationChecker;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsRowActionGate;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsRuntime;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsUnscopedRowScopeGuard;
+use Pentiminax\UX\DataTables\Tests\Support\TestMutationNotifier;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -70,7 +70,7 @@ final class AjaxDeleteControllerTest extends TestCase
         $topicResolver = $this->createStub(MercureTopicResolver::class);
         $topicResolver->method('resolveConfig')->willReturn(new MercureConfig(['/server/deletable-entity-fixtures/{id}']));
 
-        $mutator = new EntityMutator($this->createStub(PropertyAccessorInterface::class), $publisher, $topicResolver, new MutationFlusher());
+        $mutator = new EntityMutator($this->createStub(PropertyAccessorInterface::class), TestMutationNotifier::make($publisher, $topicResolver), new MutationFlusher());
 
         $csrfTokenManager = $this->createMock(CsrfTokenManagerInterface::class);
         $csrfTokenManager->method('isTokenValid')
@@ -113,8 +113,7 @@ final class AjaxDeleteControllerTest extends TestCase
 
         $mutator = new EntityMutator(
             $this->createStub(PropertyAccessorInterface::class),
-            $publisher,
-            new MercureTopicResolver($runtime, $resolver),
+            TestMutationNotifier::make($publisher, new MercureTopicResolver($runtime, $resolver)),
             new MutationFlusher(),
         );
 
@@ -170,8 +169,7 @@ final class AjaxDeleteControllerTest extends TestCase
         $controller = new AjaxDeleteController(
             new EntityMutator(
                 $this->createStub(PropertyAccessorInterface::class),
-                new NullMercurePublisher(),
-                new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make()),
+                TestMutationNotifier::make(),
                 new MutationFlusher(),
             ),
             $this->rowActionGate(
@@ -230,8 +228,7 @@ final class AjaxDeleteControllerTest extends TestCase
         return new AjaxDeleteController(
             new EntityMutator(
                 $this->createStub(PropertyAccessorInterface::class),
-                new NullMercurePublisher(),
-                new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make()),
+                TestMutationNotifier::make(),
                 new MutationFlusher(),
             ),
             $this->rowActionGate($this->registry($dataTable), $registry, $csrfTokenManager, $this->unscopedRowScopeGuard(), $permissionChecker),

@@ -13,11 +13,14 @@ use Doctrine\ORM\OptimisticLockException;
 use Pentiminax\UX\DataTables\Ajax\AuthorizedRow;
 use Pentiminax\UX\DataTables\Ajax\ResolvedDataTable;
 use Pentiminax\UX\DataTables\Contracts\MercurePublisherInterface;
+use Pentiminax\UX\DataTables\Event\RowMutatedEvent;
+use Pentiminax\UX\DataTables\Event\RowMutationType;
 use Pentiminax\UX\DataTables\Exception\FieldNotToggleableException;
 use Pentiminax\UX\DataTables\Exception\MutationPersistenceException;
 use Pentiminax\UX\DataTables\Exception\PropertyNotWritableException;
 use Pentiminax\UX\DataTables\Mercure\MercureConfig;
 use Pentiminax\UX\DataTables\Mercure\MercureTopicResolver;
+use Pentiminax\UX\DataTables\Mercure\NullMercurePublisher;
 use Pentiminax\UX\DataTables\Mutation\EntityMutator;
 use Pentiminax\UX\DataTables\Mutation\MutationContext;
 use Pentiminax\UX\DataTables\Mutation\MutationFlusher;
@@ -26,10 +29,13 @@ use Pentiminax\UX\DataTables\Security\Permission;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsRuntime;
 use Pentiminax\UX\DataTables\Tests\Support\CollectsDeprecations;
 use Pentiminax\UX\DataTables\Tests\Support\ConfigurableDataTable;
+use Pentiminax\UX\DataTables\Tests\Support\TestMutationNotifier;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 
 /**
@@ -106,6 +112,46 @@ final class EntityMutatorTest extends TestCase
     }
 
     #[Test]
+    public function it_dispatches_one_row_mutated_event_after_a_toggle(): void
+    {
+        $entity = new EntityMutatorFixture();
+
+        $manager  = $this->managerReturning();
+        $accessor = $this->createStub(PropertyAccessorInterface::class);
+        $accessor->method('isWritable')->willReturn(true);
+
+        $events = [];
+
+        $this->mutator($manager, new NullMercurePublisher(), accessor: $accessor, eventDispatcher: $this->collecting($events))
+            ->toggleRow($this->row($manager, $entity, 5, 'enabled'), true);
+
+        $this->assertCount(1, $events);
+        $this->assertSame(self::DATA_TABLE_CLASS, $events[0]->dataTableClass);
+        $this->assertSame($entity, $events[0]->entity);
+        $this->assertSame(5, $events[0]->id);
+        $this->assertSame(RowMutationType::Toggle, $events[0]->type);
+        $this->assertSame('enabled', $events[0]->field);
+    }
+
+    #[Test]
+    public function it_dispatches_one_row_mutated_event_after_a_delete(): void
+    {
+        $entity = new EntityMutatorFixture();
+
+        $manager = $this->managerReturning();
+        $events  = [];
+
+        $this->mutator($manager, new NullMercurePublisher(), eventDispatcher: $this->collecting($events))
+            ->deleteRow($this->row($manager, $entity, 5));
+
+        $this->assertCount(1, $events);
+        $this->assertSame($entity, $events[0]->entity);
+        $this->assertSame(5, $events[0]->id);
+        $this->assertSame(RowMutationType::Delete, $events[0]->type);
+        $this->assertNull($events[0]->field);
+    }
+
+    #[Test]
     public function it_throws_and_does_not_flush_when_the_property_is_not_writable(): void
     {
         $entity = new EntityMutatorFixture();
@@ -160,12 +206,14 @@ final class EntityMutatorTest extends TestCase
         $publisher = $this->createMock(MercurePublisherInterface::class);
         $publisher->expects($this->never())->method('publish');
 
-        $mutator = $this->mutator($manager, $publisher, topicResolver: $this->topicResolverReturning(self::RESOLVED_TOPICS));
+        $events  = [];
+        $mutator = $this->mutator($manager, $publisher, topicResolver: $this->topicResolverReturning(self::RESOLVED_TOPICS), eventDispatcher: $this->collecting($events));
 
         $this->assertMapsToPersistenceException(
             fn () => $mutator->deleteRow($this->row($manager, $entity, 5)),
             $failure,
         );
+        $this->assertSame([], $events);
     }
 
     #[Test]
@@ -250,17 +298,30 @@ final class EntityMutatorTest extends TestCase
         $this->assertSame($expectedPrevious, $caught->getPrevious());
     }
 
+    /**
+     * @param list<RowMutatedEvent> $events
+     */
+    private function collecting(array &$events): EventDispatcher
+    {
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener(RowMutatedEvent::class, static function (RowMutatedEvent $event) use (&$events): void {
+            $events[] = $event;
+        });
+
+        return $dispatcher;
+    }
+
     private function mutator(
         EntityManagerInterface $manager,
         MercurePublisherInterface $publisher,
         ?PropertyAccessorInterface $accessor = null,
         ?AuthorizationChecker $permissionChecker = null,
         ?MercureTopicResolver $topicResolver = null,
+        ?EventDispatcherInterface $eventDispatcher = null,
     ): EntityMutator {
         return new EntityMutator(
             $accessor ?? $this->createStub(PropertyAccessorInterface::class),
-            $publisher,
-            $topicResolver ?? new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make()),
+            TestMutationNotifier::make($publisher, $topicResolver, $eventDispatcher),
             new MutationFlusher(),
         );
     }

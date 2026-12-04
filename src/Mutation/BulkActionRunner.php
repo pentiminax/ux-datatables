@@ -7,11 +7,8 @@ namespace Pentiminax\UX\DataTables\Mutation;
 use Doctrine\Persistence\Mapping\ClassMetadata;
 use Doctrine\Persistence\ObjectManager;
 use Pentiminax\UX\DataTables\Ajax\AuthorizedBulk;
-use Pentiminax\UX\DataTables\Contracts\MercurePublisherInterface;
 use Pentiminax\UX\DataTables\Exception\InvalidBulkSelectionException;
 use Pentiminax\UX\DataTables\Highlight\HighlightConfig;
-use Pentiminax\UX\DataTables\Mercure\MercureTopicResolver;
-use Pentiminax\UX\DataTables\Mercure\MutationUpdatePublisher;
 use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use Pentiminax\UX\DataTables\Model\BulkAction;
 use Pentiminax\UX\DataTables\RowMapper\RowIdField;
@@ -31,8 +28,7 @@ final class BulkActionRunner
         private readonly EntityLocator $locator,
         private readonly AuthorizationChecker $permissionChecker,
         private readonly MutationFlusher $flusher,
-        private readonly MercurePublisherInterface $publisher,
-        private readonly MercureTopicResolver $topicResolver,
+        private readonly MutationNotifier $notifier,
         private readonly RowScopeGuard $scopeGuard,
     ) {
     }
@@ -236,7 +232,7 @@ final class BulkActionRunner
             return;
         }
 
-        MutationUpdatePublisher::publish($this->publisher, $this->topicResolver, $entityClass, $table, [
+        $this->notifier->publish($entityClass, $table, [
             'type'      => 'bulk',
             'action'    => $action->getName(),
             'processed' => $processed,

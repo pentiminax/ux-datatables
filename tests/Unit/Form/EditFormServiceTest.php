@@ -15,6 +15,8 @@ use Pentiminax\UX\DataTables\Attribute\AsDataTable;
 use Pentiminax\UX\DataTables\Column\ColumnResolver;
 use Pentiminax\UX\DataTables\Column\TextColumn;
 use Pentiminax\UX\DataTables\Contracts\MercurePublisherInterface;
+use Pentiminax\UX\DataTables\Event\RowMutatedEvent;
+use Pentiminax\UX\DataTables\Event\RowMutationType;
 use Pentiminax\UX\DataTables\Exception\MutationPersistenceException;
 use Pentiminax\UX\DataTables\Form\ColumnToFormTypeMapper;
 use Pentiminax\UX\DataTables\Form\EditFormBuilder;
@@ -35,11 +37,14 @@ use Pentiminax\UX\DataTables\Security\AuthorizationChecker;
 use Pentiminax\UX\DataTables\Security\Permission;
 use Pentiminax\UX\DataTables\Tests\Fixtures\Security\TestAuthorizationChecker;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsUnscopedRowScopeGuard;
+use Pentiminax\UX\DataTables\Tests\Support\TestMutationNotifier;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\TestCase;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -81,8 +86,7 @@ final class EditFormServiceTest extends TestCase
             new EditFormBuilder($this->createFormFactory($form, $entity), new ColumnToFormTypeMapper()),
             $renderer,
             $this->createRenderingTemplateResolver(EditFormServiceFixtureDataTable::class),
-            new NullMercurePublisher(),
-            new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make()),
+            TestMutationNotifier::make(),
             new MutationFlusher(),
             new ColumnResolver(new AuthorizationChecker(new TestAuthorizationChecker())),
         );
@@ -113,18 +117,19 @@ final class EditFormServiceTest extends TestCase
             ->willReturn('<form>invalid</form>');
         $renderer->expects($this->never())->method('render');
 
+        $events  = [];
         $service = new EditFormService(
             new EditFormBuilder($this->createFormFactory($form, $entity), new ColumnToFormTypeMapper()),
             $renderer,
             $this->createRenderingTemplateResolver(EditFormServiceFixtureDataTable::class),
-            new NullMercurePublisher(),
-            new MercureTopicResolver(\Pentiminax\UX\DataTables\Tests\Support\TestRuntime::make()),
+            TestMutationNotifier::make(eventDispatcher: $this->collecting($events)),
             new MutationFlusher(),
             new ColumnResolver(new AuthorizationChecker(new TestAuthorizationChecker())),
         );
 
         $result = $service->submitForm($this->row($entity, $entityManager), ['name' => 'Alice']);
 
+        $this->assertSame([], $events);
         $this->assertFalse($result->success);
         $this->assertSame('<form>invalid</form>', $result->html);
         $this->assertSame('', $result->message);
@@ -148,6 +153,21 @@ final class EditFormServiceTest extends TestCase
         $this->assertTrue($result->success);
         $this->assertNull($result->html);
         $this->assertSame('', $result->message);
+    }
+
+    #[Test]
+    public function it_dispatches_one_row_mutated_event_when_the_form_is_valid(): void
+    {
+        $events = [];
+
+        $this->handleValidSubmit(new NullMercurePublisher(), eventDispatcher: $this->collecting($events));
+
+        $this->assertCount(1, $events);
+        $this->assertSame(EditFormServiceFixtureDataTable::class, $events[0]->dataTableClass);
+        $this->assertInstanceOf(EditFormServiceFixture::class, $events[0]->entity);
+        $this->assertSame(42, $events[0]->id);
+        $this->assertSame(RowMutationType::Edit, $events[0]->type);
+        $this->assertNull($events[0]->field);
     }
 
     #[Test]
@@ -186,8 +206,10 @@ final class EditFormServiceTest extends TestCase
 
         $caught = null;
 
+        $events = [];
+
         try {
-            $this->handleValidSubmit(new NullMercurePublisher(), $previous);
+            $this->handleValidSubmit(new NullMercurePublisher(), $previous, $this->collecting($events));
         } catch (MutationPersistenceException $exception) {
             $caught = $exception;
         }
@@ -195,6 +217,20 @@ final class EditFormServiceTest extends TestCase
         $this->assertInstanceOf(MutationPersistenceException::class, $caught);
         $this->assertSame(409, $caught->getStatusCode());
         $this->assertSame($previous, $caught->getPrevious());
+        $this->assertSame([], $events);
+    }
+
+    /**
+     * @param list<RowMutatedEvent> $events
+     */
+    private function collecting(array &$events): EventDispatcher
+    {
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener(RowMutatedEvent::class, static function (RowMutatedEvent $event) use (&$events): void {
+            $events[] = $event;
+        });
+
+        return $dispatcher;
     }
 
     private function row(object $entity, EntityManagerInterface $entityManager): AuthorizedRow
@@ -214,7 +250,7 @@ final class EditFormServiceTest extends TestCase
      *
      * When $flushFailure is given, the persistence layer rejects the flush instead.
      */
-    private function handleValidSubmit(MercurePublisherInterface $publisher, ?\Throwable $flushFailure = null): AjaxActionResult
+    private function handleValidSubmit(MercurePublisherInterface $publisher, ?\Throwable $flushFailure = null, ?EventDispatcherInterface $eventDispatcher = null): AjaxActionResult
     {
         $dataTable      = new EditFormServiceFixtureDataTable();
         $dataTableClass = $dataTable::class;
@@ -247,8 +283,7 @@ final class EditFormServiceTest extends TestCase
             new EditFormBuilder($this->createFormFactory($form, $entity), new ColumnToFormTypeMapper()),
             $renderer,
             $templateResolver,
-            $publisher,
-            $this->topicResolverReturning(self::TOPICS),
+            TestMutationNotifier::make($publisher, $this->topicResolverReturning(self::TOPICS), $eventDispatcher),
             new MutationFlusher(),
             new ColumnResolver(new AuthorizationChecker(new TestAuthorizationChecker())),
         );

@@ -58,6 +58,9 @@ class TwigAppKernel extends Kernel
             $container->setAlias('test.datatables.export.exporter.csv', 'datatables.export.exporter.csv')->setPublic(true);
             $container->setAlias('test.datatables.export.exporter.xlsx', 'datatables.export.exporter.xlsx')->setPublic(true);
             $container->setAlias('test.datatables.mutation.mutator', 'datatables.mutation.mutator')->setPublic(true);
+            $container->setAlias('test.datatables.mutation.notifier', 'datatables.mutation.notifier')->setPublic(true);
+            $container->setAlias('test.datatables.mutation.bulk_action_runner', 'datatables.mutation.bulk_action_runner')->setPublic(true);
+            $container->setAlias('test.datatables.form.edit_form_service', 'datatables.form.edit_form_service')->setPublic(true);
             $container->setAlias('test.datatables.security.mutation_token_validator', 'datatables.security.mutation_token_validator')->setPublic(true);
             $container->setAlias('test.datatables.security.csrf_token_manager', 'datatables.security.csrf_token_manager')->setPublic(true);
             $container->setAlias('test.datatables.security.authorization_checker', 'datatables.security.authorization_checker')->setPublic(true);

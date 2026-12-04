@@ -6,20 +6,18 @@ namespace Pentiminax\UX\DataTables\Mutation;
 
 use Pentiminax\UX\DataTables\Ajax\AuthorizedRow;
 use Pentiminax\UX\DataTables\Ajax\RowActionGate;
-use Pentiminax\UX\DataTables\Contracts\MercurePublisherInterface;
+use Pentiminax\UX\DataTables\Event\RowMutatedEvent;
+use Pentiminax\UX\DataTables\Event\RowMutationType;
 use Pentiminax\UX\DataTables\Exception\FieldNotToggleableException;
 use Pentiminax\UX\DataTables\Exception\MutationPersistenceException;
 use Pentiminax\UX\DataTables\Exception\PropertyNotWritableException;
-use Pentiminax\UX\DataTables\Mercure\MercureTopicResolver;
-use Pentiminax\UX\DataTables\Mercure\MutationUpdatePublisher;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 
 final class EntityMutator
 {
     public function __construct(
         private readonly PropertyAccessorInterface $propertyAccessor,
-        private readonly MercurePublisherInterface $publisher,
-        private readonly MercureTopicResolver $topicResolver,
+        private readonly MutationNotifier $notifier,
         private readonly MutationFlusher $flusher,
     ) {
     }
@@ -36,10 +34,20 @@ final class EntityMutator
         $row->context->manager->remove($row->context->entity);
         $this->flusher->flush($row->context->manager);
 
-        MutationUpdatePublisher::publish($this->publisher, $this->topicResolver, $row->table->requireEntityClass(), $row->table->table, [
-            'type' => 'delete',
-            'id'   => (string) $row->id,
-        ]);
+        $this->notifier->rowMutated(
+            event: new RowMutatedEvent(
+                dataTableClass: $row->table->dataTableClass,
+                entity: $row->context->entity,
+                id: $row->id,
+                type: RowMutationType::Delete,
+            ),
+            entityClass: $row->table->requireEntityClass(),
+            table: $row->table->table,
+            data: [
+                'type' => 'delete',
+                'id'   => (string) $row->id,
+            ],
+        );
     }
 
     /**
@@ -69,10 +77,21 @@ final class EntityMutator
         $this->propertyAccessor->setValue($context->entity, $field, $value);
         $this->flusher->flush($context->manager);
 
-        MutationUpdatePublisher::publish($this->publisher, $this->topicResolver, $entityClass, $row->table->table, [
-            'type'  => 'edit',
-            'id'    => (string) $row->id,
-            'field' => $field,
-        ]);
+        $this->notifier->rowMutated(
+            event: new RowMutatedEvent(
+                dataTableClass: $row->table->dataTableClass,
+                entity: $context->entity,
+                id: $row->id,
+                type: RowMutationType::Toggle,
+                field: $field,
+            ),
+            entityClass: $entityClass,
+            table: $row->table->table,
+            data: [
+                'type'  => 'edit',
+                'id'    => (string) $row->id,
+                'field' => $field,
+            ],
+        );
     }
 }

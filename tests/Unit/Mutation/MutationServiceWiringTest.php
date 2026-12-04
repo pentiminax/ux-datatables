@@ -8,7 +8,7 @@ use Pentiminax\UX\DataTables\Controller\AjaxEditController;
 use Pentiminax\UX\DataTables\EventListener\MutationExceptionListener;
 use Pentiminax\UX\DataTables\Mercure\MercureUpdatePublisher;
 use Pentiminax\UX\DataTables\Mercure\NullMercurePublisher;
-use Pentiminax\UX\DataTables\Mutation\EntityMutator;
+use Pentiminax\UX\DataTables\Mutation\MutationNotifier;
 use Pentiminax\UX\DataTables\PentiminaxDataTablesBundle;
 use Pentiminax\UX\DataTables\Security\MutationTokenValidator;
 use Pentiminax\UX\DataTables\Tests\Support\BootsTwigKernel;
@@ -26,28 +26,37 @@ final class MutationServiceWiringTest extends TestCase
     use BootsTwigKernel;
 
     #[Test]
-    public function it_wires_entity_mutator_with_the_mercure_publisher_interface(): void
+    public function it_wires_the_notifier_with_the_mercure_publisher_interface(): void
     {
-        $mutator = $this->service('test.datatables.mutation.mutator');
-
-        $this->assertInstanceOf(EntityMutator::class, $mutator);
-        $this->assertInstanceOf(MercureUpdatePublisher::class, $this->readPrivateProperty($mutator, 'publisher'));
+        $this->assertInstanceOf(MercureUpdatePublisher::class, $this->readPrivateProperty($this->notifier(), 'publisher'));
     }
 
     #[Test]
-    public function it_wires_entity_mutator_with_the_mercure_topic_resolver(): void
+    public function it_wires_the_notifier_with_the_mercure_topic_resolver(): void
     {
-        $mutator = $this->service('test.datatables.mutation.mutator');
-
-        $this->assertInstanceOf(EntityMutator::class, $mutator);
-
         // Registered in config/services.php, not config/mercure.php: mutations
         // must resolve topics even when Mercure is not installed. Asserting the identity,
-        // not the type, is what rules out a second resolver built inline for the mutator.
+        // not the type, is what rules out a second resolver built inline for the notifier.
         $this->assertSame(
             $this->container->get('datatables.mercure.topic_resolver'),
-            $this->readPrivateProperty($mutator, 'topicResolver'),
+            $this->readPrivateProperty($this->notifier(), 'topicResolver'),
         );
+    }
+
+    #[Test]
+    public function it_wires_the_notifier_with_the_event_dispatcher(): void
+    {
+        $this->assertSame($this->service('event_dispatcher'), $this->readPrivateProperty($this->notifier(), 'eventDispatcher'));
+    }
+
+    #[Test]
+    public function it_shares_one_notifier_between_every_mutation_service(): void
+    {
+        $notifier = $this->notifier();
+
+        $this->assertSame($notifier, $this->readPrivateProperty($this->service('test.datatables.mutation.mutator'), 'notifier'));
+        $this->assertSame($notifier, $this->readPrivateProperty($this->service('test.datatables.mutation.bulk_action_runner'), 'notifier'));
+        $this->assertSame($notifier, $this->readPrivateProperty($this->service('test.datatables.form.edit_form_service'), 'notifier'));
     }
 
     #[Test]
@@ -106,6 +115,14 @@ final class MutationServiceWiringTest extends TestCase
         $guard = $this->container->get('datatables.mutation.row_scope_guard');
 
         $this->assertSame($guard, $this->readPrivateProperty($this->container->get('datatables.ajax.row_action_gate'), 'scopeGuard'));
+    }
+
+    private function notifier(): MutationNotifier
+    {
+        $notifier = $this->service('test.datatables.mutation.notifier');
+        $this->assertInstanceOf(MutationNotifier::class, $notifier);
+
+        return $notifier;
     }
 
     private function readPrivateProperty(object $object, string $property): mixed
