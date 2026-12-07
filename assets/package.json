@@ -79,7 +79,7 @@
     "check": "biome check --write src/"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
+    "@biomejs/biome": "^2.6.10",
     "@hotwired/stimulus": "^3.2.2",
     "@types/pdfmake": "^0.3.5",
     "bootstrap": "^5.3.9",
