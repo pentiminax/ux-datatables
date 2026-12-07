@@ -67,7 +67,7 @@
     "datatables.net-select-bs5": "^4.1.1",
     "datatables.net-select-dt": "^4.1.1",
     "jszip": "^3.10.2",
-    "lucide": "^1.84.0",
+    "lucide": "^1.87.0",
     "pdfmake": "^0.3.14"
   },
   "scripts": {
@@ -112,7 +112,7 @@
     "datatables.net-select-dt": "^4.1.1",
     "jsdom": "^31.0.1",
     "jszip": "^3.10.2",
-    "lucide": "^1.84.0",
+    "lucide": "^1.87.0",
     "pdfmake": "^0.3.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
