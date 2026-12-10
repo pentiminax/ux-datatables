@@ -75,11 +75,13 @@ final class TextFilter extends AbstractFilter
             return;
         }
 
-        $qb->andWhere(\sprintf("%s LIKE :%s ESCAPE '%s'", $expr, $param, LikeValueEscaper::ESCAPE_CHARACTER));
-        $qb->setParameter($param, LikeValueEscaper::pattern(
-            $needle,
+        $pattern = LikeValueEscaper::pattern(
+            value: $needle,
             anyBefore: TextMatchMode::StartsWith !== $this->matchMode,
             anyAfter: TextMatchMode::EndsWith    !== $this->matchMode,
-        ));
+        );
+
+        $qb->andWhere(\sprintf("%s LIKE :%s ESCAPE '%s'", $expr, $param, LikeValueEscaper::ESCAPE_CHARACTER));
+        $qb->setParameter($param, $pattern);
     }
 }
