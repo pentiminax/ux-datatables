@@ -5,17 +5,28 @@ declare(strict_types=1);
 namespace Pentiminax\UX\DataTables\Filter;
 
 use Doctrine\ORM\QueryBuilder;
+use Pentiminax\UX\DataTables\Enum\TextMatchMode;
 use Pentiminax\UX\DataTables\Query\LikeValueEscaper;
 use Pentiminax\UX\DataTables\Query\RelationFieldResolver;
 
 /**
- * Free-text filter applying a case-insensitive LIKE %value% condition.
+ * Free-text filter applying a case-insensitive LIKE condition, %value% unless matchMode() says
+ * otherwise, or an = condition in TextMatchMode::Exact.
  *
  * Fields whose Doctrine type cannot be used with LIKE, such as native uuid columns,
  * are skipped: PostgreSQL rejects both LOWER(uuid) and uuid LIKE.
  */
 final class TextFilter extends AbstractFilter
 {
+    private TextMatchMode $matchMode = TextMatchMode::Contains;
+
+    public function matchMode(TextMatchMode $mode): static
+    {
+        $this->matchMode = $mode;
+
+        return $this;
+    }
+
     protected function getType(): string
     {
         return 'text';
@@ -36,9 +47,21 @@ final class TextFilter extends AbstractFilter
             return;
         }
 
-        $param = $this->parameterName();
+        $param  = $this->parameterName();
+        $needle = mb_strtolower(trim($value));
+
+        if (TextMatchMode::Exact === $this->matchMode) {
+            $qb->andWhere(\sprintf('LOWER(%s) = :%s', $expr, $param));
+            $qb->setParameter($param, $needle);
+
+            return;
+        }
 
         $qb->andWhere(\sprintf("LOWER(%s) LIKE :%s ESCAPE '%s'", $expr, $param, LikeValueEscaper::ESCAPE_CHARACTER));
-        $qb->setParameter($param, LikeValueEscaper::pattern(mb_strtolower(trim($value))));
+        $qb->setParameter($param, LikeValueEscaper::pattern(
+            $needle,
+            anyBefore: TextMatchMode::StartsWith !== $this->matchMode,
+            anyAfter: TextMatchMode::EndsWith    !== $this->matchMode,
+        ));
     }
 }

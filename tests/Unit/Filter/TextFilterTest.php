@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Pentiminax\UX\DataTables\Tests\Unit\Filter;
 
+use Pentiminax\UX\DataTables\Enum\TextMatchMode;
 use Pentiminax\UX\DataTables\Filter\TextFilter;
+use Pentiminax\UX\DataTables\Tests\Fixtures\Count\CountCustomer;
+use Pentiminax\UX\DataTables\Tests\Support\BuildsEntityManager;
 use Pentiminax\UX\DataTables\Tests\Support\BuildsFilterQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -18,6 +21,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[CoversClass(TextFilter::class)]
 final class TextFilterTest extends TestCase
 {
+    use BuildsEntityManager;
     use BuildsFilterQueryBuilder;
 
     #[Test]
@@ -96,5 +100,56 @@ final class TextFilterTest extends TestCase
         yield 'uuid field' => ['id', '018f2c3e', 'uuid', [], []];
 
         yield 'blank value' => ['name', '   ', 'string', [], []];
+    }
+
+    #[Test]
+    #[DataProvider('provideMatchModes')]
+    public function it_builds_the_condition_of_a_match_mode(TextMatchMode $mode, string $expectedWhere, string $expectedParam): void
+    {
+        $this->assertFilterProduces(TextFilter::new('name')->matchMode($mode), ' John ', [$expectedWhere], ['filter_name' => $expectedParam]);
+    }
+
+    /**
+     * @return iterable<string, array{TextMatchMode, string, string}>
+     */
+    public static function provideMatchModes(): iterable
+    {
+        yield 'contains' => [TextMatchMode::Contains, "LOWER(e.name) LIKE :filter_name ESCAPE '!'", '%john%'];
+        yield 'starts with' => [TextMatchMode::StartsWith, "LOWER(e.name) LIKE :filter_name ESCAPE '!'", 'john%'];
+        yield 'ends with' => [TextMatchMode::EndsWith, "LOWER(e.name) LIKE :filter_name ESCAPE '!'", '%john'];
+        yield 'exact' => [TextMatchMode::Exact, 'LOWER(e.name) = :filter_name', 'john'];
+    }
+
+    /**
+     * @param list<string> $expectedNames
+     */
+    #[Test]
+    #[DataProvider('provideMatchedRows')]
+    public function it_returns_the_rows_a_match_mode_selects(TextMatchMode $mode, string $value, array $expectedNames): void
+    {
+        $em = $this->createEntityManager(CountCustomer::class);
+
+        foreach (['Alpha', 'Alphabet', 'Zeta Alpha', 'Beta', '50%_off', '50ab off'] as $id => $name) {
+            $em->persist(new CountCustomer($id + 1, $name));
+        }
+
+        $em->flush();
+
+        $qb = $em->createQueryBuilder()->select('e.name')->from(CountCustomer::class, 'e')->orderBy('e.id');
+        TextFilter::new('name')->matchMode($mode)->apply($qb, $value, 'e');
+
+        $this->assertSame($expectedNames, $qb->getQuery()->getSingleColumnResult());
+    }
+
+    /**
+     * @return iterable<string, array{TextMatchMode, string, list<string>}>
+     */
+    public static function provideMatchedRows(): iterable
+    {
+        yield 'contains' => [TextMatchMode::Contains, 'alpha', ['Alpha', 'Alphabet', 'Zeta Alpha']];
+        yield 'starts with' => [TextMatchMode::StartsWith, 'alpha', ['Alpha', 'Alphabet']];
+        yield 'ends with' => [TextMatchMode::EndsWith, 'alpha', ['Alpha', 'Zeta Alpha']];
+        yield 'exact' => [TextMatchMode::Exact, 'alpha', ['Alpha']];
+        yield 'starts with keeps like wildcards literal' => [TextMatchMode::StartsWith, '50%_', ['50%_off']];
     }
 }
