@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pentiminax\UX\DataTables\Tests\Unit\Filter;
 
 use Pentiminax\UX\DataTables\Attribute\DataTableFilter;
+use Pentiminax\UX\DataTables\Enum\TextMatchMode;
 use Pentiminax\UX\DataTables\Filter\AttributeFilterReader;
 use Pentiminax\UX\DataTables\Filter\CheckboxFilter;
 use Pentiminax\UX\DataTables\Filter\ChoiceFilter;
@@ -86,6 +87,14 @@ final class AttributeFilterReaderTest extends TestCase
 
         $this->assertSame('Author name', $data['label']);
         $this->assertSame('Search an author', $data['placeholder']);
+    }
+
+    #[Test]
+    public function it_sets_the_match_mode_and_normalization_of_a_text_filter_from_its_options(): void
+    {
+        $filter = $this->reader->readFilters(MatchModeFilterFixture::class)[0];
+
+        $this->assertFilterProduces($filter, 'INV-1', ["e.reference LIKE :filter_reference ESCAPE '!'"], ['filter_reference' => 'INV-1%']);
     }
 
     #[Test]
@@ -300,6 +309,12 @@ final class OptionsFilterFixture
 {
     #[DataTableFilter(options: ['label' => 'Author name', 'field' => 'author.name', 'placeholder' => 'Search an author'])]
     public string $author = '';
+}
+
+final class MatchModeFilterFixture
+{
+    #[DataTableFilter(options: ['matchMode' => TextMatchMode::StartsWith, 'searchNormalization' => false])]
+    public string $reference = '';
 }
 
 final class TernaryValuesFixture

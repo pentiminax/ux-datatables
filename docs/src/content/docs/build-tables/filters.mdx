@@ -51,6 +51,10 @@ class User
 The filter class is guessed from the declared type, and a `BackedEnum` brings its own options along.
 An `int` or a `float` gives a number range with optional min and max inputs.
 
+A `TextFilter` matches anywhere in the value by default. On a large table, prefer
+`matchMode(TextMatchMode::StartsWith)` or `TextMatchMode::Exact` so the database can use an index;
+see [TextFilter](/reference/filters/#textfilter) for the match modes and `searchNormalization()`.
+
 To filter by a Doctrine association, list the target entities with `EntityFilter`, as in the complete
 example below.
 
