@@ -104,20 +104,26 @@ final class TextFilterTest extends TestCase
 
     #[Test]
     #[DataProvider('provideMatchModes')]
-    public function it_builds_the_condition_of_a_match_mode(TextMatchMode $mode, string $expectedWhere, string $expectedParam): void
+    public function it_builds_the_condition_of_a_match_mode(TextMatchMode $mode, bool $normalized, string $expectedWhere, string $expectedParam): void
     {
-        $this->assertFilterProduces(TextFilter::new('name')->matchMode($mode), ' John ', [$expectedWhere], ['filter_name' => $expectedParam]);
+        $filter = TextFilter::new('name')->matchMode($mode)->searchNormalization($normalized);
+
+        $this->assertFilterProduces($filter, ' John ', [$expectedWhere], ['filter_name' => $expectedParam]);
     }
 
     /**
-     * @return iterable<string, array{TextMatchMode, string, string}>
+     * @return iterable<string, array{TextMatchMode, bool, string, string}>
      */
     public static function provideMatchModes(): iterable
     {
-        yield 'contains' => [TextMatchMode::Contains, "LOWER(e.name) LIKE :filter_name ESCAPE '!'", '%john%'];
-        yield 'starts with' => [TextMatchMode::StartsWith, "LOWER(e.name) LIKE :filter_name ESCAPE '!'", 'john%'];
-        yield 'ends with' => [TextMatchMode::EndsWith, "LOWER(e.name) LIKE :filter_name ESCAPE '!'", '%john'];
-        yield 'exact' => [TextMatchMode::Exact, 'LOWER(e.name) = :filter_name', 'john'];
+        yield 'contains' => [TextMatchMode::Contains, true, "LOWER(e.name) LIKE :filter_name ESCAPE '!'", '%john%'];
+        yield 'starts with' => [TextMatchMode::StartsWith, true, "LOWER(e.name) LIKE :filter_name ESCAPE '!'", 'john%'];
+        yield 'ends with' => [TextMatchMode::EndsWith, true, "LOWER(e.name) LIKE :filter_name ESCAPE '!'", '%john'];
+        yield 'exact' => [TextMatchMode::Exact, true, 'LOWER(e.name) = :filter_name', 'john'];
+        yield 'contains, not normalized' => [TextMatchMode::Contains, false, "e.name LIKE :filter_name ESCAPE '!'", '%John%'];
+        yield 'starts with, not normalized' => [TextMatchMode::StartsWith, false, "e.name LIKE :filter_name ESCAPE '!'", 'John%'];
+        yield 'ends with, not normalized' => [TextMatchMode::EndsWith, false, "e.name LIKE :filter_name ESCAPE '!'", '%John'];
+        yield 'exact, not normalized' => [TextMatchMode::Exact, false, 'e.name = :filter_name', 'John'];
     }
 
     /**

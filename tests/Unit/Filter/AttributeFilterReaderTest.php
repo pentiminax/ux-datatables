@@ -90,11 +90,11 @@ final class AttributeFilterReaderTest extends TestCase
     }
 
     #[Test]
-    public function it_sets_the_match_mode_of_a_text_filter_from_its_options(): void
+    public function it_sets_the_match_mode_and_normalization_of_a_text_filter_from_its_options(): void
     {
         $filter = $this->reader->readFilters(MatchModeFilterFixture::class)[0];
 
-        $this->assertFilterProduces($filter, 'INV-1', ["LOWER(e.reference) LIKE :filter_reference ESCAPE '!'"], ['filter_reference' => 'inv-1%']);
+        $this->assertFilterProduces($filter, 'INV-1', ["e.reference LIKE :filter_reference ESCAPE '!'"], ['filter_reference' => 'INV-1%']);
     }
 
     #[Test]
@@ -313,7 +313,7 @@ final class OptionsFilterFixture
 
 final class MatchModeFilterFixture
 {
-    #[DataTableFilter(options: ['matchMode' => TextMatchMode::StartsWith])]
+    #[DataTableFilter(options: ['matchMode' => TextMatchMode::StartsWith, 'searchNormalization' => false])]
     public string $reference = '';
 }
 

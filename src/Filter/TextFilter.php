@@ -10,8 +10,8 @@ use Pentiminax\UX\DataTables\Query\LikeValueEscaper;
 use Pentiminax\UX\DataTables\Query\RelationFieldResolver;
 
 /**
- * Free-text filter applying a case-insensitive LIKE condition, %value% unless matchMode() says
- * otherwise, or an = condition in TextMatchMode::Exact.
+ * Free-text filter applying a LIKE condition, %value% unless matchMode() says otherwise, or an
+ * = condition in TextMatchMode::Exact. Both sides are lowercased unless searchNormalization(false).
  *
  * Fields whose Doctrine type cannot be used with LIKE, such as native uuid columns,
  * are skipped: PostgreSQL rejects both LOWER(uuid) and uuid LIKE.
@@ -20,9 +20,22 @@ final class TextFilter extends AbstractFilter
 {
     private TextMatchMode $matchMode = TextMatchMode::Contains;
 
+    private bool $searchNormalized = true;
+
     public function matchMode(TextMatchMode $mode): static
     {
         $this->matchMode = $mode;
+
+        return $this;
+    }
+
+    /**
+     * false compares the raw column with the trimmed value, without LOWER(), so an index on the
+     * column stays usable; case handling is then left to the column's collation.
+     */
+    public function searchNormalization(bool $normalized = true): static
+    {
+        $this->searchNormalized = $normalized;
 
         return $this;
     }
@@ -48,16 +61,21 @@ final class TextFilter extends AbstractFilter
         }
 
         $param  = $this->parameterName();
-        $needle = mb_strtolower(trim($value));
+        $needle = trim($value);
+
+        if ($this->searchNormalized) {
+            $expr   = \sprintf('LOWER(%s)', $expr);
+            $needle = mb_strtolower($needle);
+        }
 
         if (TextMatchMode::Exact === $this->matchMode) {
-            $qb->andWhere(\sprintf('LOWER(%s) = :%s', $expr, $param));
+            $qb->andWhere(\sprintf('%s = :%s', $expr, $param));
             $qb->setParameter($param, $needle);
 
             return;
         }
 
-        $qb->andWhere(\sprintf("LOWER(%s) LIKE :%s ESCAPE '%s'", $expr, $param, LikeValueEscaper::ESCAPE_CHARACTER));
+        $qb->andWhere(\sprintf("%s LIKE :%s ESCAPE '%s'", $expr, $param, LikeValueEscaper::ESCAPE_CHARACTER));
         $qb->setParameter($param, LikeValueEscaper::pattern(
             $needle,
             anyBefore: TextMatchMode::StartsWith !== $this->matchMode,
