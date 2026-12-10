@@ -89,11 +89,57 @@ exposes no translatable string.
 
 ### TextFilter
 
-Case-insensitive `LIKE %value%` on the target field.
+Case-insensitive `LIKE %value%` on the target field by default.
 
 ```php
 TextFilter::new('name')->label('Name');
 ```
+
+`matchMode()` picks how the value is matched. `%` and `_` in the submitted value are always
+matched literally.
+
+<Table
+  headers={['`TextMatchMode`', 'Condition']}
+  rows={[
+    ['`Contains` (default)', '`LOWER(field) LIKE %value%`'],
+    ['`StartsWith`', '`LOWER(field) LIKE value%`'],
+    ['`EndsWith`', '`LOWER(field) LIKE %value`'],
+    ['`Exact`', '`LOWER(field) = value`'],
+  ]}
+/>
+
+`searchNormalization(false)` drops `LOWER()` on both sides and compares the raw column with the
+trimmed value, as the [column option of the same name](/columns/overview/#search-normalization)
+does. The comparison then follows the column's collation: case-insensitive on a MySQL `_ci`
+collation, case-sensitive on PostgreSQL and on binary collations.
+
+The mode is fixed in PHP and is not shown to the user, so give the input a placeholder that says
+how it matches:
+
+```php
+use Pentiminax\UX\DataTables\Enum\TextMatchMode;
+use Pentiminax\UX\DataTables\Filter\TextFilter;
+
+TextFilter::new('reference')
+    ->label('Reference')
+    ->placeholder('Starts with…')
+    ->matchMode(TextMatchMode::StartsWith)
+    ->searchNormalization(false);
+```
+
+Both are available as attribute options:
+`#[DataTableFilter(options: ['matchMode' => TextMatchMode::StartsWith, 'searchNormalization' => false])]`.
+
+#### Performance
+
+A leading wildcard or a `LOWER()` call keeps the database from using a regular B-tree index on the
+column, so the filter scans the table.
+
+- On MySQL, only `StartsWith` or `Exact` combined with `searchNormalization(false)` can use an index
+  on the column. The match is case-insensitive only under a `_ci` collation.
+- On PostgreSQL, keep normalization on and add a functional index: `lower(column) text_pattern_ops`
+  for `StartsWith`, `lower(column)` for `Exact`.
+- `Contains` and `EndsWith` always scan, whatever the database.
 
 ### ChoiceFilter
 
