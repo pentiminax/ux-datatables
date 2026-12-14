@@ -69,8 +69,10 @@ enum Icon: string
     case AppWindowMac                        = 'app-window-mac';
     case AppWindowMacMinus                   = 'app-window-mac-minus';
     case AppWindowMacPlus                    = 'app-window-mac-plus';
+    case AppWindowMacX                       = 'app-window-mac-x';
     case AppWindowMinus                      = 'app-window-minus';
     case AppWindowPlus                       = 'app-window-plus';
+    case AppWindowX                          = 'app-window-x';
     case Apple                               = 'apple';
     case Archive                             = 'archive';
     case ArchiveArrowDown                    = 'archive-arrow-down';
@@ -251,6 +253,7 @@ enum Icon: string
     case BetweenVerticalEnd                  = 'between-vertical-end';
     case BetweenVerticalStart                = 'between-vertical-start';
     case BicepsFlexed                        = 'biceps-flexed';
+    case BigWave                             = 'big-wave';
     case Bike                                = 'bike';
     case Binary                              = 'binary';
     case Binoculars                          = 'binoculars';
@@ -350,6 +353,8 @@ enum Icon: string
     case Bug                                 = 'bug';
     case BugOff                              = 'bug-off';
     case BugPlay                             = 'bug-play';
+    case BugStop                             = 'bug-stop';
+    case BugX                                = 'bug-x';
     case Building                            = 'building';
     case Building2                           = 'building2';
     case BuildingComplex                     = 'building-complex';
@@ -382,11 +387,14 @@ enum Icon: string
     case CalendarPlus                        = 'calendar-plus';
     case CalendarPlus2                       = 'calendar-plus2';
     case CalendarRange                       = 'calendar-range';
+    case CalendarRss                         = 'calendar-rss';
     case CalendarSearch                      = 'calendar-search';
     case CalendarSync                        = 'calendar-sync';
     case CalendarX                           = 'calendar-x';
     case CalendarX2                          = 'calendar-x2';
     case Calendars                           = 'calendars';
+    case Camcorder                           = 'camcorder';
+    case CamcorderOff                        = 'camcorder-off';
     case Camera                              = 'camera';
     case CameraOff                           = 'camera-off';
     case Can                                 = 'can';
@@ -575,6 +583,7 @@ enum Icon: string
     case CircleLetterX                       = 'circle-letter-x';
     case CircleLetterY                       = 'circle-letter-y';
     case CircleLetterZ                       = 'circle-letter-z';
+    case CircleList                          = 'circle-list';
     case CircleMinus                         = 'circle-minus';
     case CircleOff                           = 'circle-off';
     case CircleParking                       = 'circle-parking';
@@ -767,6 +776,7 @@ enum Icon: string
     case Disc2                               = 'disc2';
     case Disc3                               = 'disc3';
     case DiscAlbum                           = 'disc-album';
+    case DisplayPort                         = 'display-port';
     case Divide                              = 'divide';
     case DivideCircle                        = 'divide-circle';
     case DivideSquare                        = 'divide-square';
@@ -1098,6 +1108,9 @@ enum Icon: string
     case Grid3x2                             = 'grid3x2';
     case Grid3x3                             = 'grid3x3';
     case Grid3x3Off                          = 'grid3x3-off';
+    case GridLines                           = 'grid-lines';
+    case GridLinesHorizontal                 = 'grid-lines-horizontal';
+    case GridLinesVertical                   = 'grid-lines-vertical';
     case Grip                                = 'grip';
     case GripHorizontal                      = 'grip-horizontal';
     case GripVertical                        = 'grip-vertical';
@@ -1120,6 +1133,7 @@ enum Icon: string
     case HandTruck                           = 'hand-truck';
     case Handbag                             = 'handbag';
     case HandleBottomRight                   = 'handle-bottom-right';
+    case HandsFolded                         = 'hands-folded';
     case Handshake                           = 'handshake';
     case HardDrive                           = 'hard-drive';
     case HardDriveDownload                   = 'hard-drive-download';
@@ -1170,9 +1184,11 @@ enum Icon: string
     case HouseArrowLeft                      = 'house-arrow-left';
     case HouseArrowRight                     = 'house-arrow-right';
     case HouseCog                            = 'house-cog';
+    case HouseCrackGround                    = 'house-crack-ground';
     case HouseHeart                          = 'house-heart';
     case HousePlug                           = 'house-plug';
     case HousePlus                           = 'house-plus';
+    case HousePlusCenter                     = 'house-plus-center';
     case HouseWifi                           = 'house-wifi';
     case Houses                              = 'houses';
     case IceCream                            = 'ice-cream';
@@ -1185,6 +1201,7 @@ enum Icon: string
     case IdCardLanyard                       = 'id-card-lanyard';
     case Image                               = 'image';
     case ImageDown                           = 'image-down';
+    case ImageExclamationPoint               = 'image-exclamation-point';
     case ImageMinus                          = 'image-minus';
     case ImageOff                            = 'image-off';
     case ImagePlay                           = 'image-play';
@@ -1314,6 +1331,12 @@ enum Icon: string
     case Link                                = 'link';
     case Link2                               = 'link2';
     case Link2Off                            = 'link2-off';
+    case LinkBroken                          = 'link-broken';
+    case LinkHorizontal                      = 'link-horizontal';
+    case LinkHorizontalBroken                = 'link-horizontal-broken';
+    case LinkHorizontalOff                   = 'link-horizontal-off';
+    case LinkInterlocked                     = 'link-interlocked';
+    case LinkOff                             = 'link-off';
     case List                                = 'list';
     case ListCheck                           = 'list-check';
     case ListChecks                          = 'list-checks';
@@ -1537,6 +1560,8 @@ enum Icon: string
     case Navigation2                         = 'navigation2';
     case Navigation2Off                      = 'navigation2-off';
     case NavigationOff                       = 'navigation-off';
+    case NavigationVertical                  = 'navigation-vertical';
+    case NavigationVerticalOff               = 'navigation-vertical-off';
     case NepaliRupee                         = 'nepali-rupee';
     case Network                             = 'network';
     case Newspaper                           = 'newspaper';
@@ -1645,7 +1670,21 @@ enum Icon: string
     case PercentDiamond                      = 'percent-diamond';
     case PercentSquare                       = 'percent-square';
     case PerfumeBottle                       = 'perfume-bottle';
+    case Person                              = 'person';
+    case PersonArmsSpread                    = 'person-arms-spread';
+    case PersonCycling                       = 'person-cycling';
+    case PersonEllipse                       = 'person-ellipse';
+    case PersonHeight                        = 'person-height';
+    case PersonRunning                       = 'person-running';
+    case PersonSitting                       = 'person-sitting';
     case PersonStanding                      = 'person-standing';
+    case PersonSwimming                      = 'person-swimming';
+    case PersonWalking                       = 'person-walking';
+    case PersonWalkingCane                   = 'person-walking-cane';
+    case PersonWalkingStick                  = 'person-walking-stick';
+    case PersonWheelchair                    = 'person-wheelchair';
+    case PersonWheelchairMobility            = 'person-wheelchair-mobility';
+    case PersonsHoldingHands                 = 'persons-holding-hands';
     case Phi                                 = 'phi';
     case PhilippinePeso                      = 'philippine-peso';
     case Phone                               = 'phone';
@@ -1748,6 +1787,7 @@ enum Icon: string
     case RectangleHorizontalPlus             = 'rectangle-horizontal-plus';
     case RectangleLandscapePlay              = 'rectangle-landscape-play';
     case RectangleVertical                   = 'rectangle-vertical';
+    case RectangleVerticalArrowDown          = 'rectangle-vertical-arrow-down';
     case Recycle                             = 'recycle';
     case Redo                                = 'redo';
     case Redo2                               = 'redo2';
@@ -1849,6 +1889,7 @@ enum Icon: string
     case SearchCode                          = 'search-code';
     case SearchExclamationPoint              = 'search-exclamation-point';
     case SearchSlash                         = 'search-slash';
+    case SearchSparkles                      = 'search-sparkles';
     case SearchX                             = 'search-x';
     case Section                             = 'section';
     case Send                                = 'send';
@@ -2065,6 +2106,7 @@ enum Icon: string
     case SquareLetterY                       = 'square-letter-y';
     case SquareLetterZ                       = 'square-letter-z';
     case SquareLibrary                       = 'square-library';
+    case SquareList                          = 'square-list';
     case SquareM                             = 'square-m';
     case SquareMenu                          = 'square-menu';
     case SquareMinus                         = 'square-minus';
@@ -2351,6 +2393,7 @@ enum Icon: string
     case UserRoundSearch                     = 'user-round-search';
     case UserRoundShield                     = 'user-round-shield';
     case UserRoundStar                       = 'user-round-star';
+    case UserRoundStethoscope                = 'user-round-stethoscope';
     case UserRoundX                          = 'user-round-x';
     case UserSearch                          = 'user-search';
     case UserShield                          = 'user-shield';
@@ -2386,6 +2429,7 @@ enum Icon: string
     case Virus                               = 'virus';
     case VirusOff                            = 'virus-off';
     case Voicemail                           = 'voicemail';
+    case Volcano                             = 'volcano';
     case Volleyball                          = 'volleyball';
     case Volume                              = 'volume';
     case Volume1                             = 'volume1';
