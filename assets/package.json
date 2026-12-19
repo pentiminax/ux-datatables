@@ -2,10 +2,11 @@
   "name": "@pentiminax/ux-datatables",
   "description": "DataTables integration for Symfony",
   "license": "MIT",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "main": "dist/core.js",
   "types": "dist/core.d.ts",
+  "files": ["dist"],
   "symfony": {
     "controllers": {
       "datatable": {
